@@ -332,11 +332,23 @@ function stairRail(W) {   // tube railing on the stair's cheek wall (Ahmed's pho
   const H = 0.85, B = 0.12, RT = 0.025, RB = 0.02, RP = 0.01, s0 = 0.08, s1 = L[L.length - 1] - 0.1;
   const up = (s, dz) => { const p = at(s); return [p[0], p[1], p[2] + dz]; };
   const knots = L.filter((s) => s > s0 + 0.05 && s < s1 - 0.05);
-  bentTube([up(s0, 0), up(s0, H), ...knots.map((s) => up(s, H)), up(s1, H), up(s1, 0)], RT, 0.12);   // top rail, turned down at both ends
-  bentTube([up(s0 + RT, B), ...knots.map((s) => up(s, B)), up(s1 - RT, B)], RB, 0.12);                // bottom rail, post to post
-  for (let s = s0 + 0.12; s < s1 - 0.08; s += 0.11) {                                                     // pickets between the rails
-    if (knots.some((k) => Math.abs(s - k) < 0.18)) continue;
-    bar(up(s, B + RB), up(s, H - RT), RP); }
+  const TOPR = [up(s0, 0), up(s0, H), ...knots.map((s) => up(s, H)), up(s1, H), up(s1, 0)], BOT = [up(s0 + RT, B), ...knots.map((s) => up(s, B)), up(s1 - RT, B)];
+  bentTube(TOPR, RT, 0.12); bentTube(BOT, RB, 0.12);                                                     // top rail turned down at both ends; bottom rail post to post
+  const P0 = at(0), P1 = at(L[L.length - 1]), ux = (P1[0] - P0[0]) / L[L.length - 1], uy = (P1[1] - P0[1]) / L[L.length - 1];
+  const zOn = (P, s) => { const q = bentPts(P, 0.12).map((v) => [(v.x - P0[0]) * ux + (v.y - P0[1]) * uy, v.z]);   // the bent rail's height over plan distance s
+    for (let i = 0; i < q.length - 1; i++) { const [d0, z0] = q[i], [d1, z1] = q[i + 1]; if (d1 - d0 > 1e-6 && s >= d0 && s <= d1) return z0 + (z1 - z0) * (s - d0) / (d1 - d0); } return null; };
+  const a0 = s0 + RT, a1 = s1 - RT, n = Math.ceil((a1 - a0) / 0.1);                                    // pickets all along, end to end: no gap a child fits through
+  for (let k = 1; k < n; k++) { const s = a0 + (a1 - a0) * k / n, zt = zOn(TOPR, s), zb = zOn(BOT, s); if (zt === null || zb === null) continue;
+    const p = at(s); bar([p[0], p[1], zb + RB], [p[0], p[1], zt - RT], RP); }
+}
+function bentPts(P, rad) {   // the points of a bent tube's centre line (straight runs, round bends of radius rad)
+  const pts = [];
+  for (let i = 0; i < P.length; i++) { const p = new THREE.Vector3(...P[i]);
+    if (i === 0 || i === P.length - 1) { pts.push(p); continue; }
+    const a = new THREE.Vector3(...P[i - 1]).sub(p).normalize(), b = new THREE.Vector3(...P[i + 1]).sub(p).normalize();
+    const p0 = p.clone().addScaledVector(a, rad), p1 = p.clone().addScaledVector(b, rad);
+    for (let k = 0; k <= 6; k++) { const t = k / 6; pts.push(new THREE.Vector3().addScaledVector(p0, (1 - t) ** 2).addScaledVector(p, 2 * (1 - t) * t).addScaledVector(p1, t * t)); } }
+  return pts;
 }
 function bentTube(P, r, rad) {   // a tube along straight runs with round bends of radius rad (a bent steel handle)
   const pts = [];
