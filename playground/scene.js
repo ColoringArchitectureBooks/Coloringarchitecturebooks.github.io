@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=78")).json();
+const J = await (await fetch("./layout.json?v=79")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -823,9 +823,9 @@ function outline(root) {
 
 
 function streetSide() {   // Dr. Yasmine (aerial): the park fence along the building's outer face, then a planted strip, the sidewalk and the street, all at the high level
-  const FY = Math.max(...J.building[0].o.map((q) => q[1])), gx0 = Math.min(...J.building[0].o.map((q) => q[0])), gx1 = Math.max(...J.building[0].o.map((q) => q[0]));   // the gate opening: the walled rectangle's width
+  const FY = Math.max(...J.building[0].o.map((q) => q[1])), gm = (Math.min(...J.building[0].o.map((q) => q[0])) + Math.max(...J.building[0].o.map((q) => q[0]))) / 2, gx0 = gm - 1.25, gx1 = gm + 1.25;   // the gate opening: one bay like the fence's (2.5 m), in the middle of the walled rectangle (Dr. Yasmine)
   const H = 1.5, P = 0.08, Z = TOP;
-  for (const [x0, x1] of [[-60, gx0], [gx1, 21]]) {   // the fence, open in front of the walled rectangle for the sliding gate (Dr. Yasmine)
+  for (const [x0, x1] of [[-60, gx0], [gx1, 21]]) {   // the fence, open for the sliding gate in front of the walled rectangle (Dr. Yasmine)
     const n = Math.max(1, Math.round((x1 - x0) / 2.5)), d = (x1 - x0) / n, xs = []; for (let k = 0; k <= n; k++) xs.push(x0 + d * k);
     const L = [];
     xs.forEach((x, k) => { const a = k === 0 ? x : k === n ? x - P : x - P / 2; box(a, a + P, FY, FY + P, Z, Z + H); });   // posts (end posts sit flush at the building / fence end)
