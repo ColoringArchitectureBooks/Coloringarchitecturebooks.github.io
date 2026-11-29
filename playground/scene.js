@@ -228,7 +228,7 @@ function zones() {
   each(J.planter, (s) => garden(s));                                  // the curved planter under the top-left bridges
   // spinning zone equipment round its centre
   const [cx, cy] = [4.1, -3.9]; ropeCone(cx - 2, cy + 3); bowlSpinner(cx + 4, cy - 2); bowlSpinner(cx + 1, cy - 6);
-  spinDisc(cx - 3, cy - 4);
+  spinDisc(cx - 3, cy - 4); spinDisc(-3.2, -8.86);   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
   for (const [x, y] of [[-14, -24.5], [-4, -27.5], [7, -27], [17, -21.5]]) swing(x, y, Math.atan2(y, x) / deg);
   musicArch();
