@@ -205,7 +205,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=59")).json();
+const J = await (await fetch("./layout.json?v=60")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -321,7 +321,9 @@ function slideHill() {
     idx.push(a, b, n + 1, a, n + 1, n); n += 2; }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   g.addGroup(0, nTurf, 0); g.addGroup(nTurf, fp.length * 3, 1); g.addGroup(nTurf + fp.length * 3, idx.length - nTurf - fp.length * 3, 0);
-  add(new THREE.Mesh(g, [M.turf, M.w]));
+  add(new THREE.Mesh(g, [M.turf, M.w])).userData.skipEdge = (a, b) => {   // Ahmed (green): no stray fold line on the ground at the stair's foot
+    const inR = (q, x0, x1, y0, y1) => q.x > x0 && q.x < x1 && -q.z > y0 && -q.z < y1;
+    return inR(a, -1.6, 1.2, 23.0, 25.8) && inR(b, -1.6, 1.2, 23.0, 25.8) && a.y < 0.8 && b.y < 0.8; };
   for (const r of J.pads || []) lines(r.slice(0, -1).flatMap((p, i) => [V(...p), V(...r[i + 1])]));   // the rubber's edge drawn on the bank
   // outline of the zone on the surface
   const o = J.tent[0].o, near = (x, y) => { let best = 0, d = 1e9; for (const [vx, vy, vz] of v) { const e = (vx - x) ** 2 + (vy - y) ** 2; if (e < d) { d = e; best = vz; } } return best; };
