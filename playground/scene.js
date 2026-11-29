@@ -219,8 +219,8 @@ const inPoly = (o, x, y) => { let c = false; for (let i = 0, j = o.length - 1; i
   if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 
 function ground() {
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(240, 170), M.lawn); g.rotation.x = -Math.PI / 2; g.position.copy(V(0, -5, -0.02));
-  g.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * (i % 2 ? 170 : 240); }); add(g, { noEdge: true });
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), M.lawn); g.rotation.x = -Math.PI / 2; g.position.copy(V(0, 10, -0.02));   // the site ends at Ahmed's square: x -60..60, y -50..70
+  g.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * 120; }); add(g, { noEdge: true });
   prism(poly(J.edge), 0, 0.12, M.w, true);                 // the agreed outer edge: one concrete floor, the zones sit on it
   J.walkline.forEach((l) => line3(l, 0.125));                              // the 2.5 m walk all round, inside the edge
   each(J.plateau, (s) => prism(s, 0, TOP, M.lawn));         // high ground north of the playground (car park / entrance level)
