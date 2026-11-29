@@ -205,7 +205,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=53")).json();
+const J = await (await fetch("./layout.json?v=54")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -224,15 +224,16 @@ function ground() {
   prism(poly(J.edge), 0, 0.12, M.w, true);                 // the agreed outer edge: one concrete floor, the zones sit on it
   J.walkline.forEach((l) => line3(l, 0.125));                              // the 2.5 m walk all round, inside the edge
   each(J.plateau, (s) => prism(s, 0, TOP, M.lawn));         // high ground north of the playground (car park / entrance level)
-  if (J.eastland) {   // Ahmed: the land east of the playground goes down with the east walk, at its slope
-    const L = J.eastland, pos = [], uv = [], idx = [];
+  for (const [L, mat] of [[J.eastland, M.lawn], [J.innerramp, M.w]]) if (L) {   // Ahmed: the land east of the walk goes down with it, at its slope; inside, the low ground by the house bridge is a ramp at an angle up to the walk's edge
+    const pos = [], uv = [], idx = [];
     for (const [x, y, z] of L.v) { pos.push(...V(x, y, z).toArray()); uv.push(x, y); }
     for (const [a, b, c] of L.f) { const A = L.v[a], B = L.v[b], C = L.v[c]; ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) > 0) ? idx.push(a, b, c) : idx.push(a, c, b); }
     const n = L.v.length; L.skirt.forEach(([x, y, z]) => { pos.push(...V(x, y, z).toArray(), ...V(x, y, -0.02).toArray()); uv.push(y, z, y, 0); });
     for (let i = 0; i < L.skirt.length - 1; i++) { const a = n + 2 * i; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, M.lawn); m.material.side; add(m, { noEdge: true });
+    const m = new THREE.Mesh(g, mat); add(m, { noEdge: true });
   }
+  if (J.innerramp) J.innerramp.toe.forEach((l) => line3(l, 0.125));   // where the angled ramp by the house bridge meets the floor
   for (const f of J.edgefence) rail(f.p.map(([x, y]) => [x, y, f.z]));   // the same railing all round the outer edge (Ahmed)
 }
 
