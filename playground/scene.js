@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=81")).json();
+const J = await (await fetch("./layout.json?v=82")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -253,6 +253,8 @@ function zones() {
   each(J.gardens, (s) => garden(s));                                       // all the agreed gardens
   each(J.curb_play, (s) => prism(s, 0, 0.57, M.w, true));                 // thick seat-height curb round each play area
   each(J.curb_garden, (s) => prism(s, 0, 0.27, M.w, true));
+  each(J.highgarden || [], (s) => { prism(s, TOP, TOP + 0.13, M.plant, true).userData.noEdge = true; });   // v131 (Dr. Yasmine): the planted area on the high ground by the fence
+  each(J.highcurb || [], (s) => prism(s, TOP, TOP + 0.27, M.w, true));
   each(J.crescent, (s) => flat(s, M.pave));                               // crescent of different paving west of the grey circle
   each(J.curb_cres, (s) => prism(s, 0, 0.27, M.w, true));                // its small curb along the curve              // thin low curb round each planted bed
   each(J.sail, (s) => garden(s));                                          // old sail garden (still to agree)
