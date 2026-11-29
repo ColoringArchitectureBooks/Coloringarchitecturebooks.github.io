@@ -26,6 +26,7 @@ function tufts(n, len, seed) {   // grass tufts in line, for planted beds and th
 function makeMats() {
   const L = (o) => new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, ...o });
   M.w = L({});
+  M.pave = L({ color: 0xdcdcdc });   // a second paving, another colour (Dr. Yasmine's crescent)
   M.glass = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.59, side: THREE.DoubleSide, depthWrite: false });   // clear glass (Ahmed)
   const plant = tufts(90, 12, 7); plant.repeat.set(0.25, 0.25); M.plant = L({ map: plant });
   const lawn = tufts(25, 8, 3); lawn.repeat.set(0.1, 0.1); M.lawn = L({ map: lawn });
@@ -205,7 +206,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=65")).json();
+const J = await (await fetch("./layout.json?v=66")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -250,7 +251,9 @@ function zones() {
   each(J.wlower, (s) => prism(s, 0, 0.15, M.w, true));                     // west leaf, lower part (use still open)
   each(J.gardens, (s) => garden(s));                                       // all the agreed gardens
   each(J.curb_play, (s) => prism(s, 0, 0.57, M.w, true));                 // thick seat-height curb round each play area
-  each(J.curb_garden, (s) => prism(s, 0, 0.27, M.w, true));              // thin low curb round each planted bed
+  each(J.curb_garden, (s) => prism(s, 0, 0.27, M.w, true));
+  each(J.crescent, (s) => flat(s, M.pave));                               // crescent of different paving west of the grey circle
+  each(J.curb_cres, (s) => prism(s, 0, 0.27, M.w, true));                // its small curb along the curve              // thin low curb round each planted bed
   each(J.sail, (s) => garden(s));                                          // old sail garden (still to agree)
   each(J.planter, (s) => garden(s));                                  // the curved planter under the top-left bridges
   // spinning zone equipment round its centre
