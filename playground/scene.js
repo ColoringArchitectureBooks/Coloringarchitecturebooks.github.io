@@ -223,7 +223,9 @@ function ground() {
   g.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * 120; }); add(g, { noEdge: true });
   prism(poly(J.edge), 0, 0.12, M.w, true);                 // the agreed outer edge: one concrete floor, the zones sit on it
   J.walkline.forEach((l) => line3(l, 0.125));                              // the 2.5 m walk all round, inside the edge
-  each(J.plateau, (s) => prism(s, 0, TOP, M.lawn));         // high ground north of the playground (car park / entrance level)
+  each(J.plateau, (s) => { prism(s, 0, TOP, M.lawn).userData.skipEdge = (a, b) => {   // no line where the east land meets it flush (Ahmed crossed it out)
+    const sy = (q) => Math.abs(-q.z - 28.554) < 0.01;
+    return (sy(a) && sy(b) && a.x > 19.6 && b.x > 19.6) || (Math.abs(a.x - 60) < 0.01 && Math.abs(b.x - 60) < 0.01 && sy(a) && sy(b)); }; });         // high ground north of the playground (car park / entrance level)
   for (const [L, mat] of [[J.eastland, M.lawn], [J.innerramp, M.w]]) if (L) {   // Ahmed: the land east of the walk goes down with it, at its slope; inside, the low ground by the house bridge is a ramp at an angle up to the walk's edge
     const pos = [], uv = [], idx = [];
     for (const [x, y, z] of L.v) { pos.push(...V(x, y, z).toArray()); uv.push(x, y); }
@@ -233,6 +235,7 @@ function ground() {
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, mat); add(m, { noEdge: true });
   }
+  if (J.eastland) { const K = J.eastland.skirt; lines(K.slice(1).flatMap((q, i) => [V(...K[i]), V(...q)])); lines([V(K[0][0], K[0][1], -0.01), V(K[0][0], 70, -0.01)]); }   // the east land's open side drawn like the walk's: its sloping top and its foot (Ahmed)
   if (J.innerramp) J.innerramp.toe.forEach((l) => line3(l, 0.125));   // where the angled ramp by the house bridge meets the floor
   for (const f of J.edgefence) rail(f.p.map(([x, y]) => [x, y, f.z]));   // the same railing all round the outer edge (Ahmed)
 }
@@ -788,7 +791,11 @@ function outline(root) {
   root.traverse(o => {
     if (!o.isMesh || o.userData.noEdge) return;
     const thr = o.userData.sail ? 60 : o.userData.hull ? 40 : o.userData.curved ? 50 : 20;   // curved walls: no seam lines down their sides (Ahmed)
-    const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, thr), M.line);
+    let eg = new THREE.EdgesGeometry(o.geometry, thr);
+    if (o.userData.skipEdge) { const P = eg.attributes.position, keep = [], A = new THREE.Vector3(), B = new THREE.Vector3();
+      for (let i = 0; i < P.count; i += 2) { A.fromBufferAttribute(P, i); B.fromBufferAttribute(P, i + 1); if (!o.userData.skipEdge(A, B)) keep.push(A.clone(), B.clone()); }
+      eg = new THREE.BufferGeometry().setFromPoints(keep); }
+    const e = new THREE.LineSegments(eg, M.line);
     e.position.copy(o.position); e.rotation.copy(o.rotation); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); add.push([o.parent, e]);
     if (o.userData.hull || o.userData.sail) { const hw = o.userData.hw || 0.025, h = new THREE.Mesh(o.geometry, hulls[hw] ||= hullMat(hw)); h.position.copy(o.position); h.quaternion.copy(o.quaternion); h.scale.copy(o.scale);
       if (!o.userData.sail) add.push([o.parent, h]); }
