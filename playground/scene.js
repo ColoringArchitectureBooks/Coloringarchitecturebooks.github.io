@@ -27,6 +27,7 @@ function makeMats() {
   const L = (o) => new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, ...o });
   M.w = L({});
   M.pave = L({ color: 0xdcdcdc });   // a second paving, another colour (Dr. Yasmine's crescent)
+  M.road = L({ color: 0xcfcfcf });   // the street
   M.glass = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.59, side: THREE.DoubleSide, depthWrite: false });   // clear glass (Ahmed)
   const plant = tufts(90, 12, 7); plant.repeat.set(0.25, 0.25); M.plant = L({ map: plant });
   const lawn = tufts(25, 8, 3); lawn.repeat.set(0.1, 0.1); M.lawn = L({ map: lawn });
@@ -206,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=73")).json();
+const J = await (await fetch("./layout.json?v=74")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -816,10 +817,29 @@ function outline(root) {
   for (const [p, e] of add) p.add(e);
 }
 
+
+function streetSide() {   // Dr. Yasmine (aerial): the park fence along the building's outer face, then a planted strip, the sidewalk and the street, all at the high level
+  const FY = Math.max(...J.building[0].o.map((q) => q[1])), [bx0, bx1] = [Math.min(...J.building[0].o.map((q) => q[0])), Math.max(...J.building[0].o.map((q) => q[0]))];
+  const H = 1.5, P = 0.08, Z = TOP;
+  for (const [x0, x1] of [[-60, bx0], [bx1, 21]]) {   // fence runs to the building's corners and stops there (the building is in the fence line)
+    const n = Math.max(1, Math.round((x1 - x0) / 2.5)), d = (x1 - x0) / n, xs = []; for (let k = 0; k <= n; k++) xs.push(x0 + d * k);
+    const L = [];
+    xs.forEach((x, k) => { const a = k === 0 ? x : k === n ? x - P : x - P / 2; box(a, a + P, FY, FY + P, Z, Z + H); });   // posts (end posts sit flush at the building / fence end)
+    for (let k = 0; k < n; k++) { const a = k === 0 ? xs[k] + P : xs[k] + P / 2, b = k === n - 1 ? xs[k + 1] - P : xs[k + 1] - P / 2;
+      for (const zr of [0.12, H - 0.1]) box(a, b, FY + 0.02, FY + P - 0.02, Z + zr, Z + zr + 0.05);   // bottom and top rails, post to post
+      for (let x = a + 0.12; x < b - 0.06; x += 0.12) L.push(V(x, FY + P / 2, Z + 0.17), V(x, FY + P / 2, Z + H - 0.1)); }   // pickets between the rails
+    lines(L);
+  }
+  const W0 = FY + 3.2, W1 = FY + 5.3, R1 = W1 + 9;
+  box(-60, 60, W0, W1, Z, Z + 0.15);   // sidewalk, 15 cm over the strip and the street
+  box(-60, 60, W1, R1, Z, Z + 0.02, M.road);   // street
+  const D = []; for (let x = -60; x < 60; x += 6) D.push(V(x, (W1 + R1) / 2, Z + 0.025), V(x + 3, (W1 + R1) / 2, Z + 0.025)); lines(D);   // centre line, dashed
+}
+
 export function buildScene(scene) {
   makeMats();
   ROOT = new THREE.Group(); scene.add(ROOT);
-  ground(); zones(); slideHill(); topLeft(); eastRamp(); houseArea(); details();
+  ground(); zones(); slideHill(); topLeft(); streetSide(); eastRamp(); houseArea(); details();
   outline(ROOT);
   scene.background = new THREE.Color(0xffffff);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xeeeeee, 2.4));
