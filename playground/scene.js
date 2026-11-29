@@ -233,7 +233,7 @@ function ground() {
     const n = L.v.length; L.skirt.forEach(([x, y, z]) => { pos.push(...V(x, y, z).toArray(), ...V(x, y, -0.02).toArray()); uv.push(y, z, y, 0); });
     for (let i = 0; i < L.skirt.length - 1; i++) { const a = n + 2 * i; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, mat); add(m, L === J.innerramp ? { curved: true } : { noEdge: true });   // the angled ramp draws its rim, so its meeting with the walls under the bridge shows (Ahmed)
+    const m = new THREE.Mesh(g, mat); add(m, L === J.innerramp ? { curved: true, skipEdge: (p, q) => p.y < 0.2 && q.y < 0.2 } : { noEdge: true });   // Ahmed: the slope stays, no line where it runs out onto the floor   // the angled ramp draws its rim, so its meeting with the walls under the bridge shows (Ahmed)
   }
   if (J.eastland) { const K = J.eastland.skirt; lines(K.slice(1).flatMap((q, i) => [V(...K[i]), V(...q)])); lines([V(K[0][0], K[0][1], -0.01), V(K[0][0], 70, -0.01)]); }   // the east land's open side drawn like the walk's: its sloping top and its foot (Ahmed)
   if (J.innerramp) J.innerramp.toe.forEach((l) => line3(l, 0.125));   // where the angled ramp by the house bridge meets the floor
