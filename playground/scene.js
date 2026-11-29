@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=76")).json();
+const J = await (await fetch("./layout.json?v=77")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -491,7 +491,9 @@ function topLeft() {   // park entrance building and its bridges, all at the hig
   {   // Dr. Yasmine: not a building; a 60 cm wall round the rectangle, curb height, open where the bridge leaves it
     const o = J.building[0].o, x0 = Math.min(...o.map((q) => q[0])), x1 = Math.max(...o.map((q) => q[0])), y0 = Math.min(...o.map((q) => q[1])), y1 = Math.max(...o.map((q) => q[1]));
     const w = 0.6, ga = -21.16, gb = -19.11;   // the bridge's sides where it meets the rectangle
-    prism(poly([[gb, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0], [ga, y0], [ga, y0 + w], [x0 + w, y0 + w], [x0 + w, y1 - w], [x1 - w, y1 - w], [x1 - w, y0 + w], [gb, y0 + w]]), TOP, TOP + 0.57, M.w, true);
+    // open on the fence side too (the sliding gate is there): two L-shaped pieces whose ends stop at the fence line (Dr. Yasmine, green marks)
+    prism(poly([[x0, y0], [ga, y0], [ga, y0 + w], [x0 + w, y0 + w], [x0 + w, y1], [x0, y1]]), TOP, TOP + 0.57, M.w, true);
+    prism(poly([[gb, y0], [x1, y0], [x1, y1], [x1 - w, y1], [x1 - w, y0 + w], [gb, y0 + w]]), TOP, TOP + 0.57, M.w, true);
   }
 }
 
@@ -821,9 +823,9 @@ function outline(root) {
 
 
 function streetSide() {   // Dr. Yasmine (aerial): the park fence along the building's outer face, then a planted strip, the sidewalk and the street, all at the high level
-  const FY = Math.max(...J.building[0].o.map((q) => q[1]));
+  const FY = Math.max(...J.building[0].o.map((q) => q[1])), gx0 = Math.min(...J.building[0].o.map((q) => q[0])), gx1 = Math.max(...J.building[0].o.map((q) => q[0]));   // the gate opening: the walled rectangle's width
   const H = 1.5, P = 0.08, Z = TOP;
-  for (const [x0, x1] of [[-60, 21]]) {   // one fence, straight on past the walled rectangle (Dr. Yasmine)
+  for (const [x0, x1] of [[-60, gx0], [gx1, 21]]) {   // the fence, open in front of the walled rectangle for the sliding gate (Dr. Yasmine)
     const n = Math.max(1, Math.round((x1 - x0) / 2.5)), d = (x1 - x0) / n, xs = []; for (let k = 0; k <= n; k++) xs.push(x0 + d * k);
     const L = [];
     xs.forEach((x, k) => { const a = k === 0 ? x : k === n ? x - P : x - P / 2; box(a, a + P, FY, FY + P, Z, Z + H); });   // posts (end posts sit flush at the building / fence end)
@@ -831,6 +833,15 @@ function streetSide() {   // Dr. Yasmine (aerial): the park fence along the buil
       for (const zr of [0.12, H - 0.1]) box(a, b, FY + 0.02, FY + P - 0.02, Z + zr, Z + zr + 0.05);   // bottom and top rails, post to post
       for (let x = a + 0.12; x < b - 0.06; x += 0.12) L.push(V(x, FY + P / 2, Z + 0.17), V(x, FY + P / 2, Z + H - 0.1)); }   // pickets between the rails
     lines(L);
+  }
+  {   // sliding gate: one leaf like the fence, running on a track just outside the fence line; drawn part open, slid west behind the fence (Dr. Yasmine's sketch)
+    const W = gx1 - gx0, sh = 0.35 * W, a = gx0 - sh, b = gx1 - sh, y0 = FY + P + 0.05, y1 = y0 + P, L = [];
+    for (const x of [a, b - P]) box(x, x + P, y0, y1, Z + 0.06, Z + H);   // leaf's end stiles, on little wheels over the track
+    for (const zr of [0.12, H - 0.1]) box(a + P, b - P, y0 + 0.02, y1 - 0.02, Z + zr, Z + zr + 0.05);   // leaf rails, stile to stile
+    for (let x = a + P + 0.12; x < b - P - 0.06; x += 0.12) L.push(V(x, (y0 + y1) / 2, Z + 0.17), V(x, (y0 + y1) / 2, Z + H - 0.1));
+    lines(L);
+    box(gx0 - W, gx1, y0 + 0.01, y1 - 0.01, Z, Z + 0.04);   // the track on the ground: under the closed gate and the run it slides back along
+    for (const x of [gx0 - 0.12, gx1]) box(x, x + 0.12, y1 + 0.02, y1 + 0.14, Z, Z + H + 0.1);   // guide posts holding the leaf at the opening's two ends
   }
   const W0 = FY + 3.2, W1 = FY + 5.3, R1 = W1 + 9;
   box(-60, 60, W0, W1, Z, Z + 0.15);   // sidewalk, 15 cm over the strip and the street
