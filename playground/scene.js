@@ -205,7 +205,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=61")).json();
+const J = await (await fetch("./layout.json?v=62")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -257,7 +257,7 @@ function zones() {
   const [cx, cy] = [4.1, -3.9]; ropeCone(cx - 2, cy + 3); bowlSpinner(cx + 4, cy - 2); bowlSpinner(cx + 1, cy - 6);
   spinDisc(cx - 3, cy - 4); spinDisc(-3.2, -8.86);   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
-  for (const [x, y] of [[-14, -24.5], [-4, -27.5], [7, -27], [17, -21.5]]) swing(x, y, Math.atan2(y, x) / deg);
+  for (const [x, y] of [[-4, -27.5], [7, -27], [17, -21.5]]) swing(x, y, Math.atan2(y, x) / deg);
   musicArch();
   { const [cx, cy] = J.music_panel.c, d = (x, y) => Math.hypot(x - cx, y - cy);   // the sign post: its top slopes down toward the people coming in, a lectern for the instructions (Ahmed)
     for (const q of J.music_panel.p) { const ds = q.o.map(([x, y]) => d(x, y)), d0 = Math.min(...ds), d1 = Math.max(...ds);
