@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=80")).json();
+const J = await (await fetch("./layout.json?v=81")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -488,9 +488,9 @@ function deck(p, z = TOP) {
 
 function topLeft() {   // park entrance building and its bridges, all at the high level; the leaf garden below is low
   each(J.high, (s, p) => deck(p));
-  {   // Dr. Yasmine: not a building; a 60 cm wall round the rectangle, curb height, open where the bridge leaves it
+  {   // Dr. Yasmine: not a building; a 25 cm wall round the rectangle, curb height, open where the bridge leaves it
     const o = J.building[0].o, x0 = Math.min(...o.map((q) => q[0])), x1 = Math.max(...o.map((q) => q[0])), y0 = Math.min(...o.map((q) => q[1])), y1 = Math.max(...o.map((q) => q[1]));
-    const w = 0.6, ga = -21.16, gb = -19.11;   // the bridge's sides where it meets the rectangle
+    const w = 0.25, ga = -21.16, gb = -19.11;   // the bridge's sides where it meets the rectangle
     // open on the fence side too (the sliding gate is there): two L-shaped pieces whose ends stop at the fence line (Dr. Yasmine, green marks)
     prism(poly([[x0, y0], [ga, y0], [ga, y0 + w], [x0 + w, y0 + w], [x0 + w, y1], [x0, y1]]), TOP, TOP + 0.57, M.w, true);
     prism(poly([[gb, y0], [x1, y0], [x1, y1], [x1 - w, y1], [x1 - w, y0 + w], [gb, y0 + w]]), TOP, TOP + 0.57, M.w, true);
