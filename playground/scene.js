@@ -314,7 +314,7 @@ function slideHill() {
   const o = J.tent[0].o, near = (x, y) => { let best = 0, d = 1e9; for (const [vx, vy, vz] of v) { const e = (vx - x) ** 2 + (vy - y) ** 2; if (e < d) { d = e; best = vz; } } return best; };
   if (J.tentline) for (const l of J.tentline) line3(l, 0, false); else line3(o.map(([x, y]) => [x, y, near(x, y) + 0.14]), 0, true);
   each(J.bank, (s) => prism(s, 0, TOP, M.w));
-  if (J.stair) { for (const q of J.stair.steps) prism(poly(q.o), 0, q.z, M.w); for (const q of J.stair.walls) prism(poly(q.o), 0, q.z, M.w); if (J.stair.rwall) slopeWall(J.stair.rwall.o, J.stair.rwall.i, J.stair.rwall.z); if (J.stair.rail) rail(J.stair.rail, 0.9); each(J.stair.floor || [], (s) => flat(s, M.w)); }   // Ahmed: the west end of the bank dug out to the floor, a stair down from the plaza in it                              // the high entrance plaza, plain: no paver grid (Ahmed)
+  if (J.stair) { for (const q of J.stair.steps) prism(poly(q.o), 0, q.z, M.w); for (const q of J.stair.walls) prism(poly(q.o), 0, q.z, M.w); if (J.stair.rwall) slopeWall(J.stair.rwall.o, J.stair.rwall.i, J.stair.rwall.z); if (J.stair.rwall) stairRail(J.stair.rwall); each(J.stair.floor || [], (s) => flat(s, M.w)); }   // Ahmed: the west end of the bank dug out to the floor, a stair down from the plaza in it                              // the high entrance plaza, plain: no paver grid (Ahmed)
   for (const r of J.bankrail) rail(r.map(([x, y]) => [x, y, TOP]));       // railing where the plaza drops to the low level
   if (J.slides2) for (const sl of J.slides2) bankSlide(sl); else for (const pr of J.slideprof) slideOn(pr);
 }
@@ -322,6 +322,21 @@ const SLW = 0.6;   // slide width (Ahmed: about 60 cm)
 function bar(a, b, r) {   // straight round bar between two points [x, y, z]
   const A = V(...a), B = V(...b), d = new THREE.Vector3().subVectors(B, A), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 16), M.w);
   m.position.copy(A).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return add(m, { hull: true, hw: 0.012 });
+}
+function stairRail(W) {   // tube railing on the stair's cheek wall (Ahmed's photo): a top rail that turns down at both ends onto the wall,
+  // a bottom rail, close vertical pickets between them, all following the wall's top
+  const K = W.o.map((o, k) => [(o[0] + W.i[k][0]) / 2, (o[1] + W.i[k][1]) / 2, W.z[k]]);   // wall top, along its middle
+  const L = [0]; for (let k = 1; k < K.length; k++) L.push(L[k - 1] + Math.hypot(K[k][0] - K[k - 1][0], K[k][1] - K[k - 1][1]));
+  const at = (s) => { let k = 0; while (k < K.length - 2 && s > L[k + 1]) k++; const f = (s - L[k]) / (L[k + 1] - L[k]);
+    return [K[k][0] + (K[k + 1][0] - K[k][0]) * f, K[k][1] + (K[k + 1][1] - K[k][1]) * f, K[k][2] + (K[k + 1][2] - K[k][2]) * f]; };
+  const H = 0.85, B = 0.12, RT = 0.025, RB = 0.02, RP = 0.01, s0 = 0.08, s1 = L[L.length - 1] - 0.1;
+  const up = (s, dz) => { const p = at(s); return [p[0], p[1], p[2] + dz]; };
+  const knots = L.filter((s) => s > s0 + 0.05 && s < s1 - 0.05);
+  bentTube([up(s0, 0), up(s0, H), ...knots.map((s) => up(s, H)), up(s1, H), up(s1, 0)], RT, 0.12);   // top rail, turned down at both ends
+  bentTube([up(s0 + RT, B), ...knots.map((s) => up(s, B)), up(s1 - RT, B)], RB, 0.12);                // bottom rail, post to post
+  for (let s = s0 + 0.12; s < s1 - 0.08; s += 0.11) {                                                     // pickets between the rails
+    if (knots.some((k) => Math.abs(s - k) < 0.18)) continue;
+    bar(up(s, B + RB), up(s, H - RT), RP); }
 }
 function bentTube(P, r, rad) {   // a tube along straight runs with round bends of radius rad (a bent steel handle)
   const pts = [];
