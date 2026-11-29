@@ -492,19 +492,19 @@ function rampJoin(a, b) {   // where the east walk's top meets the plaza and the
   for (let i = 0; i < k; i++) L.push([R[i][2], R[i][3], R[i + 1][2], R[i + 1][3]]);
   L.push([R[0][0], R[0][1], R[0][2], R[0][3]]);
   const on = (q) => L.some(([x0, y0, x1, y1]) => { const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy, t = Math.max(0, Math.min(1, ((q.x - x0) * dx + (-q.z - y0) * dy) / l2)); return Math.hypot(x0 + dx * t - q.x, y0 + dy * t + q.z) < 0.02; });
-  return on(a) && on(b);
+  return a.y > TOP - 0.1 && b.y > TOP - 0.1 && on(a) && on(b);   // only the top seam: the walls' corner lines stay
 }
 function eastRamp() {   // the east walk slopes from the high level (by the plaza and the house bridge) down to the playground (Ahmed)
   const R = J.ramp, pos = [], idx = [], uv = [];
   const P = (x, y, z) => { pos.push(...V(x, y, z).toArray()); uv.push(x, y); return pos.length / 3 - 1; };
-  const T = (z) => z + 0.12 * (1 - z / TOP);   // walk top: 12 cm over the plan level below, flush with the plaza and the high ground at the top (Ahmed: no step there)
+  const T = (z) => z + 0.12 * (1 - z / TOP), TF = (r) => r[5] ? TOP : T(r[4]);   // rows lying on the plaza: exactly plaza level   // walk top: 12 cm over the plan level below, flush with the plaza and the high ground at the top (Ahmed: no step there)
   for (let i = 0; i < R.length - 1; i++) { const [ax, ay, bx, by, z] = R[i], [cx, cy, dx, dy, z2] = R[i + 1];
-    const a = P(ax, ay, T(z)), b = P(bx, by, T(z)), c = P(cx, cy, T(z2)), d = P(dx, dy, T(z2)); idx.push(a, b, d, a, d, c);
-    for (const [px, py, qx, qy] of R[i][5] ? [[ax, ay, cx, cy]] : [[ax, ay, cx, cy], [bx, by, dx, dy]]) { /* no side wall where the low-side end lies on the plaza: its own face is the wall */ const e = P(px, py, T(z)), f = P(qx, qy, T(z2)), g = P(qx, qy, 0), h = P(px, py, 0); idx.push(e, f, g, e, g, h); } }
-  { const [ax, ay, bx, by, z] = R[0]; const a = P(ax, ay, T(z)), b = P(bx, by, T(z)), c = P(bx, by, 0), d = P(ax, ay, 0); idx.push(a, b, c, a, c, d); }
+    const a = P(ax, ay, TF(R[i])), b = P(bx, by, TF(R[i])), c = P(cx, cy, TF(R[i + 1])), d = P(dx, dy, TF(R[i + 1])); idx.push(a, b, d, a, d, c);
+    for (const [px, py, qx, qy] of R[i][5] ? [[ax, ay, cx, cy]] : [[ax, ay, cx, cy], [bx, by, dx, dy]]) { /* no side wall where the low-side end lies on the plaza: its own face is the wall */ const e = P(px, py, TF(R[i])), f = P(qx, qy, TF(R[i + 1])), g = P(qx, qy, 0), h = P(px, py, 0); idx.push(e, f, g, e, g, h); } }
+  { const [ax, ay, bx, by, z] = R[0]; const a = P(ax, ay, TF(R[0])), b = P(bx, by, TF(R[0])), c = P(bx, by, 0), d = P(ax, ay, 0); idx.push(a, b, c, a, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   add(new THREE.Mesh(g, M.w)).userData.skipEdge = rampJoin;
-  rail(R.filter((_, i) => i % 2 === 0 || i === R.length - 1).map(([x, y, , , z]) => [x, y, T(z)]));
+  rail(R.filter((_, i) => i % 2 === 0 || i === R.length - 1).map((r) => [r[0], r[1], TF(r)]));
   { const k = R.findIndex((r) => !r[5]); rail(R.filter((r, i) => i >= k && ((i - k) % 2 === 0 || i === R.length - 1)).map(([, , x, y, z]) => [x, y, T(z)])); }   // low-side railing starts at the plaza corner, then follows Ahmed's curve
 }
 
