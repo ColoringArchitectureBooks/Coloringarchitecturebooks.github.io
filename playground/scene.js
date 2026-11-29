@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=91")).json();
+const J = await (await fetch("./layout.json?v=92")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -335,7 +335,7 @@ function slideHill() {
   const o = J.tent[0].o, near = (x, y) => { let best = 0, d = 1e9; for (const [vx, vy, vz] of v) { const e = (vx - x) ** 2 + (vy - y) ** 2; if (e < d) { d = e; best = vz; } } return best; };
   if (J.tentline) for (const l of J.tentline) line3(l, 0, false); else line3(o.map(([x, y]) => [x, y, near(x, y) + 0.14]), 0, true);
   each(J.bank, (s) => { prism(s, 0, TOP, M.w).userData.skipEdge = rampJoin; });
-  if (J.stair) { for (const q of J.stair.steps) prism(poly(q.o), 0, q.z, M.w); for (const q of J.stair.walls) prism(poly(q.o), 0, q.z, M.w); if (J.stair.rwall) slopeWall(J.stair.rwall.o, J.stair.rwall.i, J.stair.rwall.z); if (J.stair.rwall) stairRail(J.stair.rwall); if (J.stair.lwall) { slopeWall(J.stair.lwall.o, J.stair.lwall.i, J.stair.lwall.z); stairRail(J.stair.lwall); } each(J.stair.floor || [], (s) => flat(s, M.w)); }   // Ahmed: the west end of the bank dug out to the floor, a stair down from the plaza in it                              // the high entrance plaza, plain: no paver grid (Ahmed)
+  if (J.stair) { for (const q of J.stair.steps) prism(poly(q.o), 0, q.z, M.w); for (const q of J.stair.walls) prism(poly(q.o), 0, q.z, M.w); if (J.stair.rwall) slopeWall(J.stair.rwall.o, J.stair.rwall.i, J.stair.rwall.z); if (J.stair.rwall) stairRail(J.stair.rwall); if (J.stair.lrail) stairRail(J.stair.lrail); each(J.stair.floor || [], (s) => flat(s, M.w)); }   // Ahmed: the west end of the bank dug out to the floor, a stair down from the plaza in it                              // the high entrance plaza, plain: no paver grid (Ahmed)
   if (J.hillcurb) { slopeWall(J.hillcurb.o, J.hillcurb.i, J.hillcurb.z); const F = J.hillcurb.fill; if (F) slopeWall(F.o, F.i, F.z, M.lawn).userData.noEdge = true; }   // the turf filling the thin gap beside the moved curb: no lines   // Ahmed: a curb like the stair cheek wall down the bank edge by the house bridge, so nobody falls
   for (const r of J.bankrail) rail(r.map(([x, y]) => [x, y, TOP]));       // railing where the plaza drops to the low level
   if (J.slides2) for (const sl of J.slides2) bankSlide(sl); else for (const pr of J.slideprof) slideOn(pr);
