@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=74")).json();
+const J = await (await fetch("./layout.json?v=76")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -488,9 +488,11 @@ function deck(p, z = TOP) {
 
 function topLeft() {   // park entrance building and its bridges, all at the high level; the leaf garden below is low
   each(J.high, (s, p) => deck(p));
-  each(J.building, (s) => { prism(s, TOP, TOP + 3.2, M.siding); prism(s, TOP + 3.2, TOP + 3.45, M.w); });
-  const [[ax, ay], [bx, by]] = J.entrance;
-  line3([[ax, ay - 0.02, TOP], [ax, ay - 0.02, TOP + 2.3], [bx, by - 0.02, TOP + 2.3], [bx, by - 0.02, TOP]], 0);   // the way in
+  {   // Dr. Yasmine: not a building; a 60 cm wall round the rectangle, curb height, open where the bridge leaves it
+    const o = J.building[0].o, x0 = Math.min(...o.map((q) => q[0])), x1 = Math.max(...o.map((q) => q[0])), y0 = Math.min(...o.map((q) => q[1])), y1 = Math.max(...o.map((q) => q[1]));
+    const w = 0.6, ga = -21.16, gb = -19.11;   // the bridge's sides where it meets the rectangle
+    prism(poly([[gb, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0], [ga, y0], [ga, y0 + w], [x0 + w, y0 + w], [x0 + w, y1 - w], [x1 - w, y1 - w], [x1 - w, y0 + w], [gb, y0 + w]]), TOP, TOP + 0.57, M.w, true);
+  }
 }
 
 function rampJoin(a, b) {   // where the east walk's top meets the plaza and the high ground flush: no line (Ahmed scribbled it out)
@@ -819,9 +821,9 @@ function outline(root) {
 
 
 function streetSide() {   // Dr. Yasmine (aerial): the park fence along the building's outer face, then a planted strip, the sidewalk and the street, all at the high level
-  const FY = Math.max(...J.building[0].o.map((q) => q[1])), [bx0, bx1] = [Math.min(...J.building[0].o.map((q) => q[0])), Math.max(...J.building[0].o.map((q) => q[0]))];
+  const FY = Math.max(...J.building[0].o.map((q) => q[1]));
   const H = 1.5, P = 0.08, Z = TOP;
-  for (const [x0, x1] of [[-60, bx0], [bx1, 21]]) {   // fence runs to the building's corners and stops there (the building is in the fence line)
+  for (const [x0, x1] of [[-60, 21]]) {   // one fence, straight on past the walled rectangle (Dr. Yasmine)
     const n = Math.max(1, Math.round((x1 - x0) / 2.5)), d = (x1 - x0) / n, xs = []; for (let k = 0; k <= n; k++) xs.push(x0 + d * k);
     const L = [];
     xs.forEach((x, k) => { const a = k === 0 ? x : k === n ? x - P : x - P / 2; box(a, a + P, FY, FY + P, Z, Z + H); });   // posts (end posts sit flush at the building / fence end)
