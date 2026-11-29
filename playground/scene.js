@@ -205,7 +205,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=55")).json();
+const J = await (await fetch("./layout.json?v=56")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -476,7 +476,7 @@ function deck(p, z = TOP) {
     const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.15)), atHouse = (x, y) => x > 20.85 && x < 28.6 && y > 5.5 && y < 10.45;   // no fence where the bridge meets the playhouse (Ahmed)
     let prev = null;   // fence posts and top rail, broken where the bridge meets the playhouse or the rope bridge
     for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n;
-      if (atHouse(x, y) || ropeGap(x, y)) { prev = null; continue; } const zz = zf(x, y); L.push(V(x, y, zz), V(x, y, zz + 1.0)); if (prev) L.push(V(prev[0], prev[1], zf(prev[0], prev[1]) + 1.0), V(x, y, zz + 1.0)); prev = [x, y]; } }
+      if (atHouse(x, y) || ropeGap(x, y) || (Math.abs(y - 24.457) < 0.01 && x > 17.55 && x < 19.24)) { prev = null; continue; } /* Ahmed: the bridge end at the plaza is open */ const zz = zf(x, y); L.push(V(x, y, zz), V(x, y, zz + 1.0)); if (prev) L.push(V(prev[0], prev[1], zf(prev[0], prev[1]) + 1.0), V(x, y, zz + 1.0)); prev = [x, y]; } }
   lines(L);
 }
 
