@@ -861,7 +861,7 @@ function streetSide() {   // Dr. Yasmine (aerial): the park fence along the buil
   const FY = Math.max(...J.building[0].o.map((q) => q[1])), gm = (Math.min(...J.building[0].o.map((q) => q[0])) + Math.max(...J.building[0].o.map((q) => q[0]))) / 2, gx0 = gm - 1.25, gx1 = gm + 1.25;   // the gate opening: one bay like the fence's (2.5 m), in the middle of the walled rectangle (Dr. Yasmine)
   const H = 1.5, P = 0.08, Z = TOP;
   const rx0 = Math.min(...J.building[0].o.map((q) => q[0])), rx1 = Math.max(...J.building[0].o.map((q) => q[0]));
-  for (const [x0, x1, Z] of [[-60, rx0, TOP], [rx0, gx0, TOP + 0.15], [gx1, rx1, TOP + 0.15], [rx1, 21, TOP]]) {   // v144: over the raised entrance the fence stands 15 cm higher   // the fence, open for the sliding gate in front of the walled rectangle (Dr. Yasmine)
+  for (const [x0, x1, Z] of [[-60, rx0, TOP], [rx0, gx0, TOP + 0.15], [gx1, rx1, TOP + 0.15], [rx1, 60, TOP]]) {   // v145 (Dr. Yasmine): the fence runs on to the end of the site   // v144: over the raised entrance the fence stands 15 cm higher   // the fence, open for the sliding gate in front of the walled rectangle (Dr. Yasmine)
     const n = Math.max(1, Math.round((x1 - x0) / 2.5)), d = (x1 - x0) / n, xs = []; for (let k = 0; k <= n; k++) xs.push(x0 + d * k);
     const L = [];
     xs.forEach((x, k) => { const a = k === 0 ? x : k === n ? x - P : x - P / 2; box(a, a + P, FY, FY + P, Z, Z + H); });   // posts (end posts sit flush at the building / fence end)
