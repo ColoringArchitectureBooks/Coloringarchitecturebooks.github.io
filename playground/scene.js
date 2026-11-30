@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=102")).json();
+const J = await (await fetch("./layout.json?v=103")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -508,7 +508,7 @@ function deck(p, z = TOP) {
   const o = p.o, [x0, x1] = [Math.min(...o.map((q) => q[0])), Math.max(...o.map((q) => q[0]))], [y0, y1] = [Math.min(...o.map((q) => q[1])), Math.max(...o.map((q) => q[1]))];
   for (let x = x0 + 0.3; x < x1; x += 2.4) for (let y = y0 + 0.3; y < y1; y += 2.4) if (inPoly(o, x, y)) { const g = Math.max(...[[-0.1, -0.1], [0.1, -0.1], [0.1, 0.1], [-0.1, 0.1]].map(([u, w]) => groundZ(x + u, y + w))), zt = zf(x - 0.1, y - 0.1) - 0.25; if (g < zt - 0.3) box(x - 0.1, x + 0.1, y - 0.1, y + 0.1, inEdge(x, y) ? 0 : g, zt); }   // v140: posts stand on the ground below, longer where it is lower
   const L = []; let lb = null;   // lb: the last baluster, so short edges along a curve don't crowd them
-  for (let i = 0; i < o.length; i++) { const a = o[i], b = o[(i + 1) % o.length]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ex = b[0] - a[0], ey = b[1] - a[1], el = Math.hypot(ex, ey) || 1, inHi = (x, y) => J.high.some((q) => inPoly(q.o, x, y)) || (J.ramparc && inPoly(J.ramparc.rows.map((r) => [r[0], r[1]]).concat(J.ramparc.rows.map((r) => [r[2], r[3]]).reverse()), x, y));
+  for (let i = 0; i < o.length; i++) { const a = o[i], b = o[(i + 1) % o.length]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ex = b[0] - a[0], ey = b[1] - a[1], el = Math.hypot(ex, ey) || 1, inHi = (x, y) => J.high.some((q) => inPoly(q.o, x, y)) || J.bank.some((q) => inPoly(q.o, x, y)) || (J.ramparc && inPoly(J.ramparc.rows.map((r) => [r[0], r[1]]).concat(J.ramparc.rows.map((r) => [r[2], r[3]]).reverse()), x, y));
     if (inHi(mx - ey / el * 0.05, my + ex / el * 0.05) && inHi(mx + ey / el * 0.05, my - ex / el * 0.05)) continue;   // v144: no railing across the joint between two deck pieces
     const old = inEdge(mx, my), bld = J.building && J.building.some((q) => inPoly(q.o, mx, my) || [[0.01, 0], [-0.01, 0], [0, 0.01], [0, -0.01]].every(([u, w]) => !inPoly(q.o, mx + u, my + w)) === false && [[0.01, 0], [-0.01, 0], [0, 0.01], [0, -0.01]].some(([u, w]) => inPoly(q.o, mx + u, my + w)));
     if (!old && (bld || onEdgeLine(mx, my) || groundZ(mx, my) > zf(mx, my) - 0.6)) continue;   // v140: also where the ground under the bridge has come down; not along the rectangle (its wall) or where the bridge meets the playground
