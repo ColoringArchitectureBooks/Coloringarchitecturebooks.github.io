@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=100")).json();
+const J = await (await fetch("./layout.json?v=101")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -507,15 +507,15 @@ function deck(p, z = TOP) {
   if (typeof z === "function") slab(p.o, zf, 0.25, M.deck); else prism(shp(p), z - 0.25, z, M.deck);
   const o = p.o, [x0, x1] = [Math.min(...o.map((q) => q[0])), Math.max(...o.map((q) => q[0]))], [y0, y1] = [Math.min(...o.map((q) => q[1])), Math.max(...o.map((q) => q[1]))];
   for (let x = x0 + 0.3; x < x1; x += 2.4) for (let y = y0 + 0.3; y < y1; y += 2.4) if (inPoly(o, x, y)) { const g = Math.max(...[[-0.1, -0.1], [0.1, -0.1], [0.1, 0.1], [-0.1, 0.1]].map(([u, w]) => groundZ(x + u, y + w))), zt = zf(x - 0.1, y - 0.1) - 0.25; if (g < zt - 0.3) box(x - 0.1, x + 0.1, y - 0.1, y + 0.1, inEdge(x, y) ? 0 : g, zt); }   // v140: posts stand on the ground below, longer where it is lower
-  const L = [];
-  for (let i = 0; i < o.length; i++) { const a = o[i], b = o[(i + 1) % o.length]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ex = b[0] - a[0], ey = b[1] - a[1], el = Math.hypot(ex, ey) || 1, inHi = (x, y) => J.high.some((q) => inPoly(q.o, x, y)) || (J.ramparc && (() => { const R = J.ramparc, r = Math.hypot(x - R.c[0], y - R.c[1]), t = Math.atan2(y - R.c[1], x - R.c[0]); return r > R.ri && r < R.ro && t < R.t0 && t > R.t1; })());
+  const L = []; let lb = null;   // lb: the last baluster, so short edges along a curve don't crowd them
+  for (let i = 0; i < o.length; i++) { const a = o[i], b = o[(i + 1) % o.length]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ex = b[0] - a[0], ey = b[1] - a[1], el = Math.hypot(ex, ey) || 1, inHi = (x, y) => J.high.some((q) => inPoly(q.o, x, y)) || (J.ramparc && inPoly(J.ramparc.rows.map((r) => [r[0], r[1]]).concat(J.ramparc.rows.map((r) => [r[2], r[3]]).reverse()), x, y));
     if (inHi(mx - ey / el * 0.05, my + ex / el * 0.05) && inHi(mx + ey / el * 0.05, my - ex / el * 0.05)) continue;   // v144: no railing across the joint between two deck pieces
     const old = inEdge(mx, my), bld = J.building && J.building.some((q) => inPoly(q.o, mx, my) || [[0.01, 0], [-0.01, 0], [0, 0.01], [0, -0.01]].every(([u, w]) => !inPoly(q.o, mx + u, my + w)) === false && [[0.01, 0], [-0.01, 0], [0, 0.01], [0, -0.01]].some(([u, w]) => inPoly(q.o, mx + u, my + w)));
     if (!old && (bld || onEdgeLine(mx, my) || groundZ(mx, my) > zf(mx, my) - 0.6)) continue;   // v140: also where the ground under the bridge has come down; not along the rectangle (its wall) or where the bridge meets the playground
     const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.15)), atHouse = (x, y) => x > 20.85 && x < 28.6 && y > 5.5 && y < 10.45;   // no fence where the bridge meets the playhouse (Ahmed)
     let prev = null;   // fence posts and top rail, broken where the bridge meets the playhouse or the rope bridge
     for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n;
-      if ((!old && groundZ(x, y) > zf(x, y) - 0.6) || (inHi(x - ey / el * 0.05, y + ex / el * 0.05) && inHi(x + ey / el * 0.05, y - ex / el * 0.05)) || atHouse(x, y) || ropeGap(x, y) || (Math.abs(y - 24.457) < 0.01 && x > 17.55 && x < 19.24)) { prev = null; continue; } /* Ahmed: the bridge end at the plaza is open */ const zz = zf(x, y); L.push(V(x, y, zz), V(x, y, zz + 1.0)); if (prev) L.push(V(prev[0], prev[1], zf(prev[0], prev[1]) + 1.0), V(x, y, zz + 1.0)); prev = [x, y]; } }
+      if ((!old && groundZ(x, y) > zf(x, y) - 0.6) || (inHi(x - ey / el * 0.05, y + ex / el * 0.05) && inHi(x + ey / el * 0.05, y - ex / el * 0.05)) || atHouse(x, y) || ropeGap(x, y) || (Math.abs(y - 24.457) < 0.01 && x > 17.55 && x < 19.24)) { prev = null; continue; } /* Ahmed: the bridge end at the plaza is open */ const zz = zf(x, y); if (!lb || Math.hypot(x - lb[0], y - lb[1]) > 0.12) { L.push(V(x, y, zz), V(x, y, zz + 1.0)); lb = [x, y]; } if (prev) L.push(V(prev[0], prev[1], zf(prev[0], prev[1]) + 1.0), V(x, y, zz + 1.0)); prev = [x, y]; } }
   lines(L);
 }
 
@@ -524,21 +524,28 @@ function topLeft() {   // park entrance building and its bridges, all at the hig
   each(J.high, (s, p) => { if (p.zs) { const [a, bx, by] = p.zs; return bx === 0 && by === 0 ? deck(p, a) : deck(p, (x, y) => a + bx * x + by * y); }   // v146: each piece of the ramp at its own level or slope
     if (!p.r) return deck(p, TOP + DZ); const [ax, ay, dx, dy, s0, s1] = p.r;
     deck(p, (x, y) => TOP + DZ - DZ * Math.min(1, Math.max(0, (((x - ax) * dx + (y - ay) * dy) - s0) / (s1 - s0)))); });
-  if (J.ramparc) {   // v146 (Dr. Yasmine): the ramp's last run, round inside the curved planter down to the playground floor
-    const R = J.ramparc, [cx, cy] = R.c, n = 72, P = (r, t) => [cx + r * Math.cos(t), cy + r * Math.sin(t)], zA = (t) => R.z0 + (R.z1 - R.z0) * (R.t0 - t) / (R.t0 - R.t1), zB = (t) => Math.max(R.z1, zA(t) - 0.25);
-    const pos = [], idx = [], ts = []; for (let i = 0; i <= n; i++) ts.push(R.t0 + (R.t1 - R.t0) * i / n);
-    const uvs = [], quad = (a, b, c, d) => { const k = pos.length / 3; pos.push(...a.toArray(), ...b.toArray(), ...c.toArray(), ...d.toArray()); for (const q of [a, b, c, d]) uvs.push(q.x, -q.z); idx.push(k, k + 1, k + 2, k, k + 2, k + 3); };
-    for (let i = 0; i < n; i++) { const t = ts[i], u = ts[i + 1];
-      quad(V(...P(R.ri, t), zA(t)), V(...P(R.ri, u), zA(u)), V(...P(R.ro, u), zA(u)), V(...P(R.ro, t), zA(t)));   // top
-      quad(V(...P(R.ri, t), zB(t)), V(...P(R.ro, t), zB(t)), V(...P(R.ro, u), zB(u)), V(...P(R.ri, u), zB(u)));   // underside
-      quad(V(...P(R.ri, t), zB(t)), V(...P(R.ri, t), zA(t)), V(...P(R.ri, u), zA(u)), V(...P(R.ri, u), zB(u))); quad(V(...P(R.ro, t), zB(t)), V(...P(R.ro, u), zB(u)), V(...P(R.ro, u), zA(u)), V(...P(R.ro, t), zA(t))); }   // sides
+  if (J.ramparc) {   // v147 (Dr. Yasmine): the ramp's last run, following the curved planter's own edge down to the playground floor
+    const W = J.ramparc.rows, n = W.length, zB = (z) => Math.max(W[n - 1][4], z - 0.25);
+    const pos = [], idx = [], uvs = [], quad = (a, b, c, d) => { const k = pos.length / 3; pos.push(...a.toArray(), ...b.toArray(), ...c.toArray(), ...d.toArray()); for (const q of [a, b, c, d]) uvs.push(q.x, -q.z); idx.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+    const O = (r, z) => V(r[0], r[1], z), I = (r, z) => V(r[2], r[3], z);
+    const side = (() => { const [a, b] = [W[0], W[1]]; return ((b[0] - a[0]) * (a[3] - a[1]) - (b[1] - a[1]) * (a[2] - a[0])) > 0; })();   // which way the rows turn, so every face looks out
+    for (let i = 0; i < n - 1; i++) { const a = W[i], b = W[i + 1], f = side ? (p, q, r, t) => quad(p, q, r, t) : (p, q, r, t) => quad(t, r, q, p);
+      f(O(a, a[4]), I(a, a[4]), I(b, b[4]), O(b, b[4]));   // top
+      f(O(b, zB(b[4])), I(b, zB(b[4])), I(a, zB(a[4])), O(a, zB(a[4])));   // underside
+      f(O(a, zB(a[4])), O(a, a[4]), O(b, b[4]), O(b, zB(b[4])));   // planter side
+      f(I(b, zB(b[4])), I(b, b[4]), I(a, a[4]), I(a, zB(a[4]))); }   // inner side
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
-    add(new THREE.Mesh(g, M.deck), { curved: true });
-    const L = []; for (const r of [R.ri, R.ro]) { const m = Math.round(r * (R.t0 - R.t1) / 0.15); let prev = null;
-      for (let i = 0; i <= m; i++) { const t = R.t0 + (R.t1 - R.t0) * i / m, z = zA(t), q = V(...P(r, t), z + 1.0); L.push(V(...P(r, t), z), q); if (prev) L.push(prev, q); prev = q; } }
+    const key = (x, y) => Math.round(x * 200) + "," + Math.round(y * 200), tag = new Map(); W.forEach((r, i) => { tag.set(key(r[0], r[1]), [0, i]); tag.set(key(r[2], r[3]), [1, i]); });
+    add(new THREE.Mesh(g, M.deck), { curved: true, skipEdge: (p, q) => { const A = tag.get(key(p.x, -p.z)), B = tag.get(key(q.x, -q.z)); if (!A || !B) return true;   // only its two long edges and its two ends draw
+      if (A[0] === B[0] && Math.abs(A[1] - B[1]) === 1) return false; return !(A[1] === B[1] && (A[1] === 0 || A[1] === n - 1)); } });
+    const L = []; for (const k of [0, 2]) { let prev = null, acc = 0.15;
+      for (let i = 0; i < n - 1; i++) { const a = W[i], b = W[i + 1], d = Math.hypot(b[k] - a[k], b[k + 1] - a[k + 1]);
+        while (acc <= d) { const t = acc / d, x = a[k] + (b[k] - a[k]) * t, y = a[k + 1] + (b[k + 1] - a[k + 1]) * t, z = a[4] + (b[4] - a[4]) * t, q = V(x, y, z + 1.0); L.push(V(x, y, z), q); if (prev) L.push(prev, q); prev = q; acc += 0.15; }
+        acc -= d; } }
     lines(L);   // railings both sides, like the bridges'
-    const rm = (R.ri + R.ro) / 2, np = Math.floor(rm * (R.t0 - R.t1) / 2.4);
-    for (let i = 0; i <= np; i++) { const t = R.t0 - (i * 2.4 + 0.6) / rm, [x, y] = P(rm, t), zt = zA(t) - 0.25; if (t > R.t1 && zt > 0.4) box(x - 0.1, x + 0.1, y - 0.1, y + 0.1, 0, zt); }   // posts under it
+    let m = 0.6; for (let i = 0; i < n - 1; i++) { const a = W[i], b = W[i + 1], ma = [(a[0] + a[2]) / 2, (a[1] + a[3]) / 2], mb = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], d = Math.hypot(mb[0] - ma[0], mb[1] - ma[1]);
+      while (m <= d) { const t = m / d, x = ma[0] + (mb[0] - ma[0]) * t, y = ma[1] + (mb[1] - ma[1]) * t, zt = a[4] + (b[4] - a[4]) * t - 0.25; if (zt > 0.4) box(x - 0.1, x + 0.1, y - 0.1, y + 0.1, 0, zt); m += 2.4; }
+      m -= d; }   // posts under it
   }
   {   // Dr. Yasmine: not a building; a 25 cm wall round the rectangle, curb height, open where the bridge leaves it
     const o = J.building[0].o, x0 = Math.min(...o.map((q) => q[0])), x1 = Math.max(...o.map((q) => q[0])), y0 = Math.min(...o.map((q) => q[1])), y1 = Math.max(...o.map((q) => q[1]));
