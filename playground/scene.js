@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=97")).json();
+const J = await (await fetch("./layout.json?v=98")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -227,7 +227,8 @@ function ground() {
   J.walkline.forEach((l) => line3(l, 0.125));                              // the 2.5 m walk all round, inside the edge
   each(J.plateau, (s) => { prism(s, -0.02, TOP, M.lawn).userData.skipEdge = (a, b) => {   // no line where the east land meets it flush (Ahmed crossed it out)
     const sy = (q) => Math.abs(-q.z - 28.554) < 0.01;
-    if (J.terrain && [a, b].every((q) => Math.abs(q.x + 60) < 0.01 && Math.abs(-q.z - J.terrain.l1[0][1]) < 0.01)) return true;   // v142: no line where the slope's cut meets the high ground's
+    if (J.terrain && [a, b].every((q) => Math.abs(q.x + 60) < 0.01 && Math.abs(-q.z - J.terrain.l1[0][1]) < 0.01)) return true;
+    if ([a, b].every((q) => Math.abs(q.y) < 0.005 && (Math.abs(Math.abs(q.x) - 60) < 0.01 || Math.abs(-q.z - 70) < 0.01))) return true;   // v143: no line where the high ground sits on the ground's thickness   // v142: no line where the slope's cut meets the high ground's
     return (sy(a) && sy(b) && a.x > 19.6 && b.x > 19.6) || (Math.abs(a.x - 60) < 0.01 && Math.abs(b.x - 60) < 0.01 && sy(a) && sy(b)); }; });         // high ground north of the playground (car park / entrance level)
   for (const [L, mat] of [[J.eastland, M.lawn], [J.innerramp, M.w]]) if (L) {   // Ahmed: the land east of the walk goes down with it, at its slope; inside, the low ground by the house bridge is a ramp at an angle up to the walk's edge
     const pos = [], uv = [], idx = [];
@@ -242,7 +243,8 @@ function ground() {
   {   // v142 (Dr. Yasmine): the ground has a 20 cm thickness, seen at the edges of the site
     const C = [[-60, -50], [60, -50], [60, 70], [-60, 70], [-60, -50]], R = [];   // in 1 m steps, so the lines draw like the rest
     for (let k = 0; k < 4; k++) { const [ax, ay] = C[k], [bx, by] = C[k + 1], n = Math.round(Math.hypot(bx - ax, by - ay)); for (let i = 0; i < n; i++) R.push([ax + (bx - ax) * i / n, ay + (by - ay) * i / n]); } R.push(C[4]);
-    meshL({ v: [], f: [], w: [{ p: R.map(([x, y]) => [x, y, -0.02, -0.22]) }], e: [R.map(([x, y]) => [x, y, -0.22]), R.map(([x, y]) => [x, y, -0.02])].concat(C.slice(0, 4).map(([x, y]) => [[x, y, -0.22], [x, y, -0.02]])) }, M.w);
+    meshL({ v: [], f: [], w: [{ p: R.map(([x, y]) => [x, y, -0.02, -0.22]) }], e: [R.map(([x, y]) => [x, y, -0.22]), ...(() => { const hi = (x, y) => { const px = x - Math.sign(x) * 0.05 * (Math.abs(x) > 59.9), py = y - (y > 69.9 ? 0.05 : 0) + (y < -49.9 ? 0.05 : 0); return J.plateau.some((q) => inPoly(q.o, px, py)) || (J.terrain && px < J.terrain.l1[1][0] && py > J.terrain.l2[0][1] - 0.01); }, out = []; let run = null;   // v143: the ground's top edge only where nothing stands on it
+      for (let i = 0; i < R.length - 1; i++) { const [ax, ay] = R[i], [bx, by] = R[i + 1]; if (hi((ax + bx) / 2, (ay + by) / 2)) { run = null; continue; } if (!run) { run = [[ax, ay, -0.02]]; out.push(run); } run.push([bx, by, -0.02]); } return out; })()].concat(C.slice(0, 4).map(([x, y]) => [[x, y, -0.22], [x, y, -0.02]])) }, M.w);
   }
   if (J.terrain) { meshL(J.terrain.band, M.lawn); if (J.terrain.gplant) meshL(J.terrain.gplant, M.plant); if (J.terrain.gcurb) meshL(J.terrain.gcurb, M.w); }   // v140 (Dr. Yasmine): the slope between the two contour lines, and the high garden following the ground
   if (J.innerramp) J.innerramp.toe.forEach((l) => line3(l, 0.125));   // where the angled ramp by the house bridge meets the floor
