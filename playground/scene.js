@@ -227,7 +227,7 @@ function ground() {
   J.walkline.forEach((l) => line3(l, 0.125));                              // the 2.5 m walk all round, inside the edge
   each(J.plateau, (s) => { prism(s, -0.02, TOP, M.lawn).userData.skipEdge = (a, b) => {   // no line where the east land meets it flush (Ahmed crossed it out)
     const sy = (q) => Math.abs(-q.z - 28.554) < 0.01;
-    if (J.terrain && [a, b].every((q) => Math.abs(q.x + 60) < 0.01 && Math.abs(-q.z - J.terrain.l1[0][1]) < 0.01)) return true;
+    if (J.terrain && [a, b].every((q) => q.x < J.terrain.l1[1][0] + 0.01 && Math.abs(-q.z - J.terrain.l1[0][1]) < 0.01)) return true;   // v143: no line where the slope leaves the high ground
     if ([a, b].every((q) => Math.abs(q.y) < 0.005 && (Math.abs(Math.abs(q.x) - 60) < 0.01 || Math.abs(-q.z - 70) < 0.01))) return true;   // v143: no line where the high ground sits on the ground's thickness   // v142: no line where the slope's cut meets the high ground's
     return (sy(a) && sy(b) && a.x > 19.6 && b.x > 19.6) || (Math.abs(a.x - 60) < 0.01 && Math.abs(b.x - 60) < 0.01 && sy(a) && sy(b)); }; });         // high ground north of the playground (car park / entrance level)
   for (const [L, mat] of [[J.eastland, M.lawn], [J.innerramp, M.w]]) if (L) {   // Ahmed: the land east of the walk goes down with it, at its slope; inside, the low ground by the house bridge is a ramp at an angle up to the walk's edge
