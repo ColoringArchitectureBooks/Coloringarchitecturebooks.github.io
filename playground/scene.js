@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=96")).json();
+const J = await (await fetch("./layout.json?v=97")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -225,8 +225,9 @@ function ground() {
   g.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * 120; }); add(g, { noEdge: true });
   prism(poly(J.edge), 0, 0.12, M.w, true);                 // the agreed outer edge: one concrete floor, the zones sit on it
   J.walkline.forEach((l) => line3(l, 0.125));                              // the 2.5 m walk all round, inside the edge
-  each(J.plateau, (s) => { prism(s, 0, TOP, M.lawn).userData.skipEdge = (a, b) => {   // no line where the east land meets it flush (Ahmed crossed it out)
+  each(J.plateau, (s) => { prism(s, -0.02, TOP, M.lawn).userData.skipEdge = (a, b) => {   // no line where the east land meets it flush (Ahmed crossed it out)
     const sy = (q) => Math.abs(-q.z - 28.554) < 0.01;
+    if (J.terrain && [a, b].every((q) => Math.abs(q.x + 60) < 0.01 && Math.abs(-q.z - J.terrain.l1[0][1]) < 0.01)) return true;   // v142: no line where the slope's cut meets the high ground's
     return (sy(a) && sy(b) && a.x > 19.6 && b.x > 19.6) || (Math.abs(a.x - 60) < 0.01 && Math.abs(b.x - 60) < 0.01 && sy(a) && sy(b)); }; });         // high ground north of the playground (car park / entrance level)
   for (const [L, mat] of [[J.eastland, M.lawn], [J.innerramp, M.w]]) if (L) {   // Ahmed: the land east of the walk goes down with it, at its slope; inside, the low ground by the house bridge is a ramp at an angle up to the walk's edge
     const pos = [], uv = [], idx = [];
@@ -238,6 +239,11 @@ function ground() {
     const m = new THREE.Mesh(g, mat); add(m, L === J.innerramp ? { curved: true, skipEdge: (p, q) => p.y < 0.2 && q.y < 0.2 } : { noEdge: true });   // Ahmed: the slope stays, no line where it runs out onto the floor   // the angled ramp draws its rim, so its meeting with the walls under the bridge shows (Ahmed)
   }
   if (J.eastland) { const K = J.eastland.skirt; lines(K.slice(1).flatMap((q, i) => [V(...K[i]), V(...q)])); lines([V(K[0][0], K[0][1], -0.01), V(K[0][0], 70, -0.01)]); }   // the east land's open side drawn like the walk's: its sloping top and its foot (Ahmed)
+  {   // v142 (Dr. Yasmine): the ground has a 20 cm thickness, seen at the edges of the site
+    const C = [[-60, -50], [60, -50], [60, 70], [-60, 70], [-60, -50]], R = [];   // in 1 m steps, so the lines draw like the rest
+    for (let k = 0; k < 4; k++) { const [ax, ay] = C[k], [bx, by] = C[k + 1], n = Math.round(Math.hypot(bx - ax, by - ay)); for (let i = 0; i < n; i++) R.push([ax + (bx - ax) * i / n, ay + (by - ay) * i / n]); } R.push(C[4]);
+    meshL({ v: [], f: [], w: [{ p: R.map(([x, y]) => [x, y, -0.02, -0.22]) }], e: [R.map(([x, y]) => [x, y, -0.22]), R.map(([x, y]) => [x, y, -0.02])].concat(C.slice(0, 4).map(([x, y]) => [[x, y, -0.22], [x, y, -0.02]])) }, M.w);
+  }
   if (J.terrain) { meshL(J.terrain.band, M.lawn); if (J.terrain.gplant) meshL(J.terrain.gplant, M.plant); if (J.terrain.gcurb) meshL(J.terrain.gcurb, M.w); }   // v140 (Dr. Yasmine): the slope between the two contour lines, and the high garden following the ground
   if (J.innerramp) J.innerramp.toe.forEach((l) => line3(l, 0.125));   // where the angled ramp by the house bridge meets the floor
   for (const f of J.edgefence) rail(f.p.map(([x, y]) => [x, y, f.z]));   // the same railing all round the outer edge (Ahmed)
@@ -490,7 +496,7 @@ const groundZ = (x, y) => {   // v140: the ground under a point: the plaza (bank
   if (inEdge(x, y)) return 0;
   const T = J.terrain; if (!T) return TOP; const [[ax, ay], [bx, by]] = T.l1; if (x > bx) return TOP;
   const yl = (L, x) => L[0][1] + (L[1][1] - L[0][1]) * (x - L[0][0]) / (L[1][0] - L[0][0]), y1 = yl(T.l1, x), y2 = yl(T.l2, x);
-  return T.zl + (TOP - T.zl) * Math.min(1, Math.max(0, (y - y2) / (y1 - y2)));
+  const t = Math.min(1, Math.max(0, (y - y2) / (y1 - y2))); return T.zl + (TOP - T.zl) * t * t * (3 - 2 * t);   // v142: the soft S between the lines
 };
 const onEdgeLine = (x, y) => { const e = J.edge; for (let i = 0; i < e.length; i++) { const [ax, ay] = e[i], [bx, by] = e[(i + 1) % e.length], dx = bx - ax, dy = by - ay;
   const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(ax + t * dx - x, ay + t * dy - y) < 0.05) return true; } return false; };
