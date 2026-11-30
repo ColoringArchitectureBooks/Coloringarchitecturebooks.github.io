@@ -248,7 +248,7 @@ function ground() {
   }
   if (J.terrain) { meshL(J.terrain.band, M.lawn); if (J.terrain.gplant) meshL(J.terrain.gplant, M.plant); if (J.terrain.gcurb) meshL(J.terrain.gcurb, M.w); }   // v140 (Dr. Yasmine): the slope between the two contour lines, and the high garden following the ground
   if (J.innerramp) J.innerramp.toe.forEach((l) => line3(l, 0.125));   // where the angled ramp by the house bridge meets the floor
-  for (const f of J.edgefence) rail(f.p.map(([x, y]) => [x, y, f.z]), 1.0, 0.15);   // the same railing all round the outer edge (Ahmed)
+  for (const f of J.edgefence) { const P = f.p.map(([x, y]) => [x, y, f.z]); if (f.z < 1 && J.ramp) { const e = J.ramp[J.ramp.length - 1]; if (Math.hypot(e[0] - P[0][0], e[1] - P[0][1]) < 1.5) P.unshift([e[0], e[1], f.z]); } rail(P, 1.0, 0.15); }   // v159: the edge railing starts right where the east walk's railing ends, no gap   // the same railing all round the outer edge (Ahmed)
 }
 
 const FL = 0.13;   // play floors: flush with the walk (Ahmed), only the material changes
@@ -574,8 +574,8 @@ function eastRamp() {   // the east walk slopes from the high level (by the plaz
   { const [ax, ay, bx, by, z] = R[0]; const a = P(ax, ay, TF(R[0])), b = P(bx, by, TF(R[0])), c = P(bx, by, 0), d = P(ax, ay, 0); idx.push(a, b, c, a, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   add(new THREE.Mesh(g, M.w)).userData.skipEdge = rampJoin;
-  rail(R.filter((_, i) => i % 2 === 0 || i === R.length - 1).map((r) => [r[0], r[1], TF(r)]));
-  { const k = R.findIndex((r) => !r[5]); rail(R.filter((r, i) => i >= k && ((i - k) % 2 === 0 || i === R.length - 1)).map(([, , x, y, z]) => [x, y, T(z)])); }   // low-side railing starts at the plaza corner, then follows Ahmed's curve
+  rail(R.filter((_, i) => i % 2 === 0 || i === R.length - 1).map((r) => [r[0], r[1], TF(r)]), 1.0, 0.15);   // v159 (Dr. Yasmine): the close railing, like all the others
+  { const k = R.findIndex((r) => !r[5]); rail(R.filter((r, i) => i >= k && ((i - k) % 2 === 0 || i === R.length - 1)).map(([, , x, y, z]) => [x, y, T(z)]), 1.0, 0.15); }   // low-side railing starts at the plaza corner, then follows Ahmed's curve
 }
 
 function houseArea() {   // the playhouse: mulch yard, symmetric house, half-round step, log seats, bridge from the high ground into the 2nd floor
