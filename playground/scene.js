@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=107")).json();
+const J = await (await fetch("./layout.json?v=108")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -511,7 +511,8 @@ function deck(p, z = TOP) {
   for (let i = 0; i < o.length; i++) { const a = o[i], b = o[(i + 1) % o.length]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ex = b[0] - a[0], ey = b[1] - a[1], el = Math.hypot(ex, ey) || 1, inHi = (x, y) => J.high.some((q) => inPoly(q.o, x, y)) || J.bank.some((q) => inPoly(q.o, x, y)) || (J.ramparc && inPoly(J.ramparc.rows.map((r) => [r[0], r[1]]).concat(J.ramparc.rows.map((r) => [r[2], r[3]]).reverse()), x, y));
     if (inHi(mx - ey / el * 0.05, my + ex / el * 0.05) && inHi(mx + ey / el * 0.05, my - ex / el * 0.05)) continue;   // v144: no railing across the joint between two deck pieces
     const old = inEdge(mx, my), bld = J.building && J.building.some((q) => inPoly(q.o, mx, my) || [[0.01, 0], [-0.01, 0], [0, 0.01], [0, -0.01]].every(([u, w]) => !inPoly(q.o, mx + u, my + w)) === false && [[0.01, 0], [-0.01, 0], [0, 0.01], [0, -0.01]].some(([u, w]) => inPoly(q.o, mx + u, my + w)));
-    if (!old && (bld || onEdgeLine(mx, my) || groundZ(mx, my) > zf(mx, my) - 0.6)) continue;   // v140: also where the ground under the bridge has come down; not along the rectangle (its wall) or where the bridge meets the playground
+    const landing = mx > -19.2 && mx < -15.1 && Math.abs(my - 22.07) < 0.05;   // v154 (Dr. Yasmine): the ramp's landing is high above the ground here, so it gets its railing
+    if (!old && (bld || (onEdgeLine(mx, my) && !landing) || groundZ(mx, my) > zf(mx, my) - 0.6)) continue;   // v140: also where the ground under the bridge has come down; not along the rectangle (its wall) or where the bridge meets the playground
     const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.15)), atHouse = (x, y) => x > 20.85 && x < 28.6 && y > 5.5 && y < 10.45;   // no fence where the bridge meets the playhouse (Ahmed)
     let prev = null;   // fence posts and top rail, broken where the bridge meets the playhouse or the rope bridge
     for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n;
