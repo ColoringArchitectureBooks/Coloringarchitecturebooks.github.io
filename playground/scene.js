@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=106")).json();
+const J = await (await fetch("./layout.json?v=107")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -881,6 +881,22 @@ function outline(root) {
 }
 
 
+function kidFence() {   // v153 (Dr. Yasmine, IMG_3720): a 1.20 m fence like the park's (square posts, two rails, close pickets) along her line,
+  // so the children keep to the play area and off the ramp's underside
+  const K = J.kidfence; if (!K) return;
+  const H = 1.2, P = 0.08, Z = 0.12, L = [], seg = (a, b, w, z0, z1) => {   // a bar of square section w from plan point a to b
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 1e-3) return;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(l, z1 - z0, w), M.w); m.position.copy(V((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (z0 + z1) / 2)); m.rotation.y = Math.atan2(dy, dx); add(m); };
+  const S = [0]; for (let i = 1; i < K.length; i++) S.push(S[i - 1] + Math.hypot(K[i][0] - K[i - 1][0], K[i][1] - K[i - 1][1]));
+  const at = (s) => { let i = 0; while (i < K.length - 2 && s > S[i + 1]) i++; const f = (s - S[i]) / (S[i + 1] - S[i] || 1); return [K[i][0] + (K[i + 1][0] - K[i][0]) * f, K[i][1] + (K[i + 1][1] - K[i][1]) * f]; };
+  const T = S[S.length - 1], corners = [0, S[1], S[2], S[3], T], ps = [];   // posts at the ends and the three corners, and every 2.5 m or less between
+  for (let c = 0; c < corners.length - 1; c++) { const a = corners[c], b = corners[c + 1], n = Math.max(1, Math.ceil((b - a) / 2.5)); for (let k = 0; k < n; k++) ps.push(a + (b - a) * k / n); }
+  ps.push(T);
+  for (const s of ps) { const [x, y] = at(s); box(x - P / 2, x + P / 2, y - P / 2, y + P / 2, Z, Z + H); }
+  for (let i = 0; i < K.length - 1; i++) for (const zr of [0.12, H - 0.1]) seg(K[i], K[i + 1], P - 0.04, Z + zr, Z + zr + 0.05);   // bottom and top rails, following the line
+  for (let s = 0.12; s < T - 0.06; s += 0.12) { if (ps.some((p) => Math.abs(p - s) < 0.07)) continue; const [x, y] = at(s); L.push(V(x, y, Z + 0.17), V(x, y, Z + H - 0.1)); }   // pickets between the rails
+  lines(L);
+}
 function streetSide() {   // Dr. Yasmine (aerial): the park fence along the building's outer face, then a planted strip, the sidewalk and the street, all at the high level
   const FY = Math.max(...J.building[0].o.map((q) => q[1])), gm = (Math.min(...J.building[0].o.map((q) => q[0])) + Math.max(...J.building[0].o.map((q) => q[0]))) / 2, gx0 = gm - 1.25, gx1 = gm + 1.25;   // the gate opening: one bay like the fence's (2.5 m), in the middle of the walled rectangle (Dr. Yasmine)
   const H = 1.5, P = 0.08, Z = TOP;
@@ -916,7 +932,7 @@ function streetSide() {   // Dr. Yasmine (aerial): the park fence along the buil
 export function buildScene(scene) {
   makeMats();
   ROOT = new THREE.Group(); scene.add(ROOT);
-  ground(); zones(); slideHill(); topLeft(); streetSide(); eastRamp(); houseArea(); details();
+  ground(); zones(); slideHill(); topLeft(); streetSide(); kidFence(); eastRamp(); houseArea(); details();
   outline(ROOT);
   scene.background = new THREE.Color(0xffffff);
   scene.add(new THREE.HemisphereLight(0xffffff, 0xeeeeee, 2.4));
