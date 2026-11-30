@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=108")).json();
+const J = await (await fetch("./layout.json?v=109")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -884,17 +884,28 @@ function outline(root) {
 
 function kidFence() {   // v153 (Dr. Yasmine, IMG_3720): a 1.20 m fence like the park's (square posts, two rails, close pickets) along her line,
   // so the children keep to the play area and off the ramp's underside
-  const K = J.kidfence; if (!K) return;
+  if (J.kidfence) fenceAlong(J.kidfence, [0, 1, 2, 3, J.kidfence.length - 1]);
+  if (J.kidfence2) fenceAlong(J.kidfence2.p, J.kidfence2.corners);   // v155 (IMG_3723): on from the ramp's inner rail, same curve, then along the edge line to the park fence
+}
+function fenceAlong(K, cornerIdx) {
   const H = 1.2, P = 0.08, Z = 0.12, L = [], seg = (a, b, w, z0, z1) => {   // a bar of square section w from plan point a to b
     const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 1e-3) return;
     const m = new THREE.Mesh(new THREE.BoxGeometry(l, z1 - z0, w), M.w); m.position.copy(V((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (z0 + z1) / 2)); m.rotation.y = Math.atan2(dy, dx); add(m); };
   const S = [0]; for (let i = 1; i < K.length; i++) S.push(S[i - 1] + Math.hypot(K[i][0] - K[i - 1][0], K[i][1] - K[i - 1][1]));
   const at = (s) => { let i = 0; while (i < K.length - 2 && s > S[i + 1]) i++; const f = (s - S[i]) / (S[i + 1] - S[i] || 1); return [K[i][0] + (K[i + 1][0] - K[i][0]) * f, K[i][1] + (K[i + 1][1] - K[i][1]) * f]; };
-  const T = S[S.length - 1], corners = [0, S[1], S[2], S[3], T], ps = [];   // posts at the ends and the three corners, and every 2.5 m or less between
+  const T = S[S.length - 1], corners = cornerIdx.map((i) => S[i]), ps = [];   // posts at the ends and the corners, and every 2.5 m or less between
   for (let c = 0; c < corners.length - 1; c++) { const a = corners[c], b = corners[c + 1], n = Math.max(1, Math.ceil((b - a) / 2.5)); for (let k = 0; k < n; k++) ps.push(a + (b - a) * k / n); }
   ps.push(T);
   for (const s of ps) { const [x, y] = at(s); box(x - P / 2, x + P / 2, y - P / 2, y + P / 2, Z, Z + H); }
-  for (let i = 0; i < K.length - 1; i++) for (const zr of [0.12, H - 0.1]) seg(K[i], K[i + 1], P - 0.04, Z + zr, Z + zr + 0.05);   // bottom and top rails, following the line
+  const bar = (K, w, z0, z1) => {   // v155: one smooth bar along the whole line (mitred at the bends), so a curved run draws only its long edges
+    const nrm = K.map((q, i) => { const a = K[Math.max(0, i - 1)], b = K[Math.min(K.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l;
+      if (i > 0 && i < K.length - 1) { const d1 = [q[0] - a[0], q[1] - a[1]], l1 = Math.hypot(...d1) || 1, c = Math.abs((-d1[1] / l1) * nx + (d1[0] / l1) * ny); const k = 1 / Math.max(0.5, c); nx *= k; ny *= k; } return [nx, ny]; });
+    const pos = [], idx = []; K.forEach((q, i) => { const [nx, ny] = nrm[i]; for (const [u, z] of [[-1, z0], [1, z0], [1, z1], [-1, z1]]) pos.push(...V(q[0] + nx * u * w / 2, q[1] + ny * u * w / 2, z).toArray()); });
+    for (let i = 0; i < K.length - 1; i++) for (let f = 0; f < 4; f++) { const a = i * 4 + f, b = i * 4 + (f + 1) % 4, c = b + 4, d = a + 4; idx.push(a, c, b, a, d, c); }
+    for (const e of [0, (K.length - 1) * 4]) e ? idx.push(e, e + 1, e + 2, e, e + 2, e + 3) : idx.push(e, e + 2, e + 1, e, e + 3, e + 2);
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true }); };
+  const sub = (a, b) => [at(a), ...K.filter((q, i) => S[i] > a + 1e-3 && S[i] < b - 1e-3), at(b)];   // the line between two stations
+  for (let i = 0; i < ps.length - 1; i++) if (ps[i + 1] - ps[i] > P + 0.01) for (const zr of [0.12, H - 0.1]) bar(sub(ps[i] + P / 2, ps[i + 1] - P / 2), P - 0.04, Z + zr, Z + zr + 0.05);   // bottom and top rails, post to post, following the line
   for (let s = 0.12; s < T - 0.06; s += 0.12) { if (ps.some((p) => Math.abs(p - s) < 0.07)) continue; const [x, y] = at(s); L.push(V(x, y, Z + 0.17), V(x, y, Z + H - 0.1)); }   // pickets between the rails
   lines(L);
 }
