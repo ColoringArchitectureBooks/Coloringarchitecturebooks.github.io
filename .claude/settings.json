@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/check_touch.py\"; if [ -f \"$f\" ]; then python3 \"$f\" --hook; fi; exit 0",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/.claude/hooks/check_site.py\"; if [ -f \"$f\" ]; then python3 \"$f\" --hook; fi; exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -2,28 +2,33 @@
  "name": "Adam",
  "swatches": {
   "@roof_top": {
-   "file": "roof_top.png",
-   "coverage": 0.5
+   "file": "roof_top.jpg",
+   "coverage": 0.68,
+   "size": 32
   },
   "@roof_under": {
-   "file": "roof_under.png",
-   "coverage": 0.45
+   "file": "roof_under.jpg",
+   "coverage": 0.68,
+   "size": 32
   },
   "@wall": {
-   "file": "wall.png",
-   "coverage": 0.41
+   "file": "wall.jpg",
+   "coverage": 0.68,
+   "size": 32
   },
   "@link": {
    "file": "link.png",
    "coverage": 0.01
   },
   "@lowtop": {
-   "file": "lowtop.png",
-   "coverage": 0.98
+   "file": "lowtop.jpg",
+   "coverage": 0.68,
+   "size": 40
   },
   "@canopy": {
-   "file": "canopy.png",
-   "coverage": 0.57
+   "file": "canopy.jpg",
+   "coverage": 0.61,
+   "size": 32
   },
   "@column": {
    "file": "column.png",
@@ -42,12 +47,14 @@
    "coverage": 1.0
   },
   "@walk": {
-   "file": "walk.png",
-   "coverage": 0.09
+   "file": "walk.jpg",
+   "coverage": 0.61,
+   "size": 52
   },
   "@curb": {
-   "file": "curb.png",
-   "coverage": 0.1
+   "file": "walk.jpg",
+   "coverage": 0.62,
+   "size": 52
   }
  },
  "standees": {

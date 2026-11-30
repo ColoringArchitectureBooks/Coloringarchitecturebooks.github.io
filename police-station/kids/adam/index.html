@@ -9,7 +9,7 @@
 <style>
   /* Deliberately single-theme: a bright storybook sky behind the child's colored building. */
   :root { --ink:#1d2433; --muted:#4f5b70; --sky-top:#cfe9ff; --sky-bottom:#fff8ec; --chip:#ffffffd9; }
-  html, body { margin:0; height:100%; overflow:hidden; color:var(--ink);
+  html, body { margin:0; height:100%; overflow:hidden; color:var(--ink); touch-action:none; overscroll-behavior:none;
     background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 70%);
     font-family: "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif; }
   #c { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
@@ -48,6 +48,7 @@
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { mapTouch } from "./touch.js?v=1";
 
 const canvas = document.getElementById("c");
 const status = document.getElementById("status");
@@ -74,12 +75,14 @@ controls.minDistance = 8;
 controls.maxDistance = 160;
 controls.maxPolarAngle = Math.PI / 2 - 0.03;
 controls.autoRotateSpeed = 1.2;
+const touch = mapTouch(controls, camera, canvas, scene);   // two fingers: turn like one finger, pinch to zoom toward the fingers
 
 const VIEWS = {
   start: { dir: [-0.28, 0.14, 1], target: [1.5, 4, 4] },
   front: { dir: [0, 0.05, 1], target: [0, 4, 4] },
 };
 function setView(v) {
+  touch.stop();
   const halfW = camera.aspect < 0.8 ? 21 : 25, halfH = 10;   // on phones let the far ends touch the edges
   const vfov = THREE.MathUtils.degToRad(camera.fov);
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
@@ -101,17 +104,18 @@ setView(VIEWS.start);
 
 // The paint-in: every material blends from the black-and-white page to the child's colours as uProg sweeps across.
 const uProg = { value: -0.2 };
-function paintable(mat, bwMap, swatch) {
+function paintable(mat, bwMap, swatch, size = 3.2) {   // size: world units one swatch covers
   if (swatch) mat.defines = { USE_SWATCH: "" };
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uProg = uProg;
     sh.uniforms.uBW = { value: bwMap };
     sh.uniforms.uSwatch = { value: swatch };
+    sh.uniforms.uSize = { value: size };
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWNrm = normalize(mat3(modelMatrix) * normal);");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nuniform float uProg;\nuniform sampler2D uBW;\nuniform sampler2D uSwatch;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nuniform float uProg;\nuniform sampler2D uBW;\nuniform sampler2D uSwatch;\nuniform float uSize;")
       .replace("#include <map_fragment>", `
         float rv = (vWPos.x + 22.0) / 44.0 + 0.05 * sin(vWPos.y * 1.3 + vWPos.z * 0.7) + 0.03 * sin(vWPos.y * 5.1);
         float still = smoothstep(uProg - 0.05, uProg + 0.05, rv);
@@ -121,7 +125,7 @@ function paintable(mat, bwMap, swatch) {
           // plain faces (roofs, canopy, column, bollards) carry the child's own strokes, laid on in world space
           vec3 an = abs(vWNrm);
           vec2 suv = an.y > 0.6 ? vWPos.xz : (an.x > an.z ? vWPos.zy : vWPos.xy);
-          diffuseColor.rgb = mix(texture2D(uSwatch, suv / 3.2).rgb, vec3(1.0), still);
+          diffuseColor.rgb = mix(texture2D(uSwatch, suv / uSize).rgb, vec3(1.0), still);
         #else
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), still);
         #endif
@@ -165,7 +169,7 @@ try {
       map: g.tex ? loadTex(`textures-color/${g.key}.png`, g.tile) : null,
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     });
-    paintable(mat, g.tex ? loadTex(`textures/${g.key}.png`, g.tile) : null, sw);
+    paintable(mat, g.tex ? loadTex(`textures/${g.key}.png`, g.tile) : null, sw, colors.swatches[g.key]?.size);
     building.add(new THREE.Mesh(geo, mat));
   }
   const eg = new THREE.BufferGeometry();
