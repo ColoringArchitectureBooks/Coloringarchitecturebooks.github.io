@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=94")).json();
+const J = await (await fetch("./layout.json?v=95")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -238,6 +238,7 @@ function ground() {
     const m = new THREE.Mesh(g, mat); add(m, L === J.innerramp ? { curved: true, skipEdge: (p, q) => p.y < 0.2 && q.y < 0.2 } : { noEdge: true });   // Ahmed: the slope stays, no line where it runs out onto the floor   // the angled ramp draws its rim, so its meeting with the walls under the bridge shows (Ahmed)
   }
   if (J.eastland) { const K = J.eastland.skirt; lines(K.slice(1).flatMap((q, i) => [V(...K[i]), V(...q)])); lines([V(K[0][0], K[0][1], -0.01), V(K[0][0], 70, -0.01)]); }   // the east land's open side drawn like the walk's: its sloping top and its foot (Ahmed)
+  if (J.terrain) { meshL(J.terrain.band, M.lawn); meshL(J.terrain.gplant, M.plant); meshL(J.terrain.gcurb, M.w); }   // v140 (Dr. Yasmine): the slope between the two contour lines, and the high garden following the ground
   if (J.innerramp) J.innerramp.toe.forEach((l) => line3(l, 0.125));   // where the angled ramp by the house bridge meets the floor
   for (const f of J.edgefence) rail(f.p.map(([x, y]) => [x, y, f.z]));   // the same railing all round the outer edge (Ahmed)
 }
@@ -474,17 +475,37 @@ function slab(o, zf, th, mat) {   // a slab whose top follows zf(x, y) (a gently
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   return add(new THREE.Mesh(g, mat));
 }
+function meshL(L, mat) {   // a surface {v:[[x,y,z]], f} with walls w:[{p:[[x,y,ztop,zbot]]}] and drawn lines e:[[[x,y,z]...]]
+  const pos = [], uv = [], idx = [];
+  for (const [x, y, z] of L.v) { pos.push(...V(x, y, z).toArray()); uv.push(x, y); }
+  for (const [a, b, c] of L.f) { const A = L.v[a], B = L.v[b], C = L.v[c]; ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) > 0) ? idx.push(a, b, c) : idx.push(a, c, b); }
+  for (const w of L.w || []) for (let i = 0; i < w.p.length - 1; i++) { const n = pos.length / 3, [x0, y0, t0, b0] = w.p[i], [x1, y1, t1, b1] = w.p[i + 1], d = Math.hypot(x1 - x0, y1 - y0);
+    pos.push(...V(x0, y0, t0).toArray(), ...V(x1, y1, t1).toArray(), ...V(x1, y1, b1).toArray(), ...V(x0, y0, b0).toArray()); uv.push(0, t0, d, t1, d, b1, 0, b0); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  add(new THREE.Mesh(g, mat), { noEdge: true });
+  for (const l of L.e || []) lines(l.slice(1).flatMap((q, i) => [V(...l[i]), V(...q)]));
+}
+const groundZ = (x, y) => {   // v140: the ground under a point: the plaza (bank) at the top, the playground at 0, outside it the contours
+  if (J.bank.some((s) => inPoly(s.o, x, y))) return TOP;
+  if (inEdge(x, y)) return 0;
+  const T = J.terrain; if (!T) return TOP; const [[ax, ay], [bx, by]] = T.l1; if (x > bx) return TOP;
+  const yl = (L, x) => L[0][1] + (L[1][1] - L[0][1]) * (x - L[0][0]) / (L[1][0] - L[0][0]), y1 = yl(T.l1, x), y2 = yl(T.l2, x);
+  return T.zl + (TOP - T.zl) * Math.min(1, Math.max(0, (y - y2) / (y1 - y2)));
+};
+const onEdgeLine = (x, y) => { const e = J.edge; for (let i = 0; i < e.length; i++) { const [ax, ay] = e[i], [bx, by] = e[(i + 1) % e.length], dx = bx - ax, dy = by - ay;
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(ax + t * dx - x, ay + t * dy - y) < 0.05) return true; } return false; };
 function deck(p, z = TOP) {
   const zf = typeof z === "function" ? z : () => z;   // z: a level, or a function of (x, y) for a deck that slopes
   if (typeof z === "function") slab(p.o, zf, 0.25, M.deck); else prism(shp(p), z - 0.25, z, M.deck);
   const o = p.o, [x0, x1] = [Math.min(...o.map((q) => q[0])), Math.max(...o.map((q) => q[0]))], [y0, y1] = [Math.min(...o.map((q) => q[1])), Math.max(...o.map((q) => q[1]))];
-  for (let x = x0 + 0.3; x < x1; x += 2.4) for (let y = y0 + 0.3; y < y1; y += 2.4) if (inPoly(o, x, y) && inEdge(x, y)) box(x - 0.1, x + 0.1, y - 0.1, y + 0.1, 0, zf(x - 0.1, y - 0.1) - 0.25);
+  for (let x = x0 + 0.3; x < x1; x += 2.4) for (let y = y0 + 0.3; y < y1; y += 2.4) if (inPoly(o, x, y)) { const g = Math.max(...[[-0.1, -0.1], [0.1, -0.1], [0.1, 0.1], [-0.1, 0.1]].map(([u, w]) => groundZ(x + u, y + w))), zt = zf(x - 0.1, y - 0.1) - 0.25; if (g < zt - 0.3) box(x - 0.1, x + 0.1, y - 0.1, y + 0.1, inEdge(x, y) ? 0 : g, zt); }   // v140: posts stand on the ground below, longer where it is lower
   const L = [];
-  for (let i = 0; i < o.length; i++) { const a = o[i], b = o[(i + 1) % o.length]; if (!inEdge((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) continue;
+  for (let i = 0; i < o.length; i++) { const a = o[i], b = o[(i + 1) % o.length]; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, old = inEdge(mx, my), bld = J.building && J.building.some((q) => inPoly(q.o, mx, my) || [[0.01, 0], [-0.01, 0], [0, 0.01], [0, -0.01]].every(([u, w]) => !inPoly(q.o, mx + u, my + w)) === false && [[0.01, 0], [-0.01, 0], [0, 0.01], [0, -0.01]].some(([u, w]) => inPoly(q.o, mx + u, my + w)));
+    if (!old && (bld || onEdgeLine(mx, my) || groundZ(mx, my) > zf(mx, my) - 0.6)) continue;   // v140: also where the ground under the bridge has come down; not along the rectangle (its wall) or where the bridge meets the playground
     const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.15)), atHouse = (x, y) => x > 20.85 && x < 28.6 && y > 5.5 && y < 10.45;   // no fence where the bridge meets the playhouse (Ahmed)
     let prev = null;   // fence posts and top rail, broken where the bridge meets the playhouse or the rope bridge
     for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n;
-      if (atHouse(x, y) || ropeGap(x, y) || (Math.abs(y - 24.457) < 0.01 && x > 17.55 && x < 19.24)) { prev = null; continue; } /* Ahmed: the bridge end at the plaza is open */ const zz = zf(x, y); L.push(V(x, y, zz), V(x, y, zz + 1.0)); if (prev) L.push(V(prev[0], prev[1], zf(prev[0], prev[1]) + 1.0), V(x, y, zz + 1.0)); prev = [x, y]; } }
+      if ((!old && groundZ(x, y) > zf(x, y) - 0.6) || atHouse(x, y) || ropeGap(x, y) || (Math.abs(y - 24.457) < 0.01 && x > 17.55 && x < 19.24)) { prev = null; continue; } /* Ahmed: the bridge end at the plaza is open */ const zz = zf(x, y); L.push(V(x, y, zz), V(x, y, zz + 1.0)); if (prev) L.push(V(prev[0], prev[1], zf(prev[0], prev[1]) + 1.0), V(x, y, zz + 1.0)); prev = [x, y]; } }
   lines(L);
 }
 
