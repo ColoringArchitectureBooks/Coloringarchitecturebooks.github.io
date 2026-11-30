@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=95")).json();
+const J = await (await fetch("./layout.json?v=96")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -238,7 +238,7 @@ function ground() {
     const m = new THREE.Mesh(g, mat); add(m, L === J.innerramp ? { curved: true, skipEdge: (p, q) => p.y < 0.2 && q.y < 0.2 } : { noEdge: true });   // Ahmed: the slope stays, no line where it runs out onto the floor   // the angled ramp draws its rim, so its meeting with the walls under the bridge shows (Ahmed)
   }
   if (J.eastland) { const K = J.eastland.skirt; lines(K.slice(1).flatMap((q, i) => [V(...K[i]), V(...q)])); lines([V(K[0][0], K[0][1], -0.01), V(K[0][0], 70, -0.01)]); }   // the east land's open side drawn like the walk's: its sloping top and its foot (Ahmed)
-  if (J.terrain) { meshL(J.terrain.band, M.lawn); meshL(J.terrain.gplant, M.plant); meshL(J.terrain.gcurb, M.w); }   // v140 (Dr. Yasmine): the slope between the two contour lines, and the high garden following the ground
+  if (J.terrain) { meshL(J.terrain.band, M.lawn); if (J.terrain.gplant) meshL(J.terrain.gplant, M.plant); if (J.terrain.gcurb) meshL(J.terrain.gcurb, M.w); }   // v140 (Dr. Yasmine): the slope between the two contour lines, and the high garden following the ground
   if (J.innerramp) J.innerramp.toe.forEach((l) => line3(l, 0.125));   // where the angled ramp by the house bridge meets the floor
   for (const f of J.edgefence) rail(f.p.map(([x, y]) => [x, y, f.z]));   // the same railing all round the outer edge (Ahmed)
 }
