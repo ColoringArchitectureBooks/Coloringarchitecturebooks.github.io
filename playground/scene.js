@@ -509,14 +509,17 @@ function slideHill() {
     idx.push(a, b, n + 1, a, n + 1, n); n += 2; }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   g.addGroup(0, nTurf, 0); g.addGroup(nTurf, fp.length * 3, 1); g.addGroup(nTurf + fp.length * 3, idx.length - nTurf - fp.length * 3, 0);
-  add(new THREE.Mesh(g, [M.turf, M.w])).userData.skipEdge = (a, b) => {   // Ahmed (green): no stray fold line on the ground at the stair's foot
+  const hillMesh = add(new THREE.Mesh(g, [M.turf, M.w])); hillMesh.userData.skipEdge = (a, b) => {   // Ahmed (green): no stray fold line on the ground at the stair's foot
     const inR = (q, x0, x1, y0, y1) => q.x > x0 && q.x < x1 && -q.z > y0 && -q.z < y1;
     return inR(a, -1.6, 1.2, 23.0, 25.8) && inR(b, -1.6, 1.2, 23.0, 25.8) && a.y < 0.8 && b.y < 0.8; };
+  { const foot = new Set(); for (const t of [...f, ...fp]) if (t.some((i) => v[i][2] > 0.05)) for (const i of t) if (v[i][2] <= 0.05) foot.add(v[i][0].toFixed(3) + "," + v[i][1].toFixed(3));
+    const isFoot = (q) => q.y < 0.2 && foot.has(q.x.toFixed(3) + "," + (-q.z).toFixed(3));
+    hillMesh.userData.lightEdge = (a, b) => isFoot(a) && isFoot(b); }   // v267 (Ahmed): the foot of the bank, where it meets the flat turf, a lighter line
   for (const r of J.pads || []) lines(r.slice(0, -1).flatMap((p, i) => [V(...p), V(...r[i + 1])]));   // the rubber's edge drawn on the bank
   // outline of the zone on the surface
   const o = J.tent[0].o, near = (x, y) => { let best = 0, d = 1e9; for (const [vx, vy, vz] of v) { const e = (vx - x) ** 2 + (vy - y) ** 2; if (e < d) { d = e; best = vz; } } return best; };
   if (J.tentline) for (const l of J.tentline) line3(l, 0, false); else line3(o.map(([x, y]) => [x, y, near(x, y) + 0.14]), 0, true);
-  each(J.bank, (s) => { prism(s, 0, TOP, M.w).userData.skipEdge = rampJoin; });
+  each(J.bank, (s) => { prism(s, 0, TOP, M.w).userData.noEdge = true; });   // v268 (Ahmed): the plaza block under the bank draws no lines of its own: its top edge doubled the crest line
   if (J.stair) { for (const q of J.stair.steps) prism(poly(q.o), 0, q.z, M.w); for (const q of J.stair.walls) prism(poly(q.o), 0, q.z, M.w); if (J.stair.rwall) slopeWall(J.stair.rwall.o, J.stair.rwall.i, J.stair.rwall.z); if (J.stair.rwall) stairRail(J.stair.rwall); if (J.stair.lrail) stairRail(J.stair.lrail); each(J.stair.floor || [], (s) => flat(s, M.w)); }   // Ahmed: the west end of the bank dug out to the floor, a stair down from the plaza in it                              // the high entrance plaza, plain: no paver grid (Ahmed)
   if (J.hillcurb) { slopeWall(J.hillcurb.o, J.hillcurb.i, J.hillcurb.z); const F = J.hillcurb.fill; if (F) slopeWall(F.o, F.i, F.z, M.lawn).userData.noEdge = true; }   // the turf filling the thin gap beside the moved curb: no lines   // Ahmed: a curb like the stair cheek wall down the bank edge by the house bridge, so nobody falls
   for (const r of J.bankrail) rail(r.map(([x, y]) => [x, y, TOP]), 1.0, 0.15);   // v151 (Dr. Yasmine): close uprights all along, the same look on the straight runs as on the curves       // railing where the plaza drops to the low level
@@ -1185,6 +1188,11 @@ function outline(root) {
     if (o.userData.skipEdge) { const P = eg.attributes.position, keep = [], A = new THREE.Vector3(), B = new THREE.Vector3();
       for (let i = 0; i < P.count; i += 2) { A.fromBufferAttribute(P, i); B.fromBufferAttribute(P, i + 1); if (!o.userData.skipEdge(A, B)) keep.push(A.clone(), B.clone()); }
       eg = new THREE.BufferGeometry().setFromPoints(keep); }
+    if (o.userData.lightEdge) { const P = eg.attributes.position, keep = [], lite = [], A = new THREE.Vector3(), B = new THREE.Vector3();   // v267 (Ahmed): some lines drawn light grey
+      for (let i = 0; i < P.count; i += 2) { A.fromBufferAttribute(P, i); B.fromBufferAttribute(P, i + 1); (o.userData.lightEdge(A, B) ? lite : keep).push(A.clone(), B.clone()); }
+      eg = new THREE.BufferGeometry().setFromPoints(keep);
+      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lite), new THREE.LineBasicMaterial({ color: 0x9a9a9a }));
+      l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); add.push([o.parent, l]); }
     const e = new THREE.LineSegments(eg, M.line);
     e.position.copy(o.position); e.rotation.copy(o.rotation); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); add.push([o.parent, e]);
     if (o.userData.hull || o.userData.sail) { const hw = o.userData.hw || 0.025, h = new THREE.Mesh(o.geometry, hulls[hw] ||= hullMat(hw)); h.position.copy(o.position); h.quaternion.copy(o.quaternion); h.scale.copy(o.scale);
