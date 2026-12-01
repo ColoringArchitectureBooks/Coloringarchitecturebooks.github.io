@@ -237,22 +237,29 @@ function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Ma
   prism(poly(ring.map(([u, v]) => P(u, v))), z0, zf);   // the turning tread-plate floor
   { const s2 = new THREE.Shape(ring.map(([u, v]) => new THREE.Vector2(...P(u * 1.05, v * 1.05)))); s2.holes.push(new THREE.Path(ring.map(([u, v]) => new THREE.Vector2(...P(u, v))))); prism(s2, z0, z0 + 0.012); }   // red rubber rim round it, fixed
   { const L = []; for (let k = 0; k < 4; k++) { const t = k * Math.PI / 2 + Math.PI / 4; L.push(W(0.2 * Math.cos(t), 0.2 * Math.sin(t), zf + 0.001), W(R * Math.cos(t), R * Math.sin(t), zf + 0.001)); } lines(L); }   // plate joints
-  cyl(...P(0, 0), 0.06, zf, FL + 0.72, M.w, 24); cyl(...P(0, 0), 0.3, FL + 0.72, FL + 0.745, M.w, 48); cyl(...P(0, 0), 0.3, FL + 0.745, FL + 0.8, M.w, 48, 0.05);   // the stationary table in the middle (0.75 m, wheelchair height), a shallow dish with a low cone, on its own post
-  for (const k of [0, 1]) {   // the same set twice, turned half round (pinwheel): a short wall on a square pillar, a wheelchair bay against it, a bench on the rim
+  cyl(...P(0, 0), 0.1, zf, FL + 0.3, M.w, 32); cyl(...P(0, 0), 0.065, FL + 0.3, FL + 0.74, M.w, 24);   // the stationary table: a post through the floor, wider at its foot
+  cyl(...P(0, 0), 0.36, FL + 0.74, FL + 0.76, M.w, 48); cyl(...P(0, 0), 0.36, FL + 0.76, FL + 0.8, M.w, 48, 0.04);   // a round dish at 0.75 m (wheelchair height), a low cone in it
+  // plan (photos 2/7, 3/7, 4/7): two parallel walls run straight across the floor, one on each side of the table, each through a dark post beside the table.
+  // The lane between the walls holds a wheelchair bay at each end, facing the table, closed by a frame of safety bars; the two side pieces hold a curved bench each.
+  const d = 0.48, zt = FL + 0.74, ue = 1.3;
+  for (const k of [0, 1]) {   // the two walls (mirrored across the lane)
+    const S = k ? -1 : 1;
+    rbox(...P(0, S * d), a, 0.22, 0.16, zf, zt);   // dark post on the wall, beside the table
+    for (const T of [1, -1]) {   // the wall's two panels, one each side of the post, in a tube frame
+      rbox(...P(T * (0.11 + ue) / 2, S * d), a, ue - 0.11 - 0.02, 0.02, FL + 0.2, FL + 0.62);
+      pipe([[T * ue, S * d, zf], [T * ue, S * d, FL + 0.65], [T * 0.11, S * d, FL + 0.65]]);
+      pipe([[T * ue, S * d, FL + 0.17], [T * 0.11, S * d, FL + 0.17]], 0.016);
+    }
+  }
+  for (const k of [0, 1]) {   // the same bay and bench at both ends, turned half round
     const S = k ? -1 : 1, Q = (u, v) => [S * u, S * v], pp = (u, v, z) => [S * u, S * v, z];
-    const yw = 0.35, u0 = -0.35, u1 = 1.3, up = 0.25, rp = 0.1, zt = FL + 0.7;
-    cyl(...P(...Q(up, yw)), rp, zf, zt, M.w, 24);   // round pillar beside the table
-    rbox(...P(...Q((u0 + up - rp) / 2, yw)), a, up - rp - u0, 0.025, FL + 0.18, FL + 0.6);   // the wall runs through the pillar: a short piece toward the middle
-    rbox(...P(...Q((up + rp + u1) / 2, yw)), a, u1 - up - rp, 0.025, FL + 0.18, FL + 0.6);   // and the long piece out to the rim
-    pipe([pp(u0, yw, zf), pp(u0, yw, FL + 0.62), pp(up - rp, yw, FL + 0.62)]); pipe([pp(up + rp, yw, FL + 0.62), pp(u1, yw, FL + 0.62), pp(u1, yw, zf)]);   // wall frame
-    // wheelchair bay on the outer side of the wall, facing the table: a U of safety bars at 0.88 m closes it at the rim and on its open side,
-    // held by a post at each outer corner and a bar sloping up from the pillar top
-    const zb = FL + 0.88, C1 = [0.5, yw + 0.75], C2 = [1.05, yw + 0.75], C3 = [1.42, yw + 0.1];
-    pipe([pp(...C1, zb), pp(...C2, zb), pp(...C3, zb), pp(...C3, zf)]);   // the U: open side, then along the rim, down at the wall end
-    pipe([pp(...C2, zb - 0.02), pp(...C2, zf)]);   // post at the outer corner
-    pipe([pp(up, yw + rp, zt - 0.04), pp(...C1, zb)]);   // sloping bar from the pillar up to the inner end of the U
-    // bench on the rim of the other quarter, curved with the rim, facing the table, with a back rail
-    const a0 = -25 * deg, a1 = -80 * deg, n = 14, seat = [], r0 = 1.08, r1 = 1.42;
+    // wheelchair bay at this end of the lane: a frame of bars at 0.9 m, across the rim end and along both walls, sloping down onto the two posts
+    const zb = FL + 0.9, vb = d - 0.07, ur = 1.42, ui = 0.6;
+    pipe([pp(0.05, d - 0.08, zt), pp(ui, vb, zb), pp(ur, vb, zb), pp(ur, -vb, zb), pp(ui, -vb, zb), pp(0.05, -d + 0.08, zt)]);
+    pipe([pp(ur - 0.02, 0.24, zb), pp(ur - 0.12, 0.24, zb - 0.1), pp(ur - 0.12, -0.24, zb - 0.1), pp(ur - 0.02, -0.24, zb)], 0.016);   // inner grab bar
+    for (const v of [vb, -vb]) { pipe([pp(ur, v, zb - 0.02), pp(ur, v, zf)]); pipe([pp(1.0, v, zb - 0.02), pp(0.78, v, zf)], 0.016); }   // legs at the rim and slanting braces
+    // bench in the side piece beyond the wall, curved with the rim, facing the table, with a back rail
+    const a0 = 55 * deg, a1 = 125 * deg, n = 14, seat = [], r0 = 1.08, r1 = 1.42;
     for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; seat.push(Q(r1 * Math.cos(t), r1 * Math.sin(t))); }
     for (let i = n; i >= 0; i--) { const t = a0 + (a1 - a0) * i / n; seat.push(Q(r0 * Math.cos(t), r0 * Math.sin(t))); }
     prism(poly(seat.map(([u, v]) => P(u, v))), FL + 0.38, FL + 0.41);   // seat
