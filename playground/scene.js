@@ -220,6 +220,40 @@ function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPA
   add(put(new THREE.Mesh(new THREE.CylinderGeometry(rp, rp, L, 32), M.w), -0.02 - L / 2), { hull: true });
 }
 
+function helica(x, y, a = 0) {   // inclusive carousel "Helica" (KBT 280.041.001.001, Ahmed's photos and the maker's drawing):
+  // a 2.27 m tread-plate disc set in a pit so it is flush with the ground (178 mm deep), 864 mm from the pit bottom to the top rail (so 686 mm over the deck);
+  // two seat units face each other across the disc, each a blue seat in a tube frame with a back rail along the rim and two arm rails; the open lane between them takes a wheelchair
+  const R = 2.27 / 2, ca = Math.cos(a * deg), sa = Math.sin(a * deg), P = (u, v) => [x + u * ca - v * sa, y + u * sa + v * ca], W = (u, v, z) => V(...P(u, v), z);
+  const pipe = (pts, r = 0.03) => {   // bent steel tube through local points [u, v, z], corners rounded
+    const cp = new THREE.CurvePath(), p = pts.map(([u, v, z]) => W(u, v, z)), rb = 0.09;
+    let cur = p[0];
+    for (let i = 1; i < p.length; i++) { if (i < p.length - 1) { const a1 = p[i].clone().sub(p[i - 1]), a2 = p[i + 1].clone().sub(p[i]), e = Math.min(rb, a1.length() / 2, a2.length() / 2);
+        const pin = p[i].clone().addScaledVector(a1.normalize(), -e), pout = p[i].clone().addScaledVector(a2.normalize(), e);
+        cp.add(new THREE.LineCurve3(cur, pin)); cp.add(new THREE.QuadraticBezierCurve3(pin, p[i].clone(), pout)); cur = pout; }
+      else cp.add(new THREE.LineCurve3(cur, p[i])); }
+    add(new THREE.Mesh(new THREE.TubeGeometry(cp, 24 * p.length, r, 12, false), M.w), { hull: true, hw: 0.008 }); };
+  const z0 = FL, zf = FL + 0.02, ring = (r) => { const q = []; for (let i = 0; i <= 96; i++) { const t = i / 96 * Math.PI * 2; q.push([r * Math.cos(t), r * Math.sin(t)]); } return q; };
+  prism(poly(ring(R * 0.95).map(([u, v]) => P(u, v))), z0, zf);   // the turning tread-plate disc
+  { const s2 = new THREE.Shape(ring(R).map(([u, v]) => new THREE.Vector2(...P(u, v)))); s2.holes.push(new THREE.Path(ring(R * 0.95).map(([u, v]) => new THREE.Vector2(...P(u, v))))); prism(s2, z0, zf); }   // its coloured edge band, turns with it
+  { const s3 = new THREE.Shape(ring(R + 0.05).map(([u, v]) => new THREE.Vector2(...P(u, v)))); s3.holes.push(new THREE.Path(ring(R + 0.005).map(([u, v]) => new THREE.Vector2(...P(u, v))))); prism(s3, z0, z0 + 0.012); }   // fixed dark rim of the pit, a small gap from the disc
+  lines(ring(0.2).map(([u, v]) => W(u, v, zf + 0.001)).flatMap((p, i, A) => i ? [A[i - 1], p] : []));   // centre bearing cover
+  { const L = []; for (const t of [0, Math.PI]) L.push(W(0.2 * Math.cos(t), 0.2 * Math.sin(t), zf + 0.001), W(R * 0.95 * Math.cos(t), R * 0.95 * Math.sin(t), zf + 0.001)); lines(L); }   // plate joint
+  const zt = zf + 0.686, zs = zf + 0.32, rb = 1.03, tb = 28 * deg;   // top rail 686 mm over the deck; seat at 32 cm (estimated from the drawing)
+  for (const k of [0, 1]) {   // the two seat units, turned half round
+    const S = k ? -1 : 1, pp = (u, v, z) => [S * u, S * v, z];
+    const arc = (r, z) => { const q = []; for (let i = 0; i <= 16; i++) { const t = Math.PI / 2 - tb + 2 * tb * i / 16; q.push(pp(r * Math.cos(t), r * Math.sin(t), z)); } return q; };
+    const bx = rb * Math.sin(tb), by = rb * Math.cos(tb), fx = 0.42, fy = 0.45;   // back post and front post positions
+    pipe([pp(fx, fy, zf), pp(fx, fy, zt), pp(bx, by, zt), ...arc(rb, zt).slice(1, -1), pp(-bx, by, zt), pp(-fx, fy, zt), pp(-fx, fy, zf)]);   // arm rail, back rail along the rim, arm rail: one bent tube, both ends on the deck
+    for (const sx of [1, -1]) pipe([pp(sx * bx, by, zf), pp(sx * bx, by, zt - 0.03)]);   // back posts under the rail corners
+    pipe([pp(bx, by, zs - 0.06), ...arc(rb, zs - 0.06).slice(1, -1), pp(-bx, by, zs - 0.06)], 0.025);   // lower back rail that carries the seat
+    // the seat: a blue lens-shaped plate, long side along the rim, facing the middle
+    const sl = 0.4, sv0 = 0.62, sv1 = 0.98, sp = [];
+    for (let i = 0; i <= 20; i++) { const t = -1 + 2 * i / 20; sp.push([S * t * sl, S * (sv1 - 0.04 * t * t)]); }
+    for (let i = 20; i >= 0; i--) { const t = -1 + 2 * i / 20; sp.push([S * t * sl, S * (sv0 + (sv1 - sv0) * 0.55 * t * t)]); }
+    prism(poly(sp.map(([u, v]) => P(u, v))), zs - 0.03, zs);
+    for (const sx of [0.22, -0.22]) { const vb = Math.sqrt(rb * rb - sx * sx); pipe([pp(sx, 0.74, zf), pp(sx, 0.74, zs - 0.055), pp(sx, vb, zs - 0.055)], 0.02); }   // seat bearers: a leg at the front, back to the lower rail
+  }
+}
 function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Magical Bridge Morgan Hill; Goric Inclusive Carousel, takes two wheelchairs):
   // Goric Integration Carousel (Ahmed's photos and maker's renders): a 3.2 m steel tread-plate floor flush with the ground in a red rim, a stationary table in the middle;
   // two curved benches on the rim facing the table, and two wheelchair bays, each against a short wall on a square pillar, closed behind by safety bars
@@ -368,7 +402,7 @@ function zones() {
   each(J.planter, (s) => garden(s));                                  // the curved planter under the top-left bridges
   // spinning zone equipment round its centre
   const [cx, cy] = [4.1, -3.9]; ropeCone(cx - 2, cy + 3); bowlSpinner(cx + 4, cy - 2, 200);   // one gyro bowl in the plaza (Ahmed)
-  carousel(cx + 1, cy - 6.3, 15);   // inclusive carousel (Ahmed's photo)
+  helica(cx + 1, cy - 6.3, 15);   // inclusive carousel: Helica, 2.27 m (Ahmed, replaces the Goric carousel; carousel() kept for going back)
   spinDisc(cx - 3, cy - 4, 30); spinDisc(-3.2, -8.86, 160);   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
   for (const [x, y] of [[-4, -27.5], [7, -27], [17, -21.5]]) swing(x, y, Math.atan2(y, x) / deg);
