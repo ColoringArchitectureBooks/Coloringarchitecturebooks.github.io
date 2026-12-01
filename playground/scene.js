@@ -436,10 +436,10 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
   // the far wall goes on along it as a fin with a round end, the near side is open with a grab handle, two legs at its ends and a box with a base plate under its middle
   const [ux, uy] = sl.u, nx = -uy, ny = ux, w = SLW / 2, t = 0.025, [tx0, ty0] = sl.top, ang = Math.atan2(uy, ux) / deg;
   const sp = sl.p.map(([x, y, z]) => [(x - tx0) * ux + (y - ty0) * uy, z]).filter(([s]) => s > 0.9 && s < 1.75);
-  const k = (sp[0][1] - sp[sp.length - 1][1]) / (sp[sp.length - 1][0] - sp[0][0]), zl = (s) => sp[0][1] - k * (s - sp[0][0]);
-  const ZS = TOP + 0.02, si = sp[0][0] - (ZS - sp[0][1]) / k, R = 0.2;
-  const ZE = sl.p[sl.p.length - 1][2], ZA = ZE + 0.25, sA = sp[0][0] + (sp[0][1] - ZA) / k, d = (ZA - ZE) / k, sF = sA + 2 * d;   // the turn: slope to flat, the bench 35 cm over the ground
-  const FLAT = 0.5, sEnd = sF + FLAT, H = 0.25, NR = 0.22, BD = 0.45, PT = 0.04;   // v175 (Ahmed): the chute ends as usual (50 cm flat, both walls, round ends); a steel bench lies across under its end
+  const k = (sp[0][1] - sp[sp.length - 1][1]) / (sp[sp.length - 1][0] - sp[0][0]), LIFT = 0.05, zl = (s) => sp[0][1] + LIFT - k * (s - sp[0][0]);   // v183 (Ahmed): the chute floats 5 cm over the bank
+  const ZS = TOP + 0.02, si = sp[0][0] - (ZS - sp[0][1] - LIFT) / k, R = 0.2;
+  const ZE0 = sl.p[sl.p.length - 1][2], ZE = ZE0 + LIFT, ZA = ZE + 0.25, sA = sp[0][0] + (sp[0][1] + LIFT - ZA) / k, d = (ZA - ZE) / k, sF = sA + 2 * d;   // the turn: slope to flat, the bench 35 cm over the ground
+  const FLAT = 0.5, sEnd = sF + FLAT, H = 0.15, NR = 0.22, BD = 0.45, PT = 0.04;   // v175 (Ahmed): the chute ends as usual (50 cm flat, both walls, round ends); a steel bench lies across under its end
   const st = [[si - R - 0.35, ZS]];
   for (let i = 0; i <= 8; i++) { const u = i / 8, a = [si - R, ZS], c = [si, ZS], b = [si + R, zl(si + R)]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
   for (let i = 0; i <= 12; i++) { const u = i / 12, a = [sA, ZA], c = [sA + d, ZE], b = [sF, ZE]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
