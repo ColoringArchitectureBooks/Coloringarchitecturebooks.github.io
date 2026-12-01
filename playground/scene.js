@@ -246,9 +246,9 @@ function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Ma
     const S = k ? -1 : 1;
     rbox(...P(0, S * d), a, 0.22, 0.16, zf, zt);   // dark post on the wall, beside the table
     for (const T of [1, -1]) {   // the wall's two panels, one each side of the post, in a tube frame
-      rbox(...P(T * (0.11 + ue) / 2, S * d), a, ue - 0.11 - 0.02, 0.02, FL + 0.2, FL + 0.62);
-      pipe([[T * ue, S * d, zf], [T * ue, S * d, FL + 0.65], [T * 0.11, S * d, FL + 0.65]]);
-      pipe([[T * ue, S * d, FL + 0.17], [T * 0.11, S * d, FL + 0.17]], 0.016);
+      rbox(...P(T * (0.11 + ue) / 2, S * d), a, ue - 0.11 - 0.02, 0.02, FL + 0.14, FL + 0.38);   // wall top at the bench seat height (Ahmed)
+      pipe([[T * ue, S * d, zf], [T * ue, S * d, FL + 0.41], [T * 0.11, S * d, FL + 0.41]]);
+      pipe([[T * ue, S * d, FL + 0.11], [T * 0.11, S * d, FL + 0.11]], 0.016);
     }
   }
   for (const k of [0, 1]) {   // the same bay and bench at both ends, turned half round
