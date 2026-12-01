@@ -410,7 +410,6 @@ function zones() {
   // spinning zone equipment round its centre
   const [cx, cy] = [4.1, -3.9]; ropeCone(cx - 2, cy + 3); bowlSpinner(cx + 4, cy - 2, 200);   // one gyro bowl in the plaza (Ahmed)
   carousel(cx + 1, cy - 6.3, 15);   // inclusive carousel (Ahmed's photo)
-  helica(cx + 2.1, cy + 0.5, 20);   // second inclusive carousel: Helica, 2.27 m (Ahmed)
   spinDisc(cx - 3, cy - 4, 30); spinDisc(-3.2, -8.86, 160);   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
   for (const [x, y] of [[-4, -27.5], [7, -27], [17, -21.5]]) swing(x, y, Math.atan2(y, x) / deg);
