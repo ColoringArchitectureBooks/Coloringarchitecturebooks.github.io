@@ -209,12 +209,16 @@ function bowlSpinner(x, y, a = 0) {   // gyro seat spinner (Ahmed's photos, vide
   cyl(x, y, 0.14, FL, FL + 0.02, M.w, 32); cyl(x, y, 0.06, FL + 0.02, zb, M.w, 24);   // foot plate on the ground, then the stem
 }
 
-function spinDisc(x, y) {   // flat disc spinner (Ahmed's photos): 2.4 m blue disc at sitting height 0.4 m with a round steel rim tube, on a centre post
-  const r = 1.2, zt = 0.4, rt = 0.045;
-  cyl(x, y, r - rt, zt - 0.06, zt);   // the deck, its edge held inside the rim tube
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(r - rt, rt, 10, 96), M.w); rim.rotation.x = Math.PI / 2; rim.position.copy(V(x, y, zt - 0.03)); add(rim, { hull: true, hw: 0.012 });
-  cyl(x, y, 0.13, FL, zt - 0.06, M.w, 24);   // the centre post stops under the deck
-  lines([V(x - r + rt, y, zt + 0.003), V(x + r - rt, y, zt + 0.003), V(x, y - r + rt, zt + 0.003), V(x, y + r - rt, zt + 0.003)]);   // the joints of the deck plates (photo: the disc is made of quarters)
+function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPAN Spinner Disc GXY959 sizes: 1.75 m across, 0.74 m high at the top edge, tilted 7°, up to 7 children):
+  // a blue disc in a thick round outer ring, a small half-sphere grip in the middle, on a thick post that leans with the disc; it spins and wobbles
+  const R = 0.875, rr = 0.045, c = FL + 0.6, tilt = 7 * deg, rp = 0.15;
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, a * deg, 0, "YXZ")), O = V(x, y, c), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+  const put = (m, h = 0) => { m.quaternion.premultiply(q); m.position.copy(O).addScaledVector(up, h); return m; };
+  add(put(new THREE.Mesh(new THREE.CylinderGeometry(R - rr, R - rr, 0.04, 96), M.w), -0.02));   // the deck, its edge held inside the ring, top face at the disc's centre point
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R - rr, rr, 12, 96), M.w); ring.rotation.x = Math.PI / 2; add(put(ring, -0.01), { hull: true, hw: 0.012 });
+  add(put(new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.w)), { hull: true });   // half-sphere grip in the middle
+  const L = (c - FL) / Math.cos(tilt) - 0.04 + 0.05;   // the post runs along the disc's axis from its underside down into the floor
+  add(put(new THREE.Mesh(new THREE.CylinderGeometry(rp, rp, L, 32), M.w), -0.04 - L / 2), { hull: true });
 }
 
 function swing(x, y, a) {   // A-frame swing along the ring, a real playground size (Ahmed: smaller, thinner posts): 3.4 m beam, 2.3 m high, two seats on chains
@@ -311,7 +315,7 @@ function zones() {
   each(J.planter, (s) => garden(s));                                  // the curved planter under the top-left bridges
   // spinning zone equipment round its centre
   const [cx, cy] = [4.1, -3.9]; ropeCone(cx - 2, cy + 3); bowlSpinner(cx + 4, cy - 2, 200);   // one gyro bowl in the plaza (Ahmed)
-  spinDisc(cx - 3, cy - 4); spinDisc(-3.2, -8.86);   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
+  spinDisc(cx - 3, cy - 4, 30); spinDisc(-3.2, -8.86, 160);   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
   for (const [x, y] of [[-4, -27.5], [7, -27], [17, -21.5]]) swing(x, y, Math.atan2(y, x) / deg);
   musicArch();
