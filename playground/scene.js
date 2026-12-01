@@ -460,6 +460,7 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
   { const o = oR - 0.06, [p0x, p0y] = at(b0 + 0.07, o), [p1x, p1y] = at(b1 - 0.07, o);   // one grab handle at that far end
     bentTube([[p0x, p0y, zt], [p0x, p0y, zt + 0.15], [p1x, p1y, zt + 0.15], [p1x, p1y, zt]], 0.016, 0.05); }
   for (const o of [oL + 0.1, oR - 0.1]) { const [lx, ly] = at(b0 + BD / 2, o); rbox(lx, ly, ang, 0.06, 0.06, zg, zb); }   // only two legs, under its ends, set in from the edges
+  rb(sEnd - 0.4, sEnd, -w, w, zg, ZE - t);                       // v178 (Ahmed's photo): the steel box under the chute's very end, as wide as the chute, just before the bench
   const [tx, ty] = sl.top, z0 = TOP, po = w + 0.15;              // way in: two posts on the plaza and a bar over the chute
   const P2 = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.1, ty + ny * sd * po - uy * 0.1]);
   for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25, M.w, 20);
