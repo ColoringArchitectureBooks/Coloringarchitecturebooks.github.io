@@ -472,7 +472,7 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
       add(new THREE.Mesh(g2.toNonIndexed(), M.w)); }
     // v196 (Ahmed's sketch): no bar over the top; each side is one bent tube: the front post rises, turns into the top rail, drops at the back by the thick post
     // and returns as the bottom rail into the front post; two cross bars between the front posts; all thin
-    const RR = 0.016, z1 = zp + 0.85, z0 = zp + 0.12;
+    const RR = 0.008, z1 = zp + 0.85, z0 = zp + 0.12;   // v197 (Ahmed): every tube as thin as the pickets; only the two back posts are thick
     for (const sd of [-1, 1]) { const [fx, fy] = at(sf, sd * fo), [bx, by] = at(sP, sd * oP), BH = zp + 1.1;
       cyl(bx, by, 0.045, TOP, BH, M.w, 20);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.w); cap.position.copy(V(bx, by, BH)); add(cap, { curved: true });
