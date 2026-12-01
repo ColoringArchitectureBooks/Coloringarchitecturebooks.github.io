@@ -221,8 +221,8 @@ function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPA
 }
 
 function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Magical Bridge Morgan Hill; Goric Inclusive Carousel, takes two wheelchairs):
-  // a 3.2 m steel tread-plate floor flush with the ground in a red rim, a round centre post with a table on top, two bench units facing out (square column,
-  // straight back panel, curved seat, a grab tube along the front), and between them two open bays for wheelchairs under arms rising from the columns to the rim
+  // Goric Integration Carousel (Ahmed's photos and maker's renders): a 3.2 m steel tread-plate floor flush with the ground in a red rim, a stationary table in the middle;
+  // two curved benches on the rim facing the table, and two wheelchair bays, each against a short wall on a square pillar, closed behind by safety bars
   const R = 1.6, ca = Math.cos(a * deg), sa = Math.sin(a * deg), P = (u, v) => [x + u * ca - v * sa, y + u * sa + v * ca], W = (u, v, z) => V(...P(u, v), z);
   const pipe = (pts, r = 0.02) => {   // a bent steel tube through local points [u, v, z], corners rounded
     const cp = new THREE.CurvePath(), p = pts.map(([u, v, z]) => W(u, v, z)), rb = 0.07;
@@ -237,26 +237,29 @@ function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Ma
   prism(poly(ring.map(([u, v]) => P(u, v))), z0, zf);   // the turning tread-plate floor
   { const s2 = new THREE.Shape(ring.map(([u, v]) => new THREE.Vector2(...P(u * 1.05, v * 1.05)))); s2.holes.push(new THREE.Path(ring.map(([u, v]) => new THREE.Vector2(...P(u, v))))); prism(s2, z0, z0 + 0.012); }   // red rubber rim round it, fixed
   { const L = []; for (let k = 0; k < 4; k++) { const t = k * Math.PI / 2 + Math.PI / 4; L.push(W(0.2 * Math.cos(t), 0.2 * Math.sin(t), zf + 0.001), W(R * Math.cos(t), R * Math.sin(t), zf + 0.001)); } lines(L); }   // plate joints
-  cyl(...P(0, 0), 0.06, zf, FL + 0.97, M.w, 24); cyl(...P(0, 0), 0.3, FL + 0.97, FL + 1.0, M.w, 48);   // round centre post up to the table (1 m)
-  for (const s of [-1, 1]) {   // two bench units facing out, each on its own square column, their back panels 0.64 m apart with the round post between
-    const yp = s * 0.32, hl = 0.85, zt = FL + 0.62;
-    rbox(...P(0, yp), a, 0.24, 0.2, zf, zt);   // the unit's square column
-    for (const e of [-1, 1]) rbox(...P(e * 0.485, yp), a, 0.73, 0.02, FL + 0.45, FL + 0.68);   // back panel, either side of the column
-    pipe([[-hl, yp, zf], [-hl, yp, FL + 0.7], [hl, yp, FL + 0.7], [hl, yp, zf]]);   // panel frame: end posts and top tube
-    pipe([[-hl, yp, FL + 0.43], [-0.12, yp, FL + 0.43]], 0.016); pipe([[0.12, yp, FL + 0.43], [hl, yp, FL + 0.43]], 0.016);   // bottom tube
-    const fr = (u) => s * (0.85 + 0.15 * (1 - (u / 0.8) ** 2)), seat = [];   // seat front edge bows out (photo)
-    for (let i = 0; i <= 16; i++) { const u = -0.8 + 1.6 * i / 16; seat.push([u, fr(u)]); }
-    seat.push([0.8, s * 0.5], [-0.8, s * 0.5]);
-    prism(poly(seat.map(([u, v]) => P(u, v))), FL + 0.38, FL + 0.41);   // seat plank, standing clear in front of the panel
-    const g = (z, o) => { const q = []; for (let i = 0; i <= 16; i++) { const u = -0.8 + 1.6 * i / 16; q.push([u, fr(u) + s * o, z]); } return q; };
-    pipe(g(FL + 0.38 - 0.016, 0));   // seat frame tube under the front edge
-    pipe([[-0.8, fr(-0.8) + s * 0.06, zf], ...g(FL + 0.72, 0.06), [0.8, fr(0.8) + s * 0.06, zf]]);   // front grab tube, down to the floor at both ends
-    pipe([[0, fr(0) + s * 0.06, zf], [0, fr(0) + s * 0.06, FL + 0.72 - 0.02]]);   // its middle post
-    for (const e of [-1, 1]) {   // two arms from the column top rise outward over the wheelchair bays to the rim, ending in a short hook; a strut holds each
-      const A = [e * 0.12, yp, FL + 0.58], B = [e * 1.48, s * 0.2, FL + 0.95];
-      pipe([A, B, [e * 1.48, s * 0.2, FL + 0.84]]);
-      const t = 0.72, M2 = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t - 0.02];
-      pipe([M2, [M2[0] - e * 0.25, M2[1], zf]], 0.016); }
+  cyl(...P(0, 0), 0.07, zf, FL + 0.72, M.w, 24); cyl(...P(0, 0), 0.4, FL + 0.72, FL + 0.75, M.w, 48);   // the stationary table in the middle (0.75 m, wheelchair height), on its own post
+  for (const k of [0, 1]) {   // the same set twice, turned half round (pinwheel): a short wall on a square pillar, a wheelchair bay against it, a bench on the rim
+    const S = k ? -1 : 1, Q = (u, v) => [S * u, S * v], pp = (u, v, z) => [S * u, S * v, z];
+    const yw = 0.35, u0 = 0.12, u1 = 1.3, up = 0.5, zt = FL + 0.65;
+    rbox(...P(...Q(up, yw)), a, 0.22, 0.22, zf, zt);   // square pillar
+    rbox(...P(...Q((u0 + up - 0.11) / 2, yw)), a, up - 0.11 - u0, 0.025, FL + 0.18, FL + 0.6);   // wall panel, either side of the pillar
+    rbox(...P(...Q((up + 0.11 + u1) / 2, yw)), a, u1 - up - 0.11, 0.025, FL + 0.18, FL + 0.6);
+    pipe([pp(u0, yw, zf), pp(u0, yw, FL + 0.62), pp(up - 0.11, yw, FL + 0.62)]); pipe([pp(up + 0.11, yw, FL + 0.62), pp(u1, yw, FL + 0.62), pp(u1, yw, zf)]);   // wall frame
+    // wheelchair bay on the outer side of the wall: the chair parks along the wall facing the table; safety bars rise from the pillar over the back of the bay to the rim
+    const B1 = [1.38, yw + 0.08], B2 = [1.12, yw + 0.82], zb = FL + 0.95;
+    pipe([pp(up, yw + 0.11, zt - 0.05), pp(...B1, zb), pp(...B2, zb), pp(...B2, zf)]);   // bar from the pillar up to the rim, along the rim behind the chair and down
+    pipe([pp(up + 0.11, yw, zt - 0.05), pp(B1[0], B1[1] - 0.06, zb - 0.12), pp(B1[0], B1[1] - 0.06, zf)], 0.016);   // lower stay over the wall end
+    // bench on the rim of the other quarter, curved with the rim, facing the table, with a back rail
+    const a0 = -25 * deg, a1 = -80 * deg, n = 14, seat = [], r0 = 1.08, r1 = 1.42;
+    for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; seat.push(Q(r1 * Math.cos(t), r1 * Math.sin(t))); }
+    for (let i = n; i >= 0; i--) { const t = a0 + (a1 - a0) * i / n; seat.push(Q(r0 * Math.cos(t), r0 * Math.sin(t))); }
+    prism(poly(seat.map(([u, v]) => P(u, v))), FL + 0.38, FL + 0.41);   // seat
+    const arc = (r, z) => { const q = []; for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; q.push(pp(r * Math.cos(t), r * Math.sin(t), z)); } return q; };
+    const rb = 1.5;   // back rail along the rim at 0.75 m, down to the floor at both ends, with a middle post
+    pipe([pp(rb * Math.cos(a0), rb * Math.sin(a0), zf), ...arc(rb, FL + 0.75), pp(rb * Math.cos(a1), rb * Math.sin(a1), zf)]);
+    pipe([...arc(1.38, FL + 0.38 - 0.016)], 0.016);   // seat bearer under the seat's back edge
+    for (const t of [a0, (a0 + a1) / 2, a1]) pipe([pp(1.38 * Math.cos(t), 1.38 * Math.sin(t), FL + 0.38 - 0.032), pp(rb * Math.cos(t), rb * Math.sin(t), FL + 0.3)], 0.014);   // seat brackets to the back rail
+    for (const t of [a0, a1]) pipe([pp(r0 * Math.cos(t), r0 * Math.sin(t), zf), pp(r0 * Math.cos(t), r0 * Math.sin(t), FL + 0.38)], 0.016);   // front legs
   }
 }
 
