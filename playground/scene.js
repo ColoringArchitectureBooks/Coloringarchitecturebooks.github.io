@@ -188,23 +188,22 @@ function ropeCone(x, y) {   // cone spinner (Ahmed's photo; Playworld Cone Spinn
   lines(p);
 }
 
-function bowlSpinner(x, y, a = 0) {   // gyro bowl spinner (Ahmed's photos and video, sized against the adults and children in them; no maker's drawing found):
-  // a blue half-sphere bowl, 0.96 m across, tipped 30° so its open side leans toward the children, a steel tread plate in its floor, on a short blue post with a drum at its foot.
-  // Two steel hoops round the same sphere: one welded along the bowl lip, the other crossing it at 45° and arching over the opening (its low half runs round the outside of the bowl).
-  // The rim is 0.48–1.0 m above the ground, the top of the crossing hoop 1.2 m.
-  const R = 0.48, th = 0.03, c = FL + 0.74, tilt = 30 * deg, cross = 45 * deg, rt = 0.025, prof = [];
+function bowlSpinner(x, y, a = 0) {   // gyro bowl spinner (Ahmed's photos, video and her sketch on the model): a blue half-sphere bowl, 0.9 m across, tipped 30° toward its open side,
+  // a steel tread plate in its floor, held up on a thin stem (bottom of the bowl 0.4 m over the floor). Two steel hoops round the same sphere cross like an X:
+  // each stands 35° off upright, they cross on the line through the bowl's open side, their low halves hug the bowl outside and their high halves arch over it (top 1.25 m).
+  const R = 0.45, th = 0.03, c = FL + 0.85, tilt = 30 * deg, lean = 35 * deg, rt = 0.025, prof = [];
   const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, a * deg, 0, "YXZ")), O = V(x, y, c);
   const put = (m, p = new THREE.Vector3()) => { m.quaternion.premultiply(q); m.position.copy(O).add(p.applyQuaternion(q)); return m; };
   for (let i = 0; i <= 16; i++) { const f = i / 16 * Math.PI / 2; prof.push(new THREE.Vector2(R * Math.sin(f), -R * Math.cos(f))); }   // outer face, bottom to lip
   for (let i = 16; i >= 0; i--) { const f = i / 16 * Math.PI / 2; prof.push(new THREE.Vector2((R - th) * Math.sin(f), -(R - th) * Math.cos(f))); }   // inner face back down
   add(put(new THREE.Mesh(new THREE.LatheGeometry(prof, 48), M.w)), { curved: true });
-  const tp = Math.asin(0.22 / (R - th));   // round tread plate, 0.44 m, lying on the bowl floor (seen from inside the sphere, so its back face is drawn)
+  const tp = Math.asin(0.2 / (R - th));   // round tread plate, 0.4 m, lying on the bowl floor (seen from inside the sphere, so its back face is drawn)
   add(put(new THREE.Mesh(new THREE.SphereGeometry(R - th - 0.006, 32, 4, 0, Math.PI * 2, Math.PI - tp, tp), Object.assign(M.w.clone(), { side: THREE.BackSide }))), { curved: true });
-  { const e = [], rr = 0.22, hz = -Math.sqrt((R - th - 0.007) ** 2 - rr * rr), P = (f) => O.clone().add(new THREE.Vector3(rr * Math.cos(f), hz, rr * Math.sin(f)).applyQuaternion(q));   // the plate's edge, drawn as a line
+  { const e = [], rr = 0.2, hz = -Math.sqrt((R - th - 0.007) ** 2 - rr * rr), P = (f) => O.clone().add(new THREE.Vector3(rr * Math.cos(f), hz, rr * Math.sin(f)).applyQuaternion(q));   // the plate's edge, drawn as a line
     for (let i = 0; i < 48; i++) e.push(P(i / 48 * Math.PI * 2), P((i + 1) / 48 * Math.PI * 2)); lines(e); }
-  for (const r of [0, cross]) { const h = new THREE.Mesh(new THREE.TorusGeometry(R + rt, rt, 10, 72), M.w); h.rotation.x = Math.PI / 2 + r; add(put(h), { hull: true, hw: 0.01 }); }
-  const zb = c - Math.sqrt(R * R - 0.09 * 0.09);   // the post meets the bowl's underside (its lowest point is the sphere's bottom)
-  cyl(x, y, 0.15, FL, FL + 0.12, M.w, 32); cyl(x, y, 0.09, FL + 0.12, zb, M.w, 24);   // drum on the ground (the bearing), then the post
+  for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(R + rt, rt, 10, 72), M.w); h.rotation.order = "YXZ"; h.rotation.set(s * lean, a * deg + Math.PI / 2, 0); h.position.copy(O); add(h, { hull: true, hw: 0.01 }); }
+  const zb = c - Math.sqrt(R * R - 0.07 * 0.07);   // the stem meets the bowl's underside (its lowest point is the sphere's bottom)
+  cyl(x, y, 0.15, FL, FL + 0.02, M.w, 32); cyl(x, y, 0.07, FL + 0.02, zb, M.w, 24);   // foot plate on the ground, then the stem
 }
 
 function spinDisc(x, y) {   // flat disc spinner (Ahmed's photos): 2.4 m blue disc at sitting height 0.4 m with a round steel rim tube, on a centre post
