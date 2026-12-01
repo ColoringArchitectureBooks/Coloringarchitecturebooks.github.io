@@ -461,7 +461,7 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
     bentTube([[p0x, p0y, zt], [p0x, p0y, zt + 0.15], [p1x, p1y, zt + 0.15], [p1x, p1y, zt]], 0.016, 0.05); }
   for (const o of [oL + 0.1, oR - 0.1]) { const [lx, ly] = at(b0 + BD / 2, o); rbox(lx, ly, ang, 0.06, 0.06, zg, zb); }   // only two legs, under its ends, set in from the edges
   rb(sEnd - 0.03, sEnd, -w, w, zg, ZE - t);                      // v180 (Ahmed): a thin steel plate (3 cm) right at the chute's end edge, as wide as the chute, ground to the bed
-  { const z0 = TOP, PR = 0.055, PH = 1.4, po = w + 0.08, RL = 0.85, RR = 0.02, zb = z0 + 0.1, ztp = z0 + 1.0;   // v181 (Ahmed's photos): the way in: a post at each side on the plaza's edge,
+  if (sl !== J.slides2[1]) { const z0 = TOP, PR = 0.055, PH = 1.4, po = w + 0.08, RL = 0.85, RR = 0.02, zb = z0 + 0.1, ztp = z0 + 1.0;   // v181 (Ahmed's photos): the way in: a post at each side on the plaza's edge,
     for (const sd of [-1, 1]) { const o = sd * po, [x, y] = at(0, o);                                               // and from each a short railing running back along the slide, open at the back and on top
       cyl(x, y, PR, z0, z0 + PH, M.w, 20);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(PR, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.w); cap.position.copy(V(x, y, z0 + PH)); add(cap, { curved: true });
