@@ -362,7 +362,7 @@ const inPoly = (o, x, y) => { let c = false; for (let i = 0, j = o.length - 1; i
 function ground() {
   const g = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), M.lawn); g.rotation.x = -Math.PI / 2; g.position.copy(V(0, 10, -0.02));   // the site ends at Ahmed's square: x -60..60, y -50..70
   g.geometry.attributes.uv.array.forEach((v, i, a) => { a[i] = v * 120; }); add(g, { noEdge: true });
-  { const s = poly(J.edge); s.holes.push(new THREE.Path(J.gardens[0].o.map(([x, y]) => new THREE.Vector2(x, y)))); prism(s, 0, 0.12, M.w, true); }   // v246: the plaza bed is sunk into the floor (Ahmed)                 // the agreed outer edge: one concrete floor, the zones sit on it
+  { const s = poly(J.edge); s.holes.push(new THREE.Path(J.bed0x.o.map(([x, y]) => new THREE.Vector2(x, y)))); prism(s, 0, 0.12, M.w, true); }   // v246: the plaza bed is sunk into the floor (Ahmed)                 // the agreed outer edge: one concrete floor, the zones sit on it
   J.walkline.forEach((l) => line3(l, 0.125));                              // the 2.5 m walk all round, inside the edge
   each(J.plateau, (s) => { prism(s, -0.02, TOP, M.lawn).userData.skipEdge = (a, b) => {   // no line where the east land meets it flush (Ahmed crossed it out)
     const sy = (q) => Math.abs(-q.z - 28.554) < 0.01;
@@ -398,7 +398,7 @@ function zones() {
   each(J.grey, (s) => flat(s, M.w));                       // shade circle: rubber
   each(J.moval, (s) => flat(s, M.w));                      // music oval: one floor (photo)
   each(J.wlower, (s) => prism(s, 0, 0.15, M.w, true));                     // west leaf, lower part (use still open)
-  each(J.gardens, (s, p) => p === J.gardens[0] ? garden(s, 0.07) : garden(s, p.low ? 0.01 : 0.13));   // v246: the bed beside the spinning plaza sits 5 cm under the ground, no curb (Ahmed)   // v158b: a bed at the grass level                                     // all the agreed gardens
+  each(J.gardens, (s, p) => p === J.gardens[0] ? garden(shp(J.bed0x), 0.07) : p === J.gardens[1] ? garden(shp(J.bed1x), 0.13) : garden(s, p.low ? 0.01 : 0.13));   // v252: both plaza beds reach the thin curb (Ahmed)   // v246: the bed beside the spinning plaza sits 5 cm under the ground, no curb (Ahmed)   // v158b: a bed at the grass level                                     // all the agreed gardens
   each(J.curb_play, (s, p) => { if (p !== J.curb_play[1]) prism(s, 0, 0.57, M.w, true); });   // thick seat-height curb round each play area
   { // v247 (Ahmed's marks): the plaza curb cut at her six black lines: blue = small curb, red = none, the rest stays the big curb
     const p = J.curb_play[1], o = p.o, h = p.h[0], n = o.length, m = h.length;
