@@ -430,7 +430,18 @@ function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's o
   const [tx, ty] = sl.top, z0 = TOP, po = WI + RW + 0.15;   // v170 (Ahmed): the same way in as the slide beside it (two posts, a bar over the chute), as wide as this slide
   const P2 = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.1, ty + ny * sd * po - uy * 0.1]);
   for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25, M.w, 20);
-  bar([P2[0][0] + nx * 0.045, P2[0][1] + ny * 0.045, z0 + 1.0], [P2[1][0] - nx * 0.045, P2[1][1] - ny * 0.045, z0 + 1.0], 0.025);
+  { // v205 (Ahmed's photo): a small canopy instead of the bar: a curved panel like an upside-down U between the two posts, held by short clamps
+    const T = 0.03, A = 0.55, HC = 1.0 + T / 2, YB = 0.45, RC = 0.15, D = 0.3, cx = A - RC, cy = HC - RC, Ao = A + T / 2, Ai = A - T / 2, ro = RC + T / 2, ri = RC - T / 2;
+    const sh = new THREE.Shape(); sh.moveTo(-Ao, YB); sh.lineTo(-Ao, cy); sh.absarc(-cx, cy, ro, Math.PI, Math.PI / 2, true); sh.lineTo(cx, cy + ro);
+    sh.absarc(cx, cy, ro, Math.PI / 2, 0, true); sh.lineTo(Ao, YB); sh.lineTo(Ai, YB); sh.lineTo(Ai, cy); sh.absarc(cx, cy, ri, 0, Math.PI / 2, false);
+    sh.lineTo(-cx, cy + ri); sh.absarc(-cx, cy, ri, Math.PI / 2, Math.PI, false); sh.lineTo(-Ai, YB);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false, curveSegments: 12 }); g.translate(0, 0, -D / 2);
+    const Xd = V(nx, ny, 0).normalize(), Yd = new THREE.Vector3(0, 1, 0), Zd = new THREE.Vector3().crossVectors(Xd, Yd);
+    const m = new THREE.Mesh(g, M.w); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xd, Yd, Zd));
+    m.position.copy(V(tx - ux * 0.1, ty - uy * 0.1, z0)); add(m, { curved: true });
+    for (const sd of [-1, 1]) { const [px, py] = P2[sd < 0 ? 0 : 1];   // P2[0] is on the -n side
+      for (const h of [0.8, 0.52]) { cyl(px, py, 0.055, z0 + h - 0.02, z0 + h + 0.02, M.w, 20);   // clamp round the post
+        bar([px - nx * sd * 0.055, py - ny * sd * 0.055, z0 + h], [tx - ux * 0.1 + nx * sd * Ao, ty - uy * 0.1 + ny * sd * Ao, z0 + h], 0.012); } } }   // short arm to the panel's leg
 }
 function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the bank, a short turn, then the chute's bed opens into a flat steel bench:
   // the far wall goes on along it as a fin with a round end, the near side is open with a grab handle, two legs at its ends and a box with a base plate under its middle
