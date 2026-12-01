@@ -399,15 +399,16 @@ function bentTube(P, r, rad) {   // a tube along straight runs with round bends 
 // v166 (Dr. Yasmine, photos): a roller slide: a bed of cross rollers between two low channel rails, lying on the bank from the
 // crest to just over the ground, and an arch over the way in. Sizes of the usual roller slide: 1.0 m wide inside (two children
 // side by side), rollers 5 cm thick every 7 cm, rails 8 cm wide standing 15 cm over the rollers, the end 15 cm over the ground.
-function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's own 30 deg, a 35 cm flat start, a short sloping exit; 1 m inside for two kids
-  const [ux, uy] = sl.u, nx = -uy, ny = ux, WI = 0.5, RW = 0.08, RH = 0.15, BT = 0.06, RR = 0.025, [tx0, ty0] = sl.top;
+function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's own 30 deg, a 35 cm flat start, a short sloping exit; 85 cm inside
+  const [ux, uy] = sl.u, nx = -uy, ny = ux, WI = 0.425, RW = 0.08, RH = 0.15, BT = 0.06, RR = 0.025, [tx0, ty0] = sl.top;
   const sp = sl.p.map(([x, y, z]) => [(x - tx0) * ux + (y - ty0) * uy, z]).filter(([s]) => s > 0.9 && s < 1.75);   // the chute's bed on the bank's straight part
   const k = (sp[0][1] - sp[sp.length - 1][1]) / (sp[sp.length - 1][0] - sp[0][0]), zl = (s) => sp[0][1] - k * (s - sp[0][0]);   // the bank's line: fall per metre, height at s
   const ZS = TOP + 0.02, si = sp[0][0] - (ZS - sp[0][1]) / k, R = 0.2;   // flat start meets the slope line at si
-  const ZA = 0.5, sA = sp[0][0] + (sp[0][1] - ZA) / k, ZE = 0.26, kE = 0.14, LE = 0.9, d = (ZA - ZE - kE * LE) / (k - kE);   // exit: from the slope to a gentle 8 deg, ending 25 cm over the ground
+  const ZA = 0.5, sA = sp[0][0] + (sp[0][1] - ZA) / k, ZE = 0.26, kE = 0, LE = 0.8, d = (ZA - ZE) / k, FL = 0.5;   // exit (Ahmed): the slope turns flat 25 cm over the ground, a short straight run-out so the child doesn't drop
   const st = [[si - R - 0.35, ZS]];
   for (let i = 0; i <= 8; i++) { const u = i / 8, a = [si - R, ZS], c = [si, ZS], b = [si + R, zl(si + R)]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
   for (let i = 0; i <= 12; i++) { const u = i / 12, a = [sA, ZA], c = [sA + d, ZA - k * d], b = [sA + LE, ZE]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
+  st.push([sA + LE + FL, ZE]);
   const P = st.map(([s, z]) => [tx0 + ux * s, ty0 + uy * s, z + 2 * RR + BT]);   // roller tops; the bed lies on the bank
   const sweep = (S) => { const pos = [], idx = [], m = S.length;   // a closed section S ([across, up] pairs) swept along the slide
     for (const [x, y, z] of P) for (const [o, v] of S) pos.push(...V(x + nx * o, y + ny * o, z + v).toArray());
@@ -423,8 +424,8 @@ function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's o
   for (let s = 0.06; s < L[L.length - 1] - 0.04; s += 0.07) { const [x, y, z] = at(s);   // the rollers, across between the rails
     const m = new THREE.Mesh(new THREE.CylinderGeometry(RR, RR, 2 * WI - 0.004, 10), M.w); m.position.copy(V(x, y, z - RR));
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), V(nx, ny, 0).normalize()); add(m, { hull: true, hw: 0.012 }); }
-  { const sE = sA + LE, ang = Math.atan2(uy, ux) / deg;   // two pairs of legs under the exit: ground to the bed's underside
-    for (const s of [sE - 0.08, sA + 0.3]) { const zb_ = st.reduce((b, q) => (Math.abs(q[0] - s) < Math.abs(b[0] - s) ? q : b))[1];
+  { const sE = sA + LE + FL, ang = Math.atan2(uy, ux) / deg;   // two pairs of legs under the exit: ground to the bed's underside
+    for (const s of [sE - 0.08, sA + LE]) { const zb_ = st.reduce((b, q) => (Math.abs(q[0] - s) < Math.abs(b[0] - s) ? q : b))[1];
       for (const sd of [-1, 1]) { const o = sd * (WI + RW / 2); rbox(tx0 + ux * s + nx * o, ty0 + uy * s + ny * o, ang, 0.05, 0.05, 0.12, zb_ - 0.002); } } }
   const [tx, ty] = sl.top, z0 = TOP, po = WI + RW + 0.12, AH = 1.7;   // the arch over the way in: two round posts and a bent beam
   const A = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.15, ty + ny * sd * po - uy * 0.15]);
