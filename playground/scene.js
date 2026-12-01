@@ -440,7 +440,7 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
   const ZS = TOP + 0.02, si = sp[0][0] - (ZS - sp[0][1] - LIFT) / k, R = 0.2;
   const ZG = 0.12, ZE = ZG + 0.3, ZA = ZE + 0.25, sA = sp[0][0] + (sp[0][1] + LIFT - ZA) / k, d = (ZA - ZE) / k, sF = sA + 2 * d;   // v187 (Ahmed): the run-out's bed 30 cm over the ground there (ground at 0.12)
   const FLAT = 0.5, sEnd = sF + FLAT, H = 0.15, NR = 0.22, BD = 0.45, PT = 0.04;   // v175 (Ahmed): the chute ends as usual (50 cm flat, both walls, round ends); a steel bench lies across under its end
-  const s0 = sp[0][0] - (TOP + 0.1 - LIFT - sp[0][1]) / k, RMP = 0.25;   // v184/v185 (Ahmed): no flat turn on top: the chute runs straight down the slope, its start 10 cm over the top level
+  const s0 = sp[0][0] - (TOP + 0.15 - LIFT - sp[0][1]) / k, RMP = 0.25;   // v184/v185/v188 (Ahmed): no flat turn on top: the chute runs straight down the slope, its start 15 cm over the top level
   const st = [[s0, zl(s0)], [s0 + RMP, zl(s0 + RMP)]];
   for (let i = 0; i <= 12; i++) { const u = i / 12, a = [sA, ZA], c = [sA + d, ZE], b = [sF, ZE]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
   for (let i = 1; i <= 12; i++) st.push([sF + FLAT * i / 12, ZE]);
