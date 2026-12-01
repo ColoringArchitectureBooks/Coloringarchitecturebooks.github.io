@@ -440,8 +440,9 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
   const ZS = TOP + 0.02, si = sp[0][0] - (ZS - sp[0][1] - LIFT) / k, R = 0.2;
   const ZG = 0.12, ZE = ZG + 0.3, ZA = ZE + 0.25, sA = sp[0][0] + (sp[0][1] + LIFT - ZA) / k, d = (ZA - ZE) / k, sF = sA + 2 * d;   // v187 (Ahmed): the run-out's bed 30 cm over the ground there (ground at 0.12)
   const FLAT = 0.5, sEnd = sF + FLAT, H = 0.15, NR = 0.22, BD = 0.45, PT = 0.04;   // v175 (Ahmed): the chute ends as usual (50 cm flat, both walls, round ends); a steel bench lies across under its end
-  const s0 = sp[0][0] - (TOP + 0.08 - LIFT - sp[0][1]) / k, RMP = 0.25;   // v200 (Ahmed): start level with the rubber pad's top (3 cm clear + 5 cm thick)   // v184/v185/v188 (Ahmed): no flat turn on top: the chute runs straight down the slope, its start 15 cm over the top level
-  const st = [[s0, zl(s0)], [s0 + RMP, zl(s0 + RMP)]];
+  const s0 = sp[0][0] - (TOP + 0.15 - LIFT - sp[0][1]) / k, RMP = 0.25, DIP = 0.07, DL = 0.45;   // v202 (Ahmed): the start stays where it was (15 cm line), but its bed eases down 7 cm to the rubber pad's top (3 cm clear + 5 cm thick), blending into the slope over 45 cm
+  const zbed = (s) => zl(s) - DIP * Math.max(0, 1 - (s - s0) / DL) ** 2;   // v184/v185/v188 (Ahmed): no flat turn on top: the chute runs straight down the slope, its start 15 cm over the top level
+  const st = []; for (let i = 0; i <= 9; i++) { const s = s0 + DL * i / 9; st.push([s, zbed(s)]); }
   for (let i = 0; i <= 12; i++) { const u = i / 12, a = [sA, ZA], c = [sA + d, ZE], b = [sF, ZE]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
   for (let i = 1; i <= 12; i++) st.push([sF + FLAT * i / 12, ZE]);
   const lip = (s) => { const q = (s - (sEnd - NR)) / NR; return q <= 0 ? H : Math.max(0.0005, H * Math.sqrt(Math.max(0, 1 - q * q))); };   // the walls end round; at the top they start full height (v185)
@@ -463,7 +464,7 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
   rb(sEnd - 0.03, sEnd, -w, w, zg, ZE - t);                      // v180 (Ahmed): a thin steel plate (3 cm) right at the chute's end edge, as wide as the chute, ground to the bed
   { // v189/v190 (Ahmed's sketches + photo): the way in. A rubber pad (trapezoid) right behind the chute, its top level with the chute's start; only the back posts are thick;
     // a steel bar frame at the chute's top (two posts by its walls, a bar across); a short railing on each side flaring out to a post at the pad's back corner
-    const zp = zl(s0), PR = 0.02, fo = w + 0.15, sf = s0 - 0.05, sP = s0 - 0.5, oP = w + 0.5, sB = s0 - 0.4;   // v193 (Ahmed): the frame posts 15 cm clear of the walls, so a child sliding off doesn't knock them   // v192 (Ahmed's sketch): the thick posts stand past the pad's back corners, on the railing lines
+    const zp = zbed(s0), PR = 0.02, fo = w + 0.15, sf = s0 - 0.05, sP = s0 - 0.5, oP = w + 0.5, sB = s0 - 0.4;   // v193 (Ahmed): the frame posts 15 cm clear of the walls, so a child sliding off doesn't knock them   // v192 (Ahmed's sketch): the thick posts stand past the pad's back corners, on the railing lines
     const ro = (s) => fo + (oP - fo) * (sf - s) / (sf - sP) + 0.03, FW = ro(s0), BW = ro(sB);   // v195 (Ahmed): the pad's sides run parallel to the railings, 3 cm outside them
     { const c = [at(s0 - 0.003, -FW), at(s0 - 0.003, FW), at(sB, BW), at(sB, -BW)], pos = [], idx = [];
       for (const z of [zp - 0.05, zp]) for (const [x, y] of c) pos.push(...V(x, y, z).toArray());
@@ -478,11 +479,11 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.w); cap.position.copy(V(bx, by, BH)); add(cap, { curved: true });
       const L = Math.hypot(bx - fx, by - fy), ex = (bx - fx) / L, ey = (by - fy) / L, e = L - 0.045 - 0.06 - RR, [ex2, ey2] = [fx + ex * e, fy + ey * e];
       bentTube([[fx, fy, zp], [fx, fy, z1], [ex2, ey2, z1], [ex2, ey2, z0], [fx + ex * RR, fy + ey * RR, z0]], RR, 0.06);   // stops 6 cm short of the thick post
-      for (let d = 0.11; d < e - 0.06; d += 0.11) cyl(fx + ex * d, fy + ey * d, 0.008, z0 + RR, z1 - RR, M.w, 8).userData.hw = 0.012;    // pickets (outline as thin as the frame's, v201)
+      for (let d = 0.11; d < e - 0.06; d += 0.11) cyl(fx + ex * d, fy + ey * d, 0.008, z0 + RR, z1 - RR, M.w, 12).userData.hw = 0.012;    // pickets (outline as thin as the frame's, v201)
       const zc = z1 - 0.08; bentTube([[ex2 + ex * RR, ey2 + ey * RR, zc], [bx - ex * 0.045, by - ey * 0.045, zc]], RR, 0.01); }   // v198 (Ahmed's sketch): a bar ties the railing to its thick post
     { const [lx, ly] = at(sf, -fo + RR), [rx, ry] = at(sf, fo - RR);
       for (const z of [zp + 0.76, zp + 0.68]) bentTube([[lx, ly, z], [rx, ry, z]], RR, 0.01); 
-      for (const sd of [-1, 1]) { const [vx, vy] = at(sf, sd * (w + 0.08)); cyl(vx, vy, RR, zp, zp + 0.68 - RR, M.w, 8).userData.hw = 0.012; } }   // v198/v199: a bar down from the lower cross bar to the pad, 8 cm out from each chute wall   // two cross bars, post face to post face
+      for (const sd of [-1, 1]) { const [vx, vy] = at(sf, sd * (w + 0.08)); cyl(vx, vy, RR, zp, zp + 0.68 - RR, M.w, 12).userData.hw = 0.012; } }   // v198/v199: a bar down from the lower cross bar to the pad, 8 cm out from each chute wall   // two cross bars, post face to post face
   }
 
 }
