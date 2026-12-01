@@ -257,7 +257,7 @@ function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Ma
     const zb = FL + 0.9, vb = d - 0.07, ur = 1.42, ui = 0.6;
     pipe([pp(0.05, d - 0.08, zt), pp(ui, vb, zb), pp(ur, vb, zb), pp(ur, -vb, zb), pp(ui, -vb, zb), pp(0.05, -d + 0.08, zt)]);
     pipe([pp(ur - 0.02, 0.24, zb), pp(ur - 0.12, 0.24, zb - 0.1), pp(ur - 0.12, -0.24, zb - 0.1), pp(ur - 0.02, -0.24, zb)], 0.016);   // inner grab bar
-    for (const v of [vb, -vb]) { pipe([pp(ur, v, zb - 0.02), pp(ur, v, zf)]); pipe([pp(1.0, v, zb - 0.02), pp(0.78, v, zf)], 0.016); }   // legs at the rim and slanting braces
+    for (const v of [vb, -vb]) pipe([pp(1.0, v, zb - 0.02), pp(0.78, v, zf)], 0.016);   // slanting braces (no upright legs at the rim end: Ahmed)
     // bench in the side piece beyond the wall, curved with the rim, facing the table, with a back rail
     const a0 = 55 * deg, a1 = 125 * deg, n = 14, seat = [], r0 = 1.08, r1 = 1.42;
     for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; seat.push(Q(r1 * Math.cos(t), r1 * Math.sin(t))); }
