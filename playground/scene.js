@@ -241,7 +241,7 @@ function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Ma
   cyl(...P(0, 0), 0.36, FL + 0.74, FL + 0.76, M.w, 48); cyl(...P(0, 0), 0.36, FL + 0.76, FL + 0.8, M.w, 48, 0.04);   // a round dish at 0.75 m (wheelchair height), a low cone in it
   // plan (photos 2/7, 3/7, 4/7): two parallel walls run straight across the floor, one on each side of the table, each through a dark post beside the table.
   // The lane between the walls holds a wheelchair bay at each end, facing the table, closed by a frame of safety bars; the two side pieces hold a curved bench each.
-  const d = 0.48, zt = FL + 0.48, ue = 1.3;   // post as high as the wall (Ahmed)
+  const d = 0.48, zt = FL + 0.53, ue = 1.3;   // post 5 cm over the wall top (Ahmed)
   for (const k of [0, 1]) {   // the two walls (mirrored across the lane)
     const S = k ? -1 : 1;
     rbox(...P(0, S * d), a, 0.22, 0.16, zf, zt);   // dark post on the wall, beside the table
