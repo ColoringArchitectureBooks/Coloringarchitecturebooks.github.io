@@ -258,10 +258,7 @@ function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Ma
     const S = k ? -1 : 1, Q = (u, v) => [S * u, S * v], pp = (u, v, z) => [S * u, S * v, z];
     // wheelchair bay at this end of the lane: a frame of bars at 0.9 m, across the rim end and along both walls, sloping down onto the two posts
     const zb = FL + 0.85, vb = d - 0.07, ur = 1.42, ui = 0.6;
-    for (const v of [vb, -vb]) pipe([pp(0.06, Math.sign(v) * (d - 0.1), zt - 0.1), pp(ui, v, zb), pp(ur, v, zb)]);   // the two side bars, fixed on the inner (lane) face of each post (Ahmed)
-    // the rim end is a gate that swings open so the wheelchair rolls in (clear 0.78 m wide): a hinge sleeve on one corner, a latch sleeve on the other
-    for (const v of [vb, -vb]) cyl(...P(...Q(ur, v)), 0.03, zb - 0.06, zb + 0.06, M.w, 20);
-    pipe([pp(ur, vb - 0.03, zb), pp(ur, -vb + 0.03, zb)]);
+    pipe([pp(0.06, d - 0.1, zt - 0.1), pp(ui, vb, zb), pp(ur, vb, zb), pp(ur, -vb, zb), pp(ui, -vb, zb), pp(0.06, -d + 0.1, zt - 0.1)]);   // ends fixed on the inner (lane) face of each post (Ahmed); no hinge/latch sleeves (Ahmed)
     for (const v of [vb, -vb]) pipe([pp(1.0, v, zb - 0.02), pp(0.78, v, zf)], 0.016);   // slanting braces (no upright legs at the rim end: Ahmed)
     // bench in the side piece beyond the wall, curved with the rim, facing the table, with a back rail
     const a0 = 55 * deg, a1 = 125 * deg, n = 14, seat = [], r0 = 1.08, r1 = 1.42;
