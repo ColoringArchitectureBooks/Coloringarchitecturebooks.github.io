@@ -405,8 +405,13 @@ function zones() {
     const near = (a, [x, y]) => a.reduce((b, q, i) => ((q[0] - x) ** 2 + (q[1] - y) ** 2 < (a[b][0] - x) ** 2 + (a[b][1] - y) ** 2 ? i : b), 0);
     const cut = [[-4.97, 3.26], [-0.88, 9.18], [12.96, 4.14], [15.62, -4.03], [14.61, -9.31], [-4.63, -10.82]].map((q) => { const i = near(o, q); return [i, near(h, o[i])]; });
     [[0, 0], [1, 0.27], [2, 0.57], [3, 0], [4, 0.27], [5, 0.57]].forEach(([k, z]) => {
-      if (!z) return;
       const [ia, ja] = cut[k], [ib, jb] = cut[(k + 1) % 6], pts = [];
+      if (!z) {   // v248 (Ahmed): where the curb was taken away, its two edges stay as two lines on the floor
+        const L = [];
+        for (let i = ia; i !== ib; i = (i - 1 + n) % n) L.push(V(...o[i], FL + 0.002), V(...o[(i - 1 + n) % n], FL + 0.002));
+        for (let j = jb; j !== ja; j = (j - 1 + m) % m) L.push(V(...h[j], FL + 0.002), V(...h[(j - 1 + m) % m], FL + 0.002));
+        lines(L); return;
+      }
       for (let i = ia; ; i = (i - 1 + n) % n) { pts.push(o[i]); if (i === ib) break; }   // outer edge runs one way...
       for (let j = jb; ; j = (j - 1 + m) % m) { pts.push(h[j]); if (j === ja) break; }   // ...the inner edge back the other way
       prism(poly(pts), 0, z, M.w, true);
