@@ -463,16 +463,17 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
   rb(sEnd - 0.03, sEnd, -w, w, zg, ZE - t);                      // v180 (Ahmed): a thin steel plate (3 cm) right at the chute's end edge, as wide as the chute, ground to the bed
   { // v189/v190 (Ahmed's sketches + photo): the way in. A rubber pad (trapezoid) right behind the chute, its top level with the chute's start; only the back posts are thick;
     // a steel bar frame at the chute's top (two posts by its walls, a bar across); a short railing on each side flaring out to a post at the pad's back corner
-    const zp = zl(s0), PD = 0.42, FW = w + 0.08, BW = w + 0.45, sB = s0 - PD;
+    const zp = zl(s0), PR = 0.02, fo = w + 0.025, sf = s0 - 0.05, sP = s0 - 0.5, oP = w + 0.5, sB = s0 - 0.25, FW = w + 0.06;   // v192 (Ahmed's sketch): the thick posts stand past the pad's back corners, on the railing lines
+    const BW = fo + (oP - fo) * (sf - sB) / (sf - sP) + 0.03;
     { const c = [at(s0 - 0.003, -FW), at(s0 - 0.003, FW), at(sB, BW), at(sB, -BW)], pos = [], idx = [];
       for (const z of [TOP - 0.03, zp]) for (const [x, y] of c) pos.push(...V(x, y, z).toArray());
       idx.push(4, 5, 6, 4, 6, 7, 0, 2, 1, 0, 3, 2); for (let q = 0; q < 4; q++) { const a = q, b = (q + 1) % 4; idx.push(a, b, b + 4, a, b + 4, a + 4); }
       const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g2.setIndex(idx); g2.computeVertexNormals();
       add(new THREE.Mesh(g2.toNonIndexed(), M.w)); }
-    const PR = 0.02, fo = w + 0.025, sf = s0 - 0.05, zt = zp + 0.95, [lx, ly] = at(sf, -fo), [rx, ry] = at(sf, fo);
+    const zt = zp + 0.95, [lx, ly] = at(sf, -fo), [rx, ry] = at(sf, fo);
     bentTube([[lx, ly, zp], [lx, ly, zt], [rx, ry, zt], [rx, ry, zp]], PR, 0.06);              // the bar frame over the chute's start
-    for (const sd of [-1, 1]) { const [fx, fy] = at(sf, sd * fo), bo = sd * (BW - 0.06), [bx, by] = at(sB + 0.06, bo), BH = zp + 1.1;
-      cyl(bx, by, 0.045, zp, BH, M.w, 20);
+    for (const sd of [-1, 1]) { const [fx, fy] = at(sf, sd * fo), [bx, by] = at(sP, sd * oP), BH = zp + 1.1;
+      cyl(bx, by, 0.045, TOP, BH, M.w, 20);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.w); cap.position.copy(V(bx, by, BH)); add(cap, { curved: true });
       const L = Math.hypot(bx - fx, by - fy), ex = (bx - fx) / L, ey = (by - fy) / L, z1 = zp + 0.85, z0 = zp + 0.12, RR = 0.015;
       for (const z of [z0, z1]) bentTube([[fx + ex * PR, fy + ey * PR, z], [bx - ex * 0.045, by - ey * 0.045, z]], RR, 0.05);   // rails run post to post
