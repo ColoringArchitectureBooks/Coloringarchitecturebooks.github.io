@@ -29,7 +29,7 @@ function makeMats() {
   M.pave = L({ color: 0xdcdcdc });   // a second paving, another colour (Dr. Yasmine's crescent)
   M.road = L({ color: 0xcfcfcf });   // the street
   M.glass = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.59, side: THREE.DoubleSide, depthWrite: false });   // clear glass (Ahmed)
-  M.cloth = L({ color: 0xf7f5f0, transparent: true, opacity: 0.3, depthWrite: false });   // v212: sail fabric (Ahmed): plain, a touch warmer than the steel; v217: 30% opacity so the slides show through
+  M.cloth = L({ color: 0xf7f5f0, transparent: true, opacity: 0.8, depthWrite: false });   // v212: sail fabric (Ahmed): plain, a touch warmer than the steel; v218: 80% opacity (Ahmed)
   const plant = tufts(90, 12, 7); plant.repeat.set(0.25, 0.25); M.plant = L({ map: plant });
   const lawn = tufts(25, 8, 3); lawn.repeat.set(0.1, 0.1); M.lawn = L({ map: lawn });
   const deck = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.strokeStyle = "#000"; g.lineWidth = 2;
