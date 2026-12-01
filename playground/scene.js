@@ -482,7 +482,7 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
       const zc = z1 - 0.08; bentTube([[ex2 + ex * RR, ey2 + ey * RR, zc], [bx - ex * 0.045, by - ey * 0.045, zc]], RR, 0.01); }   // v198 (Ahmed's sketch): a bar ties the railing to its thick post
     { const [lx, ly] = at(sf, -fo + RR), [rx, ry] = at(sf, fo - RR);
       for (const z of [zp + 0.76, zp + 0.68]) bentTube([[lx, ly, z], [rx, ry, z]], RR, 0.01); 
-      for (const sd of [-1, 1]) { const [vx, vy] = at(sf, sd * (w + 0.02)); cyl(vx, vy, RR, zp, zp + 0.68 - RR, M.w, 8); } }   // v198: a bar down from the lower cross bar to the pad by each chute wall   // two cross bars, post face to post face
+      for (const sd of [-1, 1]) { const [vx, vy] = at(sf, sd * (w + 0.08)); cyl(vx, vy, RR, zp, zp + 0.68 - RR, M.w, 8); } }   // v198/v199: a bar down from the lower cross bar to the pad, 8 cm out from each chute wall   // two cross bars, post face to post face
   }
 
 }
