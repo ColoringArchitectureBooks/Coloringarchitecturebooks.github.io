@@ -188,16 +188,23 @@ function ropeCone(x, y) {   // cone spinner (Ahmed's photo; Playworld Cone Spinn
   lines(p);
 }
 
-function bowlSpinner(x, y, a = 0) {   // gyro bowl spinner (Ahmed's photos): a 1.14 m blue bowl for two children, rim 0.62 m up, steel tread plate in its floor,
-  // two 1.19 m steel hoops tilted 45° each way, welded at the rim where they cross; their low arcs pass under the bowl. The bowl and hoops turn on a short post
-  const zb = 0.22, zr = 0.62, rb = 0.27, rt = 0.57, th = 0.03, R = rt + 0.025, prof = [];   // R: the hoops' inner face is welded onto the rim lip where they cross
-  const ro = (u) => rb + (rt - rb) * Math.sin(u * Math.PI / 2);   // outer radius of the bowl at height fraction u
-  prof.push(new THREE.Vector2(0, zb)); for (let i = 0; i <= 12; i++) { const u = i / 12; prof.push(new THREE.Vector2(ro(u), zb + (zr - zb) * u)); }
-  for (let i = 12; i >= 0; i--) { const u = i / 12; prof.push(new THREE.Vector2(ro(u) - th, zb + th + (zr - zb - th) * u)); } prof.push(new THREE.Vector2(0, zb + th));
-  const bowl = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), M.w); bowl.position.copy(V(x, y, 0)); add(bowl, { curved: true });
-  cyl(x, y, 0.15, FL, zb, M.w, 24);   // the post, up to the bowl's underside
-  cyl(x, y, 0.26, zb + th, zb + th + 0.006, M.w, 32);   // steel tread plate lying on the bowl floor
-  for (const t of [Math.PI / 4, -Math.PI / 4]) { const h = new THREE.Mesh(new THREE.TorusGeometry(R, 0.03, 10, 64), M.w); h.rotation.order = "YXZ"; h.rotation.set(Math.PI / 2 + t, a, 0); h.position.copy(V(x, y, zr)); add(h, { hull: true, hw: 0.01 }); }
+function bowlSpinner(x, y, a = 0) {   // gyro bowl spinner (Ahmed's photos and video, sized against the adults and children in them; no maker's drawing found):
+  // a blue half-sphere bowl, 0.96 m across, tipped 30° so its open side leans toward the children, a steel tread plate in its floor, on a short blue post with a drum at its foot.
+  // Two steel hoops round the same sphere: one welded along the bowl lip, the other crossing it at 45° and arching over the opening (its low half runs round the outside of the bowl).
+  // The rim is 0.48–1.0 m above the ground, the top of the crossing hoop 1.2 m.
+  const R = 0.48, th = 0.03, c = FL + 0.74, tilt = 30 * deg, cross = 45 * deg, rt = 0.025, prof = [];
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, a * deg, 0, "YXZ")), O = V(x, y, c);
+  const put = (m, p = new THREE.Vector3()) => { m.quaternion.premultiply(q); m.position.copy(O).add(p.applyQuaternion(q)); return m; };
+  for (let i = 0; i <= 16; i++) { const f = i / 16 * Math.PI / 2; prof.push(new THREE.Vector2(R * Math.sin(f), -R * Math.cos(f))); }   // outer face, bottom to lip
+  for (let i = 16; i >= 0; i--) { const f = i / 16 * Math.PI / 2; prof.push(new THREE.Vector2((R - th) * Math.sin(f), -(R - th) * Math.cos(f))); }   // inner face back down
+  add(put(new THREE.Mesh(new THREE.LatheGeometry(prof, 48), M.w)), { curved: true });
+  const tp = Math.asin(0.22 / (R - th));   // round tread plate, 0.44 m, lying on the bowl floor (seen from inside the sphere, so its back face is drawn)
+  add(put(new THREE.Mesh(new THREE.SphereGeometry(R - th - 0.006, 32, 4, 0, Math.PI * 2, Math.PI - tp, tp), Object.assign(M.w.clone(), { side: THREE.BackSide }))), { curved: true });
+  { const e = [], rr = 0.22, hz = -Math.sqrt((R - th - 0.007) ** 2 - rr * rr), P = (f) => O.clone().add(new THREE.Vector3(rr * Math.cos(f), hz, rr * Math.sin(f)).applyQuaternion(q));   // the plate's edge, drawn as a line
+    for (let i = 0; i < 48; i++) e.push(P(i / 48 * Math.PI * 2), P((i + 1) / 48 * Math.PI * 2)); lines(e); }
+  for (const r of [0, cross]) { const h = new THREE.Mesh(new THREE.TorusGeometry(R + rt, rt, 10, 72), M.w); h.rotation.x = Math.PI / 2 + r; add(put(h), { hull: true, hw: 0.01 }); }
+  const zb = c - Math.sqrt(R * R - 0.09 * 0.09);   // the post meets the bowl's underside (its lowest point is the sphere's bottom)
+  cyl(x, y, 0.15, FL, FL + 0.12, M.w, 32); cyl(x, y, 0.09, FL + 0.12, zb, M.w, 24);   // drum on the ground (the bearing), then the post
 }
 
 function spinDisc(x, y) {   // flat disc spinner (Ahmed's photos): 2.4 m blue disc at sitting height 0.4 m with a round steel rim tube, on a centre post
@@ -301,7 +308,7 @@ function zones() {
   each(J.sail, (s) => garden(s));                                          // old sail garden (still to agree)
   each(J.planter, (s) => garden(s));                                  // the curved planter under the top-left bridges
   // spinning zone equipment round its centre
-  const [cx, cy] = [4.1, -3.9]; ropeCone(cx - 2, cy + 3); bowlSpinner(cx + 4, cy - 2); bowlSpinner(cx + 1, cy - 6);
+  const [cx, cy] = [4.1, -3.9]; ropeCone(cx - 2, cy + 3); bowlSpinner(cx + 4, cy - 2, 200);   // one gyro bowl in the plaza (Ahmed)
   spinDisc(cx - 3, cy - 4); spinDisc(-3.2, -8.86);   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
   for (const [x, y] of [[-4, -27.5], [7, -27], [17, -21.5]]) swing(x, y, Math.atan2(y, x) / deg);
