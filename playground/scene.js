@@ -398,7 +398,7 @@ function zones() {
   each(J.grey, (s) => flat(s, M.w));                       // shade circle: rubber
   each(J.moval, (s) => flat(s, M.w));                      // music oval: one floor (photo)
   each(J.wlower, (s) => prism(s, 0, 0.15, M.w, true));                     // west leaf, lower part (use still open)
-  each(J.gardens, (s, p) => p === J.gardens[0] ? garden(shp(J.bed0x), 0.07) : p === J.gardens[1] ? garden(shp(J.bed1x), 0.13) : garden(s, p.low ? 0.01 : 0.13));   // v252: both plaza beds reach the thin curb (Ahmed)   // v246: the bed beside the spinning plaza sits 5 cm under the ground, no curb (Ahmed)   // v158b: a bed at the grass level                                     // all the agreed gardens
+  each(J.gardens, (s, p) => p === J.gardens[0] ? garden(shp(J.bed0x), 0.07) : garden(s, p.low ? 0.01 : 0.13));   // v252: both plaza beds reach the thin curb (Ahmed)   // v246: the bed beside the spinning plaza sits 5 cm under the ground, no curb (Ahmed)   // v158b: a bed at the grass level                                     // all the agreed gardens
   each(J.curb_play, (s, p) => { if (p !== J.curb_play[1]) prism(s, 0, 0.57, M.w, true); });   // thick seat-height curb round each play area
   { // v247 (Ahmed's marks): the plaza curb cut at her six black lines: blue = small curb, red = none, the rest stays the big curb
     const p = J.curb_play[1], o = p.o, h = p.h[0], n = o.length, m = h.length;
@@ -413,6 +413,12 @@ function zones() {
         lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); return;   // v249: a lighter grey (Ahmed)
       }
       if (z < 0.5) {   // v250 (Ahmed): the small curbs are the thin kind (15 cm, like the garden curbs), on the bed side of the old ring
+        if (k === 1) {   // v253 (Ahmed): the north one goes back out against the bed, so the plaza grows and it meets the bed's own thin curb
+          const out = [];
+          for (let i = ia; ; i = (i - 1 + n) % n) { out.push(o[i]); if (i === ib) break; }
+          const inn = out.map((q) => { const r = h[near(h, q)], d = Math.hypot(r[0] - q[0], r[1] - q[1]), t = 0.15 / d; return [q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t]; });
+          prism(poly([...out, ...inn.reverse()]), 0, z, M.w, true); return;
+        }
         const inn = [];   // v251 (Ahmed): on the inner edge of the old ring, the plaza side
         for (let j = jb; ; j = (j - 1 + m) % m) { inn.push(h[j]); if (j === ja) break; }
         const out = inn.map((q) => { const r = o[near(o, q)], d = Math.hypot(r[0] - q[0], r[1] - q[1]), t = 0.15 / d; return [q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t]; });
