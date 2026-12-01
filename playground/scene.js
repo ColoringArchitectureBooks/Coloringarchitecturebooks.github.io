@@ -258,7 +258,7 @@ function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Ma
     const rb = 1.5;   // back rail along the rim at 0.75 m, down to the floor at both ends, with a middle post
     pipe([pp(rb * Math.cos(a0), rb * Math.sin(a0), zf), ...arc(rb, FL + 0.75), pp(rb * Math.cos(a1), rb * Math.sin(a1), zf)]);
     pipe([...arc(1.38, FL + 0.38 - 0.016)], 0.016);   // seat bearer under the seat's back edge
-    for (const t of [a0, (a0 + a1) / 2, a1]) pipe([pp(1.38 * Math.cos(t), 1.38 * Math.sin(t), FL + 0.38 - 0.032), pp(rb * Math.cos(t), rb * Math.sin(t), FL + 0.3)], 0.014);   // seat brackets to the back rail
+    for (const t of [a0, a1]) pipe([pp(1.38 * Math.cos(t), 1.38 * Math.sin(t), FL + 0.38 - 0.032), pp(rb * Math.cos(t), rb * Math.sin(t), FL + 0.3)], 0.014);   // seat brackets to the back rail
     for (const t of [a0, a1]) pipe([pp(r0 * Math.cos(t), r0 * Math.sin(t), zf), pp(r0 * Math.cos(t), r0 * Math.sin(t), FL + 0.38)], 0.016);   // front legs
   }
 }
