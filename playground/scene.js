@@ -220,6 +220,42 @@ function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPA
   add(put(new THREE.Mesh(new THREE.CylinderGeometry(rp, rp, L, 32), M.w), -0.02 - L / 2), { hull: true });
 }
 
+function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Magical Bridge Morgan Hill; Goric Inclusive Carousel, takes two wheelchairs):
+  // a 3.2 m steel tread-plate floor flush with the ground in a red rim, a centre column with a round table on top, two bench units back to back
+  // (straight back panel, curved seat, a grab rail along the front), and between them two open bays for wheelchairs, each flanked by level grab rails from the column to the rim
+  const R = 1.6, ca = Math.cos(a * deg), sa = Math.sin(a * deg), P = (u, v) => [x + u * ca - v * sa, y + u * sa + v * ca], W = (u, v, z) => V(...P(u, v), z);
+  const pipe = (pts, r = 0.02) => {   // a bent steel tube through local points [u, v, z], corners rounded
+    const cp = new THREE.CurvePath(), p = pts.map(([u, v, z]) => W(u, v, z)), rb = 0.07;
+    let cur = p[0];
+    for (let i = 1; i < p.length; i++) { if (i < p.length - 1) { const a1 = p[i].clone().sub(p[i - 1]), a2 = p[i + 1].clone().sub(p[i]), e = Math.min(rb, a1.length() / 2, a2.length() / 2);
+        const pin = p[i].clone().addScaledVector(a1.normalize(), -e), pout = p[i].clone().addScaledVector(a2.normalize(), e);
+        cp.add(new THREE.LineCurve3(cur, pin)); cp.add(new THREE.QuadraticBezierCurve3(pin, p[i].clone(), pout)); cur = pout; }
+      else cp.add(new THREE.LineCurve3(cur, p[i])); }
+    add(new THREE.Mesh(new THREE.TubeGeometry(cp, 24 * p.length, r, 10, false), M.w), { hull: true, hw: 0.008 }); };
+  const z0 = FL, zf = FL + 0.02;   // floor top, 2 cm over the ground
+  const ring = []; for (let i = 0; i <= 96; i++) { const t = i / 96 * Math.PI * 2; ring.push([R * Math.cos(t), R * Math.sin(t)]); }
+  prism(poly(ring.map(([u, v]) => P(u, v))), z0, zf);   // the turning tread-plate floor
+  { const s2 = new THREE.Shape(ring.map(([u, v]) => new THREE.Vector2(...P(u * 1.05, v * 1.05)))); s2.holes.push(new THREE.Path(ring.map(([u, v]) => new THREE.Vector2(...P(u, v))))); prism(s2, z0, z0 + 0.012); }   // red rubber rim round it, fixed
+  { const L = []; for (let k = 0; k < 4; k++) { const t = k * Math.PI / 2 + Math.PI / 4; L.push(W(0.2 * Math.cos(t), 0.2 * Math.sin(t), zf + 0.001), W(R * Math.cos(t), R * Math.sin(t), zf + 0.001)); } lines(L); }   // plate joints
+  const cw = 0.24, cd = 0.47, zc = FL + 0.8;   // the centre column, between the two back panels
+  rbox(...P(0, 0), a, cw, cd, zf, zc); cyl(...P(0, 0), 0.07, zc, FL + 0.97, M.w, 24); cyl(...P(0, 0), 0.32, FL + 0.97, FL + 1.0, M.w, 48);   // round post and the table on top (1 m)
+  for (const s of [-1, 1]) {   // the two bench units, facing out
+    const yp = s * 0.265, hl = 0.85;   // back panel along u, 3 cm thick, its inner face on the column
+    rbox(...P(0, yp), a, 2 * hl, 0.03, FL + 0.45, FL + 0.75);
+    pipe([[-hl, yp, zf], [-hl, yp, FL + 0.78], [hl, yp, FL + 0.78], [hl, yp, zf]]);   // panel frame: end posts and top tube
+    const fr = (u) => s * (0.72 + 0.2 * (1 - (u / hl) ** 2)), seat = [];   // seat front edge bows out (photo)
+    for (let i = 0; i <= 16; i++) { const u = -hl + 0.02 + (2 * hl - 0.04) * i / 16; seat.push([u, fr(u)]); }
+    seat.push([hl - 0.02, s * 0.28], [-hl + 0.02, s * 0.28]);
+    prism(poly(seat.map(([u, v]) => P(u, v))), FL + 0.4, FL + 0.43);   // seat plank, back edge at the panel face
+    const g = []; for (let i = 0; i <= 16; i++) { const u = -hl + 2 * hl * i / 16; g.push([u, fr(u) + s * 0.05, FL + 0.72]); }
+    pipe([[-hl, fr(-hl) + s * 0.05, zf], ...g, [hl, fr(hl) + s * 0.05, zf]]);   // front grab rail over the seat edge, down to the floor at both ends
+    pipe([[0, fr(0) + s * 0.05, zf], [0, fr(0) + s * 0.05, FL + 0.72 - 0.02]]);   // its middle post
+  }
+  for (const t of [22, -22, 158, 202]) { const c = Math.cos(t * deg), sn = Math.sin(t * deg), r0 = 0.07, zr = FL + 0.88;   // grab rails fanning from the round post over the panel ends to the rim, along the wheelchair bays
+    pipe([[r0 * c, r0 * sn, zr], [1.48 * c, 1.48 * sn, zr], [1.48 * c, 1.48 * sn, zf]]);
+    pipe([[1.0 * c, 1.0 * sn, zr - 0.02], [1.22 * c, 1.22 * sn, zf]], 0.015); }   // brace from the rail down to the floor
+}
+
 function swing(x, y, a) {   // A-frame swing along the ring, a real playground size (Ahmed: smaller, thinner posts): 3.4 m beam, 2.3 m high, two seats on chains
   const t = [Math.cos((a + 90) * deg), Math.sin((a + 90) * deg)], n = [Math.cos(a * deg), Math.sin(a * deg)], L = 1.7, H = 2.3, rb = 0.045, rl = 0.035;
   const leg = (s, w) => { const b = V(x + t[0] * L * s + n[0] * w, y + t[1] * L * s + n[1] * w, FL), top = V(x + t[0] * L * s, y + t[1] * L * s, H - rb);   // legs stop under the beam
@@ -314,6 +350,7 @@ function zones() {
   each(J.planter, (s) => garden(s));                                  // the curved planter under the top-left bridges
   // spinning zone equipment round its centre
   const [cx, cy] = [4.1, -3.9]; ropeCone(cx - 2, cy + 3); bowlSpinner(cx + 4, cy - 2, 200);   // one gyro bowl in the plaza (Ahmed)
+  carousel(cx + 1, cy - 6.3, 15);   // inclusive carousel (Ahmed's photo)
   spinDisc(cx - 3, cy - 4, 30); spinDisc(-3.2, -8.86, 160);   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
   for (const [x, y] of [[-4, -27.5], [7, -27], [17, -21.5]]) swing(x, y, Math.atan2(y, x) / deg);
