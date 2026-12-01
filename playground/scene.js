@@ -461,10 +461,14 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
     bentTube([[p0x, p0y, zt], [p0x, p0y, zt + 0.15], [p1x, p1y, zt + 0.15], [p1x, p1y, zt]], 0.016, 0.05); }
   for (const o of [oL + 0.1, oR - 0.1]) { const [lx, ly] = at(b0 + BD / 2, o); rbox(lx, ly, ang, 0.06, 0.06, zg, zb); }   // only two legs, under its ends, set in from the edges
   rb(sEnd - 0.03, sEnd, -w, w, zg, ZE - t);                      // v180 (Ahmed): a thin steel plate (3 cm) right at the chute's end edge, as wide as the chute, ground to the bed
-  const [tx, ty] = sl.top, z0 = TOP, po = w + 0.15;              // way in: two posts on the plaza and a bar over the chute
-  const P2 = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.1, ty + ny * sd * po - uy * 0.1]);
-  for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25, M.w, 20);
-  bar([P2[0][0] + nx * 0.045, P2[0][1] + ny * 0.045, z0 + 1.0], [P2[1][0] - nx * 0.045, P2[1][1] - ny * 0.045, z0 + 1.0], 0.025);
+  { const z0 = TOP, PR = 0.055, PH = 1.4, po = w + 0.08, RL = 0.85, RR = 0.02, zb = z0 + 0.1, ztp = z0 + 1.0;   // v181 (Ahmed's photos): the way in: a post at each side on the plaza's edge,
+    for (const sd of [-1, 1]) { const o = sd * po, [x, y] = at(0, o);                                               // and from each a short railing running back along the slide, open at the back and on top
+      cyl(x, y, PR, z0, z0 + PH, M.w, 20);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(PR, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.w); cap.position.copy(V(x, y, z0 + PH)); add(cap, { curved: true });
+      const [ax, ay] = at(-PR + 0.005, o), [bx, by] = at(-RL, o);
+      bentTube([[ax, ay, ztp], [bx, by, ztp], [bx, by, zb], [ax, ay, zb]], RR, 0.12);                               // top rail, round back corners, bottom rail
+      for (let s = -PR - 0.1; s > -RL + 0.06; s -= 0.1) { const [px, py] = at(s, o); cyl(px, py, 0.012, zb + RR, ztp - RR, M.w, 8); } } }   // pickets 10 cm apart
+
 }
 function bankSlide(sl) {
   const pr = sl.p, [ux, uy] = sl.u, nx = -uy, ny = ux, w = SLW / 2, t = 0.025;
