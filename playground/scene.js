@@ -463,7 +463,7 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
   rb(sEnd - 0.03, sEnd, -w, w, zg, ZE - t);                      // v180 (Ahmed): a thin steel plate (3 cm) right at the chute's end edge, as wide as the chute, ground to the bed
   { // v189/v190 (Ahmed's sketches + photo): the way in. A rubber pad (trapezoid) right behind the chute, its top level with the chute's start; only the back posts are thick;
     // a steel bar frame at the chute's top (two posts by its walls, a bar across); a short railing on each side flaring out to a post at the pad's back corner
-    const zp = zl(s0), PR = 0.02, fo = w + 0.025, sf = s0 - 0.05, sP = s0 - 0.5, oP = w + 0.5, sB = s0 - 0.25, FW = w + 0.06;   // v192 (Ahmed's sketch): the thick posts stand past the pad's back corners, on the railing lines
+    const zp = zl(s0), PR = 0.02, fo = w + 0.15, sf = s0 - 0.05, sP = s0 - 0.5, oP = w + 0.5, sB = s0 - 0.25, FW = w + 0.18;   // v193 (Ahmed): the frame posts 15 cm clear of the walls, so a child sliding off doesn't knock them   // v192 (Ahmed's sketch): the thick posts stand past the pad's back corners, on the railing lines
     const BW = fo + (oP - fo) * (sf - sB) / (sf - sP) + 0.03;
     { const c = [at(s0 - 0.003, -FW), at(s0 - 0.003, FW), at(sB, BW), at(sB, -BW)], pos = [], idx = [];
       for (const z of [TOP - 0.03, zp]) for (const [x, y] of c) pos.push(...V(x, y, z).toArray());
