@@ -432,11 +432,23 @@ function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's o
   for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25, M.w, 20);
   { // v205 (Ahmed's photo): a small canopy instead of the bar: a curved panel like an upside-down U between the two posts, held by short clamps
     const T = 0.03, A = 0.55, HC = 1.0 + T / 2, YB = 0.45, RC = 0.15, D = 0.3, cx = A - RC, cy = HC - RC, Ao = A + T / 2, Ai = A - T / 2, ro = RC + T / 2, ri = RC - T / 2;
-    const sh = new THREE.Shape(); sh.moveTo(-Ao, YB); sh.lineTo(-Ao, cy); sh.absarc(-cx, cy, ro, Math.PI, Math.PI / 2, true); sh.lineTo(cx, cy + ro);
-    sh.absarc(cx, cy, ro, Math.PI / 2, 0, true); sh.lineTo(Ao, YB); sh.lineTo(Ai, YB); sh.lineTo(Ai, cy); sh.absarc(cx, cy, ri, 0, Math.PI / 2, false);
-    sh.lineTo(-cx, cy + ri); sh.absarc(-cx, cy, ri, Math.PI / 2, Math.PI, false); sh.lineTo(-Ai, YB);
-    const g = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false, curveSegments: 12 }); g.translate(0, 0, -D / 2);
-    const Xd = V(nx, ny, 0).normalize(), Yd = new THREE.Vector3(0, 1, 0), Zd = new THREE.Vector3().crossVectors(Xd, Yd);
+    // v206 (Ahmed's sketch + photo): seen from the side it slopes down: full depth along the top, the legs' front edge slanting back to the post at their foot
+    const DB = 0.05, dep = (y) => (y >= cy ? D : DB + (D - DB) * (y - YB) / (cy - YB)), Z0 = -0.03, path = [];   // depth at a height; back edge 3 cm behind the posts' line
+    path.push([[-A, YB], [-1, 0]], [[-A, cy], [-1, 0]]);
+    for (let q = 1; q <= 12; q++) { const a = Math.PI - q * Math.PI / 24; path.push([[-cx + RC * Math.cos(a), cy + RC * Math.sin(a)], [Math.cos(a), Math.sin(a)]]); }
+    for (let q = 0; q <= 12; q++) { const a = Math.PI / 2 - q * Math.PI / 24; path.push([[cx + RC * Math.cos(a), cy + RC * Math.sin(a)], [Math.cos(a), Math.sin(a)]]); }
+    path.push([[A, YB], [1, 0]]);
+    const pos = [], idx = [], n = path.length, vert = (x, y, z) => pos.push(x, y, z) / 3 - 1;
+    const quad = (a, b, c, d) => idx.push(a, b, c, a, c, d);
+    const ring = (f) => path.map(([[x, y], [ex, ey]]) => f(x, y, ex, ey));
+    const oB = ring((x, y, ex, ey) => vert(x + ex * T / 2, y + ey * T / 2, Z0)), oF = ring((x, y, ex, ey) => vert(x + ex * T / 2, y + ey * T / 2, Z0 + dep(y)));
+    const iB = ring((x, y, ex, ey) => vert(x - ex * T / 2, y - ey * T / 2, Z0)), iF = ring((x, y, ex, ey) => vert(x - ex * T / 2, y - ey * T / 2, Z0 + dep(y)));
+    const bB = ring((x, y, ex, ey) => vert(x + ex * T / 2, y + ey * T / 2, Z0)), bI = ring((x, y, ex, ey) => vert(x - ex * T / 2, y - ey * T / 2, Z0));   // back face's own vertices
+    const fB = ring((x, y, ex, ey) => vert(x + ex * T / 2, y + ey * T / 2, Z0 + dep(y))), fI = ring((x, y, ex, ey) => vert(x - ex * T / 2, y - ey * T / 2, Z0 + dep(y)));
+    for (let q = 0; q < n - 1; q++) { quad(oB[q], oB[q + 1], oF[q + 1], oF[q]); quad(iB[q], iF[q], iF[q + 1], iB[q + 1]); quad(bB[q], bI[q], bI[q + 1], bB[q + 1]); quad(fB[q], fB[q + 1], fI[q + 1], fI[q]); }
+    for (const q of [0, n - 1]) { const a = vert(...pos.slice(oB[q] * 3, oB[q] * 3 + 3)), b = vert(...pos.slice(iB[q] * 3, iB[q] * 3 + 3)), c = vert(...pos.slice(iF[q] * 3, iF[q] * 3 + 3)), d = vert(...pos.slice(oF[q] * 3, oF[q] * 3 + 3)); quad(a, b, c, d); }   // the feet
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const Xd = V(nx, ny, 0).normalize(), Yd = new THREE.Vector3(0, 1, 0), Zd = new THREE.Vector3().crossVectors(Xd, Yd);   // Zd points down the slide
     const m = new THREE.Mesh(g, M.w); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xd, Yd, Zd));
     m.position.copy(V(tx - ux * 0.1, ty - uy * 0.1, z0)); add(m, { curved: true });
     for (const sd of [-1, 1]) { const [px, py] = P2[sd < 0 ? 0 : 1];   // P2[0] is on the -n side
