@@ -478,9 +478,11 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.w); cap.position.copy(V(bx, by, BH)); add(cap, { curved: true });
       const L = Math.hypot(bx - fx, by - fy), ex = (bx - fx) / L, ey = (by - fy) / L, e = L - 0.045 - 0.06 - RR, [ex2, ey2] = [fx + ex * e, fy + ey * e];
       bentTube([[fx, fy, zp], [fx, fy, z1], [ex2, ey2, z1], [ex2, ey2, z0], [fx + ex * RR, fy + ey * RR, z0]], RR, 0.06);   // stops 6 cm short of the thick post
-      for (let d = 0.11; d < e - 0.06; d += 0.11) cyl(fx + ex * d, fy + ey * d, 0.008, z0 + RR, z1 - RR, M.w, 8); }   // pickets
+      for (let d = 0.11; d < e - 0.06; d += 0.11) cyl(fx + ex * d, fy + ey * d, 0.008, z0 + RR, z1 - RR, M.w, 8);    // pickets
+      const zc = z1 - 0.08; bentTube([[ex2 + ex * RR, ey2 + ey * RR, zc], [bx - ex * 0.045, by - ey * 0.045, zc]], RR, 0.01); }   // v198 (Ahmed's sketch): a bar ties the railing to its thick post
     { const [lx, ly] = at(sf, -fo + RR), [rx, ry] = at(sf, fo - RR);
-      for (const z of [zp + 0.76, zp + 0.68]) bentTube([[lx, ly, z], [rx, ry, z]], RR, 0.01); }   // two cross bars, post face to post face
+      for (const z of [zp + 0.76, zp + 0.68]) bentTube([[lx, ly, z], [rx, ry, z]], RR, 0.01); 
+      for (const sd of [-1, 1]) { const [vx, vy] = at(sf, sd * (w + 0.02)); cyl(vx, vy, RR, zp, zp + 0.68 - RR, M.w, 8); } }   // v198: a bar down from the lower cross bar to the pad by each chute wall   // two cross bars, post face to post face
   }
 
 }
