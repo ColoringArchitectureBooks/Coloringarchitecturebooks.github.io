@@ -397,8 +397,9 @@ function zones() {
   each(J.spin, (s) => flat(s, M.w));                       // spinning zone: rubber
   each(J.grey, (s) => flat(s, M.w));                       // shade circle: rubber
   each(J.moval, (s) => flat(s, M.w));                      // music oval: one floor (photo)
-  each(J.wlower, (s) => prism(s, 0, 0.15, M.w, true));                     // west leaf, lower part (use still open)
-  each(J.gardens, (s, p) => p === J.gardens[0] ? garden(shp(J.bed0x), 0.07) : garden(s, p.low ? 0.01 : 0.13));   // v252: both plaza beds reach the thin curb (Ahmed)   // v246: the bed beside the spinning plaza sits 5 cm under the ground, no curb (Ahmed)   // v158b: a bed at the grass level                                     // all the agreed gardens
+  prism(shp(J.leaf_floor), 0, 0.15, M.w, true);   // v259: the west leaf inside its new big curb
+  prism(shp(J.leaf_curb), 0, 0.57, M.w, true);   // v259 (Ahmed): the big seat-height curb all round the west leaf, like the plaza                     // west leaf, lower part (use still open)
+  each(J.gardens, (s, p) => p === J.gardens[0] ? garden(shp(J.bed0x), 0.07) : p === J.gardens[7] ? garden(shp(J.leaf_bed), p.low ? 0.01 : 0.13) : garden(s, p.low ? 0.01 : 0.13));   // v252: both plaza beds reach the thin curb (Ahmed)   // v246: the bed beside the spinning plaza sits 5 cm under the ground, no curb (Ahmed)   // v158b: a bed at the grass level                                     // all the agreed gardens
   each(J.curb_play, (s, p) => { if (p !== J.curb_play[1]) prism(s, 0, 0.57, M.w, true); });   // thick seat-height curb round each play area
   { // v247 (Ahmed's marks): the plaza curb cut at her six black lines: blue = small curb, red = none, the rest stays the big curb
     const p = J.curb_play[1], o = p.o, h = p.h[0], n = o.length, m = h.length;
@@ -430,7 +431,7 @@ function zones() {
       prism(poly(pts), 0, z, M.w, true);
     });
   }
-  each(J.curb_garden, (s, p) => { if (p !== J.curb_garden[0] && p !== J.curb_garden[1]) prism(s, 0, 0.27, M.w, true); });   // v256: the north bed's curb is one piece with the plaza's thin curb (pc_fix[1])   // v246: no curb round the plaza bed (Ahmed)
+  each(J.curb_garden, (s, p) => { if (p === J.curb_garden[8]) prism(shp(J.leaf_bedcurb), 0, 0.27, M.w, true); else if (p !== J.curb_garden[0] && p !== J.curb_garden[1]) prism(s, 0, 0.27, M.w, true); });   // v256: the north bed's curb is one piece with the plaza's thin curb (pc_fix[1])   // v246: no curb round the plaza bed (Ahmed)
   each(J.highgarden || [], (s) => { prism(s, TOP, TOP + 0.13, M.plant, true).userData.noEdge = true; });   // v131 (Dr. Yasmine): the planted area on the high ground by the fence
   each(J.highcurb || [], (s) => prism(s, TOP, TOP + 0.27, M.w, true));
   each(J.crescent, (s) => flat(s, M.pave));                               // crescent of different paving west of the grey circle
