@@ -166,10 +166,15 @@ function bench(x, y, a) {   // park bench: seat, back, two legs
 }
 function lamp(x, y) { cyl(x, y, 0.09, 0, 7, M.w, 12); rbox(x, y, 0, 1.4, 0.25, 6.9, 7.1); }
 
-function ropeCone(x, y) {   // cone spinner (Ahmed's photo; Playworld Cone Spinner sizes): sized from Ahmed's photo with children for scale: 3.2 m floor disc, 3.7 m high, blue ring ~1.45 m over the floor; the mast stands still, disc and net turn on a bearing at the ground
-  const z0 = FL, r = 1.6, zd = z0 + 0.2, top = z0 + 3.7, rm = 0.09, rc = 0.13;
-  cyl(x, y, 0.22, z0, z0 + 0.12, M.w, 24); cyl(x, y, r - 0.05, z0 + 0.12, zd);   // bearing housing, then the floor disc on it, its edge held in a round blue rim tube (photo)
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(r - 0.05, 0.05, 10, 64), M.w); rim.rotation.x = Math.PI / 2; rim.position.copy(V(x, y, z0 + 0.16)); add(rim, { hull: true, hw: 0.012 });
+function ropeCone(x, y) {   // cone spinner (Ahmed's photo; Playworld Cone Spinner sizes): sized from Ahmed's photo with children for scale: 3.2 m floor disc, 3.7 m high, blue ring ~1.45 m over the floor, the floor held 16 cm clear of the ground on arms from a hub on a bearing; the mast stands still, disc and net turn on a bearing at the ground
+  const z0 = FL, r = 1.6, zd = z0 + 0.23, top = z0 + 3.7, rm = 0.09, rc = 0.13;
+  cyl(x, y, 0.35, z0, z0 + 0.02, M.w, 32); cyl(x, y, 0.16, z0 + 0.02, z0 + 0.07, M.w, 24);   // the turning gear under the floor: a base plate bolted to the footing, the fixed bearing housing on it,
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; cyl(x + Math.cos(a) * 0.29, y + Math.sin(a) * 0.29, 0.022, z0 + 0.02, z0 + 0.045, M.w, 6); }   // anchor bolts
+  cyl(x, y, 0.24, z0 + 0.07, z0 + 0.19, M.w, 32);   // the turning hub on the bearing (the joint line between them is where it spins)
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 360 + 22.5, c = Math.cos(a * deg), sn = Math.sin(a * deg), r0 = 0.235, r1 = r - 0.11;   // 8 steel arms from the hub out under the floor, 16 cm clear of the ground at the edge
+    rbox(x + c * (r0 + r1) / 2, y + sn * (r0 + r1) / 2, a, r1 - r0, 0.06, z0 + 0.14, z0 + 0.19); }
+  cyl(x, y, r - 0.05, z0 + 0.19, zd);   // bearing housing, then the floor disc on it, its edge held in a round blue rim tube (photo)
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(r - 0.05, 0.05, 10, 64), M.w); rim.rotation.x = Math.PI / 2; rim.position.copy(V(x, y, z0 + 0.21)); add(rim, { hull: true, hw: 0.012 });
   cyl(x, y, rm, zd, top - 0.02, M.w, 16); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.w); cap.position.copy(V(x, y, top - 0.02)); add(cap, { hull: true });
   const rk = (z) => r * 0.95 + (rc - r * 0.95) * (z - zd) / (top - 0.06 - zd);   // net radius at height z: from the disc edge to under the cap
   const zr = zd + 1.45, rr = rk(zr) + 0.05;   // the blue ring sits just outside the net
