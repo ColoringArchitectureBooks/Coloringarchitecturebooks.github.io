@@ -207,7 +207,7 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 }
 
 // ---------- the plan (layout v3): every outline below is Ahmed's agreed 2D layout, exported from the zone scripts ----------
-const J = await (await fetch("./layout.json?v=117")).json();
+const J = await (await fetch("./layout.json?v=118")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const each = (list, f) => list.forEach((p) => f(shp(p), p));
@@ -347,7 +347,7 @@ function slideHill() {
   if (J.stair) { for (const q of J.stair.steps) prism(poly(q.o), 0, q.z, M.w); for (const q of J.stair.walls) prism(poly(q.o), 0, q.z, M.w); if (J.stair.rwall) slopeWall(J.stair.rwall.o, J.stair.rwall.i, J.stair.rwall.z); if (J.stair.rwall) stairRail(J.stair.rwall); if (J.stair.lrail) stairRail(J.stair.lrail); each(J.stair.floor || [], (s) => flat(s, M.w)); }   // Ahmed: the west end of the bank dug out to the floor, a stair down from the plaza in it                              // the high entrance plaza, plain: no paver grid (Ahmed)
   if (J.hillcurb) { slopeWall(J.hillcurb.o, J.hillcurb.i, J.hillcurb.z); const F = J.hillcurb.fill; if (F) slopeWall(F.o, F.i, F.z, M.lawn).userData.noEdge = true; }   // the turf filling the thin gap beside the moved curb: no lines   // Ahmed: a curb like the stair cheek wall down the bank edge by the house bridge, so nobody falls
   for (const r of J.bankrail) rail(r.map(([x, y]) => [x, y, TOP]), 1.0, 0.15);   // v151 (Dr. Yasmine): close uprights all along, the same look on the straight runs as on the curves       // railing where the plaza drops to the low level
-  if (J.slides2) for (const [i, sl] of J.slides2.entries()) (i === 2 ? rollerSlide : bankSlide)(sl); else for (const pr of J.slideprof) slideOn(pr);
+  if (J.slides2) for (const [i, sl] of J.slides2.entries()) (i === 2 ? rollerSlide : benchSlide)(sl); else for (const pr of J.slideprof) slideOn(pr);
 }
 const SLW = 0.6;   // slide width (Ahmed: about 60 cm)
 function bar(a, b, r) {   // straight round bar between two points [x, y, z]
@@ -428,6 +428,44 @@ function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's o
     for (const s of [sE - 0.08, sA + LE]) { const zb_ = st.reduce((b, q) => (Math.abs(q[0] - s) < Math.abs(b[0] - s) ? q : b))[1];
       for (const sd of [-1, 1]) { const o = sd * (WI + RW / 2); rbox(tx0 + ux * s + nx * o, ty0 + uy * s + ny * o, ang, 0.05, 0.05, 0.12, zb_ - 0.002); } } }
   const [tx, ty] = sl.top, z0 = TOP, po = WI + RW + 0.15;   // v170 (Ahmed): the same way in as the slide beside it (two posts, a bar over the chute), as wide as this slide
+  const P2 = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.1, ty + ny * sd * po - uy * 0.1]);
+  for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25, M.w, 20);
+  bar([P2[0][0] + nx * 0.045, P2[0][1] + ny * 0.045, z0 + 1.0], [P2[1][0] - nx * 0.045, P2[1][1] - ny * 0.045, z0 + 1.0], 0.025);
+}
+function benchSlide(sl) {   // v173 (Ahmed's photos of the real slides): one straight slope on the bank, a short turn into a flat bench-like exit:
+  // the chute's walls end in a round nose, a wider steel plate under the flat end runs on past the walls as a seat, handles on its wings, two pairs of legs
+  const [ux, uy] = sl.u, nx = -uy, ny = ux, w = SLW / 2, t = 0.025, [tx0, ty0] = sl.top, ang = Math.atan2(uy, ux) / deg;
+  const sp = sl.p.map(([x, y, z]) => [(x - tx0) * ux + (y - ty0) * uy, z]).filter(([s]) => s > 0.9 && s < 1.75);
+  const k = (sp[0][1] - sp[sp.length - 1][1]) / (sp[sp.length - 1][0] - sp[0][0]), zl = (s) => sp[0][1] - k * (s - sp[0][0]);
+  const ZS = TOP + 0.02, si = sp[0][0] - (ZS - sp[0][1]) / k, R = 0.2;
+  const ZE = sl.p[sl.p.length - 1][2], ZA = ZE + 0.25, sA = sp[0][0] + (sp[0][1] - ZA) / k, d = (ZA - ZE) / k, LE = 2 * d;   // the turn: slope to flat, 35 cm over the ground
+  const sF = sA + LE, SW = 0.75, SEAT = 0.35, sW = sF + SW, sEnd = sW + SEAT, WG = 0.1, PT = 0.03;   // flat with walls 75 cm, then a 35 cm open seat; plate 10 cm wider each side
+  const st = [[si - R - 0.35, ZS]];
+  for (let i = 0; i <= 8; i++) { const u = i / 8, a = [si - R, ZS], c = [si, ZS], b = [si + R, zl(si + R)]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
+  for (let i = 0; i <= 12; i++) { const u = i / 12, a = [sA, ZA], c = [sA + d, ZE], b = [sF, ZE]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
+  for (let i = 1; i <= 10; i++) st.push([sF + SW * i / 10, ZE]);
+  const lip = (s) => { if (s <= sA) return 0.25; if (s <= sF) { const f = (s - sA) / (sF - sA); return 0.25 - 0.1 * f * f * (3 - 2 * f); }   // walls 25 cm on the slope, 15 cm on the flat
+    const q = (s - (sW - 0.15)) / 0.15; return q <= 0 ? 0.15 : 0.15 * Math.sqrt(Math.max(0, 1 - q * q)); };   // round nose at the walls' end
+  const sec = (lp) => [[-w, lp], [-w, -t], [w, -t], [w, lp], [w - t, lp], [w - t, 0], [-w + t, 0], [-w + t, lp]];
+  const pos = [], idx = [];
+  for (const [s, z] of st) for (const [o, v] of sec(Math.max(lip(s), 0.0005))) pos.push(...V(tx0 + ux * s + nx * o, ty0 + uy * s + ny * o, z + v).toArray());
+  const n = st.length;
+  for (let i = 0; i < n - 1; i++) for (let kk = 0; kk < 8; kk++) { const a = i * 8 + kk, b = i * 8 + (kk + 1) % 8, c = a + 8, e = b + 8; idx.push(a, b, e, a, e, c); }
+  for (const base of [0, (n - 1) * 8]) for (const q of [[0, 1, 6, 7], [1, 2, 5, 6], [2, 3, 4, 5]]) { const [a, b, c, e] = q.map((kk) => base + kk); idx.push(a, b, c, a, c, e); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  add(new THREE.Mesh(g, M.w), { curved: true });
+  const at = (s, o) => [tx0 + ux * s + nx * o, ty0 + uy * s + ny * o];
+  const rb = (s0, s1, o0, o1, z0, z1) => { const [x, y] = at((s0 + s1) / 2, (o0 + o1) / 2); rbox(x, y, ang, s1 - s0, o1 - o0, z0, z1); };
+  rb(sF, sW, -w, w, ZE - t - PT, ZE - t);                         // the plate under the chute's flat end
+  for (const sd of [-1, 1]) rb(sF, sEnd, sd < 0 ? -w - WG : w, sd < 0 ? -w : w + WG, ZE - t - PT, ZE);   // its wings beside the walls, flush with the bed, on to the end
+  rb(sW, sEnd, -w, w, ZE - t - PT, ZE);                           // the open seat past the walls, between the wings
+  for (const sd of [-1, 1]) { const o = sd * (w + WG / 2), [p0x, p0y] = at(sW - 0.4, o), [p1x, p1y] = at(sW - 0.06, o);   // grab handles on the wings
+    bentTube([[p0x, p0y, ZE], [p0x, p0y, ZE + 0.13], [p1x, p1y, ZE + 0.13], [p1x, p1y, ZE]], 0.016, 0.04); }
+  const lw = 0.05, zg = 0.12, zu = ZE - t - PT;                   // legs: ground to the plate's underside, a rail between each pair
+  for (const sd of [-1, 1]) { const o0 = sd * (w + WG - lw / 2);
+    for (const s of [sF + 0.1, sEnd - 0.08]) { const [x, y] = at(s, o0); rbox(x, y, ang, lw, lw, zg, zu); }
+    const [x, y] = at((sF + 0.1 + sEnd - 0.08) / 2, o0); rbox(x, y, ang, sEnd - 0.08 - sF - 0.1 - lw, 0.04, zg + 0.08, zg + 0.12); }
+  const [tx, ty] = sl.top, z0 = TOP, po = w + 0.15;              // way in: two posts on the plaza and a bar over the chute
   const P2 = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.1, ty + ny * sd * po - uy * 0.1]);
   for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25, M.w, 20);
   bar([P2[0][0] + nx * 0.045, P2[0][1] + ny * 0.045, z0 + 1.0], [P2[1][0] - nx * 0.045, P2[1][1] - ny * 0.045, z0 + 1.0], 0.025);
