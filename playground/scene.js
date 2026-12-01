@@ -405,8 +405,10 @@ function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's o
   const k = (sp[0][1] - sp[sp.length - 1][1]) / (sp[sp.length - 1][0] - sp[0][0]), zl = (s) => sp[0][1] - k * (s - sp[0][0]);   // the bank's line: fall per metre, height at s
   const ZS = TOP + 0.02, si = sp[0][0] - (ZS - sp[0][1]) / k, R = 0.2;   // flat start meets the slope line at si
   const ZA = 0.5, sA = sp[0][0] + (sp[0][1] - ZA) / k, ZE = 0.26, kE = 0, LE = 0.8, d = (ZA - ZE) / k, FL = 0.5;   // exit (Ahmed): the slope turns flat 25 cm over the ground, a short straight run-out so the child doesn't drop
-  const st = [[si - R - 0.35, ZS]];
-  for (let i = 0; i <= 8; i++) { const u = i / 8, a = [si - R, ZS], c = [si, ZS], b = [si + R, zl(si + R)]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
+  // v207 (Ahmed's photo): the slide starts at the posts, its rollers level with a 32 cm step behind it, a short flat, then it eases down onto the bank's slope
+  const ZR = TOP + 0.32, ZS2 = ZR - 2 * RR - BT, s1 = -0.1, sa = 0.1, sb = 0.8, Lh = sb - sa, hh = ZS2 - zl(sa), al = 3 * hh / Lh ** 2 + k / Lh, be = (-k - 2 * hh / Lh) / Lh ** 2;
+  const st = [[s1, ZS2]];
+  for (let i = 0; i <= 14; i++) { const s = sa + Lh * i / 14, t = sb - s; st.push([s, zl(s) + t * t * (al + be * t)]); }
   for (let i = 0; i <= 12; i++) { const u = i / 12, a = [sA, ZA], c = [sA + d, ZA - k * d], b = [sA + LE, ZE]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
   st.push([sA + LE + FL, ZE]);
   const P = st.map(([s, z]) => [tx0 + ux * s, ty0 + uy * s, z + 2 * RR + BT]);   // roller tops; the bed lies on the bank
@@ -427,9 +429,16 @@ function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's o
   { const sE = sA + LE + FL, ang = Math.atan2(uy, ux) / deg;   // two pairs of legs under the exit: ground to the bed's underside
     for (const s of [sE - 0.08, sA + LE]) { const zb_ = st.reduce((b, q) => (Math.abs(q[0] - s) < Math.abs(b[0] - s) ? q : b))[1];
       for (const sd of [-1, 1]) { const o = sd * (WI + RW / 2); rbox(tx0 + ux * s + nx * o, ty0 + uy * s + ny * o, ang, 0.05, 0.05, 0.12, zb_ - 0.002); } } }
-  const [tx, ty] = sl.top, z0 = TOP, po = WI + RW + 0.15;   // v170 (Ahmed): the same way in as the slide beside it (two posts, a bar over the chute), as wide as this slide
+  { const ang = Math.atan2(uy, ux) / deg, zb_ = ZS2 - 0.002;   // v207: a pair of legs under the raised start
+    for (const sd of [-1, 1]) { const o = sd * (WI + RW / 2), s = s1 + 0.06; rbox(tx0 + ux * s + nx * o, ty0 + uy * s + ny * o, ang, 0.05, 0.05, TOP, zb_); }
+    // the step (Ahmed's photo): a steel plate 32 cm up behind the slide's start, as wide as the slide, its back edge bent down, on four legs
+    const SD = 0.4, SW = WI + RW, PT2 = 0.04, sm = s1 - SD / 2, P = (s, o) => [tx0 + ux * s + nx * o, ty0 + uy * s + ny * o];
+    rbox(...P(sm, 0), ang, SD, 2 * SW, ZR - PT2, ZR);
+    rbox(...P(s1 - SD + 0.015, 0), ang, 0.03, 2 * SW, ZR - 0.12, ZR - PT2);   // bent-down back lip, under the plate
+    for (const s of [s1 - SD + 0.08, s1 - 0.06]) for (const sd of [-1, 1]) rbox(...P(s, sd * (SW - 0.08)), ang, 0.05, 0.05, TOP, ZR - PT2); }
+  const [tx, ty] = sl.top, z0 = TOP, po = WI + RW + 0.15, UPC = 0.19;   // v207: posts and canopy up 19 cm with the start, the canopy keeping its height over the rollers   // v170 (Ahmed): the same way in as the slide beside it (two posts, a bar over the chute), as wide as this slide
   const P2 = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.1, ty + ny * sd * po - uy * 0.1]);
-  for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25, M.w, 20);
+  for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25 + UPC, M.w, 20);
   { // v205 (Ahmed's photo): a small canopy instead of the bar: a curved panel like an upside-down U between the two posts, held by short clamps
     const T = 0.03, A = 0.55, HC = 1.0 + T / 2, YB = 0.45, RC = 0.15, D = 0.3, cx = A - RC, cy = HC - RC, Ao = A + T / 2, Ai = A - T / 2, ro = RC + T / 2, ri = RC - T / 2;
     // v206 (Ahmed's sketch + photo): seen from the side it slopes down: full depth along the top, the legs' front edge slanting back to the post at their foot
@@ -447,12 +456,13 @@ function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's o
     const fB = ring((x, y, ex, ey) => vert(x + ex * T / 2, y + ey * T / 2, Z0 + dep(y))), fI = ring((x, y, ex, ey) => vert(x - ex * T / 2, y - ey * T / 2, Z0 + dep(y)));
     for (let q = 0; q < n - 1; q++) { quad(oB[q], oB[q + 1], oF[q + 1], oF[q]); quad(iB[q], iF[q], iF[q + 1], iB[q + 1]); quad(bB[q], bI[q], bI[q + 1], bB[q + 1]); quad(fB[q], fB[q + 1], fI[q + 1], fI[q]); }
     for (const q of [0, n - 1]) { const a = vert(...pos.slice(oB[q] * 3, oB[q] * 3 + 3)), b = vert(...pos.slice(iB[q] * 3, iB[q] * 3 + 3)), c = vert(...pos.slice(iF[q] * 3, iF[q] * 3 + 3)), d = vert(...pos.slice(oF[q] * 3, oF[q] * 3 + 3)); quad(a, b, c, d); }   // the feet
+    for (let q = 1; q < pos.length; q += 3) pos[q] -= 0.4 * (pos[q + 1] - Z0);   // v207 (Ahmed's sketch): the top tilts down to the front, 12 cm over its 30 cm
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     const Xd = V(nx, ny, 0).normalize(), Yd = new THREE.Vector3(0, 1, 0), Zd = new THREE.Vector3().crossVectors(Xd, Yd);   // Zd points down the slide
     const m = new THREE.Mesh(g, M.w); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xd, Yd, Zd));
-    m.position.copy(V(tx - ux * 0.1, ty - uy * 0.1, z0)); add(m, { curved: true });
+    m.position.copy(V(tx - ux * 0.1, ty - uy * 0.1, z0 + UPC)); add(m, { curved: true });
     for (const sd of [-1, 1]) { const [px, py] = P2[sd < 0 ? 0 : 1];   // P2[0] is on the -n side
-      for (const h of [0.8, 0.52]) { cyl(px, py, 0.055, z0 + h - 0.02, z0 + h + 0.02, M.w, 20);   // clamp round the post
+      for (const h of [0.8 + UPC, 0.52 + UPC]) { cyl(px, py, 0.055, z0 + h - 0.02, z0 + h + 0.02, M.w, 20);   // clamp round the post
         bar([px - nx * sd * 0.055, py - ny * sd * 0.055, z0 + h], [tx - ux * 0.1 + nx * sd * Ao, ty - uy * 0.1 + ny * sd * Ao, z0 + h], 0.012); } } }   // short arm to the panel's leg
 }
 function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the bank, a short turn, then the chute's bed opens into a flat steel bench:
