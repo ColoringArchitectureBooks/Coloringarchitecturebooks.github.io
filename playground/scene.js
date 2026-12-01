@@ -473,8 +473,9 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
       add(new THREE.Mesh(g2.toNonIndexed(), M.w)); }
     // v196 (Ahmed's sketch): no bar over the top; each side is one bent tube: the front post rises, turns into the top rail, drops at the back by the thick post
     // and returns as the bottom rail into the front post; two cross bars between the front posts; all thin
-    const RR = 0.008, z1 = zp + 0.85, z0 = zp + 0.12;   // v197 (Ahmed): every tube as thin as the pickets; only the two back posts are thick
-    for (const sd of [-1, 1]) { const [fx, fy] = at(sf, sd * fo), [bx, by] = at(sP, sd * oP), BH = zp + 1.1;
+    const RR = 0.008, UP = 0.15, z1 = zp + 0.85 + UP, z0 = zp + 0.12;   // v204 (Ahmed): the whole frame stretched 15 cm higher so a child sitting down doesn't hit the bars
+      // v197 (Ahmed): every tube as thin as the pickets; only the two back posts are thick
+    for (const sd of [-1, 1]) { const [fx, fy] = at(sf, sd * fo), [bx, by] = at(sP, sd * oP), BH = zp + 1.1 + UP;
       cyl(bx, by, 0.045, TOP, BH, M.w, 20);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.w); cap.position.copy(V(bx, by, BH)); add(cap, { curved: true });
       const L = Math.hypot(bx - fx, by - fy), ex = (bx - fx) / L, ey = (by - fy) / L, e = L - 0.045 - 0.06 - RR, [ex2, ey2] = [fx + ex * e, fy + ey * e];
@@ -482,8 +483,8 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
       for (let d = 0.11; d < e - 0.06; d += 0.11) cyl(fx + ex * d, fy + ey * d, 0.008, z0 + RR, z1 - RR, M.w, 12).userData.hw = 0.012;    // pickets (outline as thin as the frame's, v201)
       const zc = z1 - 0.08; bentTube([[ex2 + ex * RR, ey2 + ey * RR, zc], [bx - ex * 0.045, by - ey * 0.045, zc]], RR, 0.01); }   // v198 (Ahmed's sketch): a bar ties the railing to its thick post
     { const [lx, ly] = at(sf, -fo + RR), [rx, ry] = at(sf, fo - RR);
-      for (const z of [zp + 0.76, zp + 0.68]) bentTube([[lx, ly, z], [rx, ry, z]], RR, 0.01); 
-      for (const sd of [-1, 1]) { const [vx, vy] = at(sf, sd * (w + 0.08)); cyl(vx, vy, RR, zp, zp + 0.68 - RR, M.w, 12).userData.hw = 0.012; } }   // v198/v199: a bar down from the lower cross bar to the pad, 8 cm out from each chute wall   // two cross bars, post face to post face
+      for (const z of [zp + 0.76 + UP, zp + 0.68 + UP]) bentTube([[lx, ly, z], [rx, ry, z]], RR, 0.01); 
+      for (const sd of [-1, 1]) { const [vx, vy] = at(sf, sd * (w + 0.08)); cyl(vx, vy, RR, zp, zp + 0.68 + UP - RR, M.w, 12).userData.hw = 0.012; } }   // v198/v199: a bar down from the lower cross bar to the pad, 8 cm out from each chute wall   // two cross bars, post face to post face
   }
 
 }
