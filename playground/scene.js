@@ -137,9 +137,10 @@ function tensionSail(marks, R = 0.1, L = 0.3) {
   for (const [x, y, z] of marks) {
     const h = Math.hypot(G[0] - x, G[1] - y), hx = (G[0] - x) / h, hy = (G[1] - y) / h, a = [x + hx * R, y + hy * R, z];   // pad eye on the column's face toward the sail
     const d = [G[0] - a[0], G[1] - a[1], G[2] - a[2]], dl = Math.hypot(...d), u = d.map((q) => q / dl), at = (t) => a.map((q, k) => q + u[k] * t);
-    const eye = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.006, 8, 16), M.w); eye.position.copy(V(...at(0.018)));
+    const eye = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 8, 16), M.w); eye.position.copy(V(...at(0.018)));
     eye.lookAt(V(...at(0.018)).add(V(-hy, hx, 0))); add(eye, { hull: true, hw: 0.012 });   // the eye stands in the pull's plane
-    bar(at(0.04), at(0.09), 0.005); bar(at(0.09), at(0.21), 0.012); bar(at(0.21), at(L - 0.01), 0.005);   // shackle stem, turnbuckle body, wire to the corner
+    bar(at(0.04), at(0.08), 0.008); bar(at(0.08), at(0.22), 0.02); bar(at(0.22), at(L - 0.03), 0.008);   // v214: thicker so it reads from afar
+    { const pl = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.007, 8, 16), M.w); pl.position.copy(V(...at(L - 0.015))); pl.lookAt(V(...at(L - 0.015)).add(V(-hy, hx, 0))); add(pl, { hull: true, hw: 0.012 }); }   // the sail corner's ring   // shackle stem, turnbuckle body, wire to the corner
     C.push(at(L)); }
   if (NOSAILS) return;
   const n = 24, pos = [], idx = [], E = 0.07;   // edge curve: 7% of its length in at the middle
@@ -375,7 +376,7 @@ function slideHill() {
   for (const r of J.bankrail) rail(r.map(([x, y]) => [x, y, TOP]), 1.0, 0.15);   // v151 (Dr. Yasmine): close uprights all along, the same look on the straight runs as on the curves       // railing where the plaza drops to the low level
   cyl(11.98, 22.41, 0.10, TOP, TOP + 3.4); cyl(4.95, 27.27, 0.10, TOP, TOP + 2.8);   // v211: 40 cm more each, 3.40 m and 2.80 m   // v208 (Ahmed's marks): two columns on the plaza, 10 cm radius; v209: each 20 cm taller, right 3.00 m, left 2.40 m
   cyl(3.11, 13.84, 0.10, 0.13, 0.13 + 6.0); cyl(-5.2, 18.65, 0.10, 0.13, 0.13 + 5.5); cyl(9.82, 10.12, 0.10, 0.13, 0.13 + 5.0);   // v210 (Ahmed's marks): three tall columns on the low ground, 10 cm radius: middle 6 m, left 5.5 m, right 5 m
-  tensionSail([[4.95, 27.27, TOP + 2.31], [11.98, 22.41, TOP + 2.44], [9.82, 10.12, 0.13 + 4.40], [3.11, 13.84, 0.13 + 5.68]]);   // v212: the first sail, at Ahmed's four marks; v213: the right two corners raised to her new marks
+  tensionSail([[4.95, 27.27, TOP + 2.31], [11.98, 22.41, TOP + 2.72], [9.82, 10.12, 0.13 + 4.40], [3.11, 13.84, 0.13 + 5.68]]);   // v212: the first sail, at Ahmed's four marks; v213: the right two corners raised to her new marks
   if (J.slides2) for (const [i, sl] of J.slides2.entries()) (i === 2 ? rollerSlide : benchSlide)(sl); else for (const pr of J.slideprof) slideOn(pr);
 }
 const SLW = 0.6;   // slide width (Ahmed: about 60 cm)
@@ -436,9 +437,10 @@ function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's o
   const ZA = 0.5, sA = sp[0][0] + (sp[0][1] - ZA) / k, ZE = 0.26, kE = 0, LE = 0.8, d = (ZA - ZE) / k, FL = 0.5;   // exit (Ahmed): the slope turns flat 25 cm over the ground, a short straight run-out so the child doesn't drop
   // v207 (Ahmed's photo): the slide starts at the posts, its rollers level with a 32 cm step behind it, a short flat, then it eases down onto the bank's slope
   const ZR = TOP + 0.32, ZS2 = ZR - 2 * RR - BT, s1 = -0.1, sa = 0.1, sb = 0.8, Lh = sb - sa, hh = ZS2 - zl(sa), al = 3 * hh / Lh ** 2 + k / Lh, be = (-k - 2 * hh / Lh) / Lh ** 2;
-  const st = [[s1, ZS2]];
-  for (let i = 0; i <= 14; i++) { const s = sa + Lh * i / 14, t = sb - s; st.push([s, zl(s) + t * t * (al + be * t)]); }
-  for (let i = 0; i <= 12; i++) { const u = i / 12, a = [sA, ZA], c = [sA + d, ZA - k * d], b = [sA + LE, ZE]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
+  // v214 (Ahmed): no S-curve: after the flat start one straight slope (a touch steeper than the bank) right down to the exit's turn
+  const RC2 = 0.15, k2 = (ZS2 - ZA) / (sA - sa), st = [[s1, ZS2]];
+  for (let i = 0; i <= 8; i++) { const u = i / 8, a = [sa - RC2, ZS2], c = [sa, ZS2], b = [sa + RC2, ZS2 - k2 * RC2]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
+  for (let i = 0; i <= 12; i++) { const d2 = (ZA - ZE) / k2, u = i / 12, a = [sA, ZA], c = [sA + d2, ZA - k2 * d2], b = [sA + LE, ZE]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
   st.push([sA + LE + FL, ZE]);
   const P = st.map(([s, z]) => [tx0 + ux * s, ty0 + uy * s, z + 2 * RR + BT]);   // roller tops; the bed lies on the bank
   const sweep = (S) => { const pos = [], idx = [], m = S.length;   // a closed section S ([across, up] pairs) swept along the slide
