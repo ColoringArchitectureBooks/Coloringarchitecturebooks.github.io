@@ -410,7 +410,7 @@ function zones() {
         const L = [];
         for (let i = ia; i !== ib; i = (i - 1 + n) % n) L.push(V(...o[i], FL + 0.002), V(...o[(i - 1 + n) % n], FL + 0.002));
         for (let j = jb; j !== ja; j = (j - 1 + m) % m) L.push(V(...h[j], FL + 0.002), V(...h[(j - 1 + m) % m], FL + 0.002));
-        lines(L); return;
+        lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); return;   // v249: a lighter grey (Ahmed)
       }
       for (let i = ia; ; i = (i - 1 + n) % n) { pts.push(o[i]); if (i === ib) break; }   // outer edge runs one way...
       for (let j = jb; ; j = (j - 1 + m) % m) { pts.push(h[j]); if (j === ja) break; }   // ...the inner edge back the other way
