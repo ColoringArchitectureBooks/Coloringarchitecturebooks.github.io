@@ -412,6 +412,12 @@ function zones() {
         for (let j = jb; j !== ja; j = (j - 1 + m) % m) L.push(V(...h[j], FL + 0.002), V(...h[(j - 1 + m) % m], FL + 0.002));
         lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); return;   // v249: a lighter grey (Ahmed)
       }
+      if (z < 0.5) {   // v250 (Ahmed): the small curbs are the thin kind (15 cm, like the garden curbs), on the bed side of the old ring
+        const out = [];
+        for (let i = ia; ; i = (i - 1 + n) % n) { out.push(o[i]); if (i === ib) break; }
+        const inn = out.map((q) => { const r = h[near(h, q)], d = Math.hypot(r[0] - q[0], r[1] - q[1]), t = 0.15 / d; return [q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t]; });
+        prism(poly([...out, ...inn.reverse()]), 0, z, M.w, true); return;
+      }
       for (let i = ia; ; i = (i - 1 + n) % n) { pts.push(o[i]); if (i === ib) break; }   // outer edge runs one way...
       for (let j = jb; ; j = (j - 1 + m) % m) { pts.push(h[j]); if (j === ja) break; }   // ...the inner edge back the other way
       prism(poly(pts), 0, z, M.w, true);
