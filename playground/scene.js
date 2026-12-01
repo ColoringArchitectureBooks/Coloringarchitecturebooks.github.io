@@ -188,22 +188,25 @@ function ropeCone(x, y) {   // cone spinner (Ahmed's photo; Playworld Cone Spinn
   lines(p);
 }
 
-function bowlSpinner(x, y, a = 0) {   // gyro bowl spinner (Ahmed's photos, video and her sketch on the model): a blue half-sphere bowl, 0.9 m across, tipped 30° toward its open side,
-  // a steel tread plate in its floor, held up on a thin stem (bottom of the bowl 0.4 m over the floor). Two steel hoops round the same sphere cross like an X:
-  // each stands 35° off upright, they cross on the line through the bowl's open side, their low halves hug the bowl outside and their high halves arch over it (top 1.25 m).
-  const R = 0.45, th = 0.03, c = FL + 0.85, tilt = 30 * deg, lean = 35 * deg, rt = 0.025, prof = [];
-  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, a * deg, 0, "YXZ")), O = V(x, y, c);
-  const put = (m, p = new THREE.Vector3()) => { m.quaternion.premultiply(q); m.position.copy(O).add(p.applyQuaternion(q)); return m; };
-  for (let i = 0; i <= 16; i++) { const f = i / 16 * Math.PI / 2; prof.push(new THREE.Vector2(R * Math.sin(f), -R * Math.cos(f))); }   // outer face, bottom to lip
-  for (let i = 16; i >= 0; i--) { const f = i / 16 * Math.PI / 2; prof.push(new THREE.Vector2((R - th) * Math.sin(f), -(R - th) * Math.cos(f))); }   // inner face back down
-  add(put(new THREE.Mesh(new THREE.LatheGeometry(prof, 48), M.w)), { curved: true });
-  const tp = Math.asin(0.2 / (R - th));   // round tread plate, 0.4 m, lying on the bowl floor (seen from inside the sphere, so its back face is drawn)
-  add(put(new THREE.Mesh(new THREE.SphereGeometry(R - th - 0.006, 32, 4, 0, Math.PI * 2, Math.PI - tp, tp), Object.assign(M.w.clone(), { side: THREE.BackSide }))), { curved: true });
-  { const e = [], rr = 0.2, hz = -Math.sqrt((R - th - 0.007) ** 2 - rr * rr), P = (f) => O.clone().add(new THREE.Vector3(rr * Math.cos(f), hz, rr * Math.sin(f)).applyQuaternion(q));   // the plate's edge, drawn as a line
+function bowlSpinner(x, y, a = 0) {   // gyro seat spinner (Ahmed's photos, video and sketch): two thin steel hoops round one 0.9 m sphere, each leaning 45° off upright,
+  // crossing like an X on a level line. The seat is the blue dished sheet that fills the sphere between the two hoops' low halves (its edges held in the hoops),
+  // with a round steel tread plate at its lowest point; the two sides between the hoops stay open to climb in. On a thin stem: seat bottom 0.4 m over the floor, hoop tops ~1.17 m.
+  const R = 0.45, th = 0.012, rt = 0.017, rh = R - th / 2, c = FL + 0.85, lean = 45 * deg;
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, a * deg, 0)), O = V(x, y, c);
+  const put = (m) => { m.quaternion.premultiply(q); m.position.copy(O); return m; };
+  const nT = 32, nF = 16, pos = [], idx = [];   // the seat: a lune of the sphere about the hoops' crossing line (local x), between the hoops, outer and inner faces
+  for (const [r, flip] of [[R, false], [R - th, true]]) { const o = pos.length / 3;
+    for (let i = 0; i <= nT; i++) { const t = i / nT * Math.PI; for (let j = 0; j <= nF; j++) { const f = -lean + 2 * lean * j / nF; pos.push(r * Math.cos(t), -r * Math.sin(t) * Math.cos(f), r * Math.sin(t) * Math.sin(f)); } }
+    for (let i = 0; i < nT; i++) for (let j = 0; j < nF; j++) { const p = o + i * (nF + 1) + j, u = p + nF + 1; if (flip) idx.push(p, u, p + 1, p + 1, u, u + 1); else idx.push(p, p + 1, u, p + 1, u + 1, u); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  add(put(new THREE.Mesh(g, Object.assign(M.w.clone(), { side: THREE.DoubleSide }))), { curved: true });
+  const tp = Math.asin(0.18 / (R - th));   // round tread plate, 0.36 m, lying on the seat at its lowest point
+  add(put(new THREE.Mesh(new THREE.SphereGeometry(R - th - 0.005, 32, 4, 0, Math.PI * 2, Math.PI - tp, tp), Object.assign(M.w.clone(), { side: THREE.BackSide }))), { curved: true });
+  { const e = [], rr = 0.18, hz = -Math.sqrt((R - th - 0.006) ** 2 - rr * rr), P = (f) => O.clone().add(new THREE.Vector3(rr * Math.cos(f), hz, rr * Math.sin(f)).applyQuaternion(q));   // the plate's edge, drawn as a line
     for (let i = 0; i < 48; i++) e.push(P(i / 48 * Math.PI * 2), P((i + 1) / 48 * Math.PI * 2)); lines(e); }
-  for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(R + rt, rt, 10, 72), M.w); h.rotation.order = "YXZ"; h.rotation.set(s * lean, a * deg + Math.PI / 2, 0); h.position.copy(O); add(h, { hull: true, hw: 0.01 }); }
-  const zb = c - Math.sqrt(R * R - 0.07 * 0.07);   // the stem meets the bowl's underside (its lowest point is the sphere's bottom)
-  cyl(x, y, 0.15, FL, FL + 0.02, M.w, 32); cyl(x, y, 0.07, FL + 0.02, zb, M.w, 24);   // foot plate on the ground, then the stem
+  for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.TorusGeometry(rh, rt, 10, 96), M.w); h.rotation.x = s * lean; add(put(h), { hull: true, hw: 0.008 }); }   // hoop in the local x-y plane turned about x: its low half runs along the seat edge
+  const zb = c - Math.sqrt(R * R - 0.06 * 0.06);   // the stem meets the seat's underside at its lowest point
+  cyl(x, y, 0.14, FL, FL + 0.02, M.w, 32); cyl(x, y, 0.06, FL + 0.02, zb, M.w, 24);   // foot plate on the ground, then the stem
 }
 
 function spinDisc(x, y) {   // flat disc spinner (Ahmed's photos): 2.4 m blue disc at sitting height 0.4 m with a round steel rim tube, on a centre post
