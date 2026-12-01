@@ -406,7 +406,7 @@ function zones() {
     const cut = [[-4.97, 3.26], [-0.88, 9.18], [12.96, 4.14], [15.62, -4.03], [14.61, -9.31], [-4.63, -10.82]].map((q) => { const i = near(o, q); return [i, near(h, o[i])]; });
     [[0, 0], [1, 0.27], [2, 0.57], [3, 0], [4, 0.27], [5, 0.57]].forEach(([k, z]) => {
       const [ia, ja] = cut[k], [ib, jb] = cut[(k + 1) % 6], pts = [];
-      if (J.pc_fix && J.pc_fix[k]) { prism(poly(J.pc_fix[k]), 0, z, M.w, true); return; }   // v254 (Ahmed): the corner by the north bed closed clean: the big curb runs to the corner with a square end, the thin one stops at its face
+      if (J.pc_fix && J.pc_fix[k]) { const f = J.pc_fix[k]; prism(Array.isArray(f) ? poly(f) : shp(f), 0, z, M.w, true); return; }   // v254 (Ahmed): the corner by the north bed closed clean: the big curb runs to the corner with a square end, the thin one stops at its face
       if (!z) {   // v248 (Ahmed): where the curb was taken away, its two edges stay as two lines on the floor
         const L = [];
         for (let i = ia; i !== ib; i = (i - 1 + n) % n) L.push(V(...o[i], FL + 0.002), V(...o[(i - 1 + n) % n], FL + 0.002));
@@ -430,7 +430,7 @@ function zones() {
       prism(poly(pts), 0, z, M.w, true);
     });
   }
-  each(J.curb_garden, (s, p) => { if (p !== J.curb_garden[0]) prism(s, 0, 0.27, M.w, true); });   // v246: no curb round the plaza bed (Ahmed)
+  each(J.curb_garden, (s, p) => { if (p !== J.curb_garden[0] && p !== J.curb_garden[1]) prism(s, 0, 0.27, M.w, true); });   // v256: the north bed's curb is one piece with the plaza's thin curb (pc_fix[1])   // v246: no curb round the plaza bed (Ahmed)
   each(J.highgarden || [], (s) => { prism(s, TOP, TOP + 0.13, M.plant, true).userData.noEdge = true; });   // v131 (Dr. Yasmine): the planted area on the high ground by the fence
   each(J.highcurb || [], (s) => prism(s, TOP, TOP + 0.27, M.w, true));
   each(J.crescent, (s) => flat(s, M.pave));                               // crescent of different paving west of the grey circle
