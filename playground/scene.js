@@ -210,15 +210,14 @@ function bowlSpinner(x, y, a = 0) {   // gyro seat spinner (Ahmed's photos, vide
 }
 
 function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPAN Spinner Disc GXY959 sizes: 1.75 m across, 0.74 m high at the top edge, tilted 7°, up to 7 children):
-  // a blue disc in a thick round outer ring, a small half-sphere grip in the middle, on a thick post that leans with the disc; it spins and wobbles
-  const R = 0.875, rr = 0.045, c = FL + 0.6, tilt = 7 * deg, rp = 0.15;
+  // a thin blue disc in a 4 cm round outer ring, plain face (Ahmed's photos show no centre grip), on a thick post that leans with the disc; it spins and wobbles
+  const R = 0.875, rr = 0.02, c = FL + 0.6, tilt = 7 * deg, rp = 0.15;
   const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, a * deg, 0, "YXZ")), O = V(x, y, c), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
   const put = (m, h = 0) => { m.quaternion.premultiply(q); m.position.copy(O).addScaledVector(up, h); return m; };
-  add(put(new THREE.Mesh(new THREE.CylinderGeometry(R - rr, R - rr, 0.04, 96), M.w), -0.02));   // the deck, its edge held inside the ring, top face at the disc's centre point
+  add(put(new THREE.Mesh(new THREE.CylinderGeometry(R - rr, R - rr, 0.02, 96), M.w), -0.01));   // the deck, a thin 2 cm sheet (photo), its edge held inside the ring, top face at the disc's centre point
   const ring = new THREE.Mesh(new THREE.TorusGeometry(R - rr, rr, 12, 96), M.w); ring.rotation.x = Math.PI / 2; add(put(ring, -0.01), { hull: true, hw: 0.012 });
-  add(put(new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.w)), { hull: true });   // half-sphere grip in the middle
-  const L = (c - FL) / Math.cos(tilt) - 0.04 + 0.05;   // the post runs along the disc's axis from its underside down into the floor
-  add(put(new THREE.Mesh(new THREE.CylinderGeometry(rp, rp, L, 32), M.w), -0.04 - L / 2), { hull: true });
+  const L = (c - FL) / Math.cos(tilt) - 0.02 + 0.05;   // the post runs along the disc's axis from its underside down into the floor
+  add(put(new THREE.Mesh(new THREE.CylinderGeometry(rp, rp, L, 32), M.w), -0.02 - L / 2), { hull: true });
 }
 
 function swing(x, y, a) {   // A-frame swing along the ring, a real playground size (Ahmed: smaller, thinner posts): 3.4 m beam, 2.3 m high, two seats on chains
