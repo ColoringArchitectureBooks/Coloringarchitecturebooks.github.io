@@ -439,8 +439,8 @@ function zones() {
   each(J.planter, (s) => garden(s));                                  // the curved planter under the top-left bridges
   // spinning zone equipment round its centre
   const [cx, cy] = [4.1, -3.9]; ropeCone(5.64, -1.86); bowlSpinner(10.62, -6.68, 200);   // v245: moved to Ahmed's marked spots (rope cone right of its old place, gyro bowl further right)   // one gyro bowl in the plaza (Ahmed)
-  carousel(2.04, -9.83, 15);   // v245: moved left (Ahmed's marked spot)   // inclusive carousel (Ahmed's photo)
-  spinDisc(-0.24, -5.37, 30); spinDisc(-2.08, -2.30, 160);   // v245: both moved to Ahmed's marked spots   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
+  carousel(4.7, -10.2, 15);   // v258: moved right to Ahmed's mark   // inclusive carousel (Ahmed's photo)
+  spinDisc(-3.68, -5.85, 30); spinDisc(-2.08, -2.30, 160);   // v258: the lower one moved left to Ahmed's mark; v245: both moved to Ahmed's marked spots   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
   for (const [x, y] of [[-4, -27.5], [7, -27], [17, -21.5]]) swing(x, y, Math.atan2(y, x) / deg);
   musicArch();
