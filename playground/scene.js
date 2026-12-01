@@ -399,7 +399,19 @@ function zones() {
   each(J.moval, (s) => flat(s, M.w));                      // music oval: one floor (photo)
   each(J.wlower, (s) => prism(s, 0, 0.15, M.w, true));                     // west leaf, lower part (use still open)
   each(J.gardens, (s, p) => p === J.gardens[0] ? garden(s, 0.07) : garden(s, p.low ? 0.01 : 0.13));   // v246: the bed beside the spinning plaza sits 5 cm under the ground, no curb (Ahmed)   // v158b: a bed at the grass level                                     // all the agreed gardens
-  each(J.curb_play, (s) => prism(s, 0, 0.57, M.w, true));                 // thick seat-height curb round each play area
+  each(J.curb_play, (s, p) => { if (p !== J.curb_play[1]) prism(s, 0, 0.57, M.w, true); });   // thick seat-height curb round each play area
+  { // v247 (Ahmed's marks): the plaza curb cut at her six black lines: blue = small curb, red = none, the rest stays the big curb
+    const p = J.curb_play[1], o = p.o, h = p.h[0], n = o.length, m = h.length;
+    const near = (a, [x, y]) => a.reduce((b, q, i) => ((q[0] - x) ** 2 + (q[1] - y) ** 2 < (a[b][0] - x) ** 2 + (a[b][1] - y) ** 2 ? i : b), 0);
+    const cut = [[-4.97, 3.26], [-0.88, 9.18], [12.96, 4.14], [15.62, -4.03], [14.61, -9.31], [-4.63, -10.82]].map((q) => { const i = near(o, q); return [i, near(h, o[i])]; });
+    [[0, 0], [1, 0.27], [2, 0.57], [3, 0], [4, 0.27], [5, 0.57]].forEach(([k, z]) => {
+      if (!z) return;
+      const [ia, ja] = cut[k], [ib, jb] = cut[(k + 1) % 6], pts = [];
+      for (let i = ia; ; i = (i - 1 + n) % n) { pts.push(o[i]); if (i === ib) break; }   // outer edge runs one way...
+      for (let j = jb; ; j = (j - 1 + m) % m) { pts.push(h[j]); if (j === ja) break; }   // ...the inner edge back the other way
+      prism(poly(pts), 0, z, M.w, true);
+    });
+  }
   each(J.curb_garden, (s, p) => { if (p !== J.curb_garden[0]) prism(s, 0, 0.27, M.w, true); });   // v246: no curb round the plaza bed (Ahmed)
   each(J.highgarden || [], (s) => { prism(s, TOP, TOP + 0.13, M.plant, true).userData.noEdge = true; });   // v131 (Dr. Yasmine): the planted area on the high ground by the fence
   each(J.highcurb || [], (s) => prism(s, TOP, TOP + 0.27, M.w, true));
