@@ -439,7 +439,7 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
   const k = (sp[0][1] - sp[sp.length - 1][1]) / (sp[sp.length - 1][0] - sp[0][0]), zl = (s) => sp[0][1] - k * (s - sp[0][0]);
   const ZS = TOP + 0.02, si = sp[0][0] - (ZS - sp[0][1]) / k, R = 0.2;
   const ZE = sl.p[sl.p.length - 1][2], ZA = ZE + 0.25, sA = sp[0][0] + (sp[0][1] - ZA) / k, d = (ZA - ZE) / k, sF = sA + 2 * d;   // the turn: slope to flat, the bench 35 cm over the ground
-  const FLAT = 0.5, sEnd = sF + FLAT, H = 0.25, NR = 0.22, BD = 0.45, BX = 0.45, PT = 0.04;   // v175 (Ahmed): the chute ends as usual (50 cm flat, both walls, round ends); a steel bench lies across under its end
+  const FLAT = 0.5, sEnd = sF + FLAT, H = 0.25, NR = 0.22, BD = 0.45, PT = 0.04;   // v175 (Ahmed): the chute ends as usual (50 cm flat, both walls, round ends); a steel bench lies across under its end
   const st = [[si - R - 0.35, ZS]];
   for (let i = 0; i <= 8; i++) { const u = i / 8, a = [si - R, ZS], c = [si, ZS], b = [si + R, zl(si + R)]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
   for (let i = 0; i <= 12; i++) { const u = i / 12, a = [sA, ZA], c = [sA + d, ZE], b = [sF, ZE]; st.push([0, 1].map((j) => (1 - u) ** 2 * a[j] + 2 * (1 - u) * u * c[j] + u * u * b[j])); }
@@ -455,13 +455,14 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
   add(new THREE.Mesh(g, M.w), { curved: true });
   const at = (s, o) => [tx0 + ux * s + nx * o, ty0 + uy * s + ny * o];
   const rb = (s0, s1, o0, o1, z0, z1) => { const [x, y] = at((s0 + s1) / 2, (o0 + o1) / 2); rbox(x, y, ang, s1 - s0, o1 - o0, z0, z1); };
-  const b0 = sEnd - BD, zt = ZE - t, zb = zt - PT, zg = 0.12, OB = w + BX;   // the bench across: 45 cm deep, 45 cm out past each wall, the chute's end sitting on it
-  rb(b0, sEnd, -OB, OB, zb, zt);
-  for (const sd of [-1, 1]) { const o = sd * (OB - 0.12), [p0x, p0y] = at(b0 + 0.06, o), [p1x, p1y] = at(sEnd - 0.06, o);   // a grab handle near each end of the bench
+  const b0 = sEnd, b1 = sEnd + BD, zt = ZE, zb = zt - PT, zg = 0.12, OB = 0.5;   // v176 (Ahmed's sketch): the bench across, right after the chute's end, its top flush with the bed: the child slides on to it
+  rb(b0, b1, -OB, OB, zb, zt);
+  for (const sd of [-1, 1]) { const o = sd * (OB - 0.06), [p0x, p0y] = at(b0 + 0.07, o), [p1x, p1y] = at(b1 - 0.07, o);   // a grab handle at each end of the bench
     bentTube([[p0x, p0y, zt], [p0x, p0y, zt + 0.15], [p1x, p1y, zt + 0.15], [p1x, p1y, zt]], 0.016, 0.05);
-    const [lx, ly] = at(sEnd - BD / 2, sd * (OB - 0.06)); rbox(lx, ly, ang, 0.08, 0.08, zg, zb); }   // a leg under each end
-  rb(sEnd - BD / 2 - 0.25, sEnd - BD / 2 + 0.25, -0.35, 0.35, zg, zg + 0.03);   // base plate under the middle
-  rb(sEnd - BD / 2 - 0.15, sEnd - BD / 2 + 0.15, -0.25, 0.25, zg + 0.03, zb);  // the box on it, carrying the bench
+    const [lx, ly] = at(b0 + BD / 2, sd * (OB - 0.06)); rbox(lx, ly, ang, 0.08, 0.08, zg, zb);   // a leg under each end
+    const [cx, cy] = at(sEnd - 0.2, sd * (w - 0.04)); rbox(cx, cy, ang, 0.05, 0.05, zg, ZE - t); }   // two legs under the chute's flat end
+  rb(b0 + BD / 2 - 0.25, b0 + BD / 2 + 0.25, -0.3, 0.3, zg, zg + 0.03);   // base plate under the bench's middle
+  rb(b0 + BD / 2 - 0.15, b0 + BD / 2 + 0.15, -0.2, 0.2, zg + 0.03, zb);  // the box on it
   const [tx, ty] = sl.top, z0 = TOP, po = w + 0.15;              // way in: two posts on the plaza and a bar over the chute
   const P2 = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.1, ty + ny * sd * po - uy * 0.1]);
   for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25, M.w, 20);
