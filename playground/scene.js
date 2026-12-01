@@ -257,7 +257,7 @@ function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Ma
   for (const k of [0, 1]) {   // the same bay and bench at both ends, turned half round
     const S = k ? -1 : 1, Q = (u, v) => [S * u, S * v], pp = (u, v, z) => [S * u, S * v, z];
     // wheelchair bay at this end of the lane: a frame of bars at 0.9 m, across the rim end and along both walls, sloping down onto the two posts
-    const zb = FL + 0.9, vb = d - 0.07, ur = 1.42, ui = 0.6;
+    const zb = FL + 0.85, vb = d - 0.07, ur = 1.42, ui = 0.6;
     pipe([pp(0.06, d - 0.1, zt - 0.1), pp(ui, vb, zb), pp(ur, vb, zb), pp(ur, -vb, zb), pp(ui, -vb, zb), pp(0.06, -d + 0.1, zt - 0.1)]);   // ends fixed on the inner (lane) face of each post (Ahmed)
     for (const v of [vb, -vb]) pipe([pp(1.0, v, zb - 0.02), pp(0.78, v, zf)], 0.016);   // slanting braces (no upright legs at the rim end: Ahmed)
     // bench in the side piece beyond the wall, curved with the rim, facing the table, with a back rail
