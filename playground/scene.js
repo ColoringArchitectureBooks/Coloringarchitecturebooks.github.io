@@ -470,14 +470,17 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
       idx.push(4, 5, 6, 4, 6, 7, 0, 2, 1, 0, 3, 2); for (let q = 0; q < 4; q++) { const a = q, b = (q + 1) % 4; idx.push(a, b, b + 4, a, b + 4, a + 4); }
       const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g2.setIndex(idx); g2.computeVertexNormals();
       add(new THREE.Mesh(g2.toNonIndexed(), M.w)); }
-    const zt = zp + 0.95, [lx, ly] = at(sf, -fo), [rx, ry] = at(sf, fo);
-    bentTube([[lx, ly, zp], [lx, ly, zt], [rx, ry, zt], [rx, ry, zp]], PR, 0.06);              // the bar frame over the chute's start
+    // v196 (Ahmed's sketch): no bar over the top; each side is one bent tube: the front post rises, turns into the top rail, drops at the back by the thick post
+    // and returns as the bottom rail into the front post; two cross bars between the front posts; all thin
+    const RR = 0.016, z1 = zp + 0.85, z0 = zp + 0.12;
     for (const sd of [-1, 1]) { const [fx, fy] = at(sf, sd * fo), [bx, by] = at(sP, sd * oP), BH = zp + 1.1;
       cyl(bx, by, 0.045, TOP, BH, M.w, 20);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.w); cap.position.copy(V(bx, by, BH)); add(cap, { curved: true });
-      const L = Math.hypot(bx - fx, by - fy), ex = (bx - fx) / L, ey = (by - fy) / L, z1 = zp + 0.85, z0 = zp + 0.12, RR = 0.015;
-      for (const z of [z0, z1]) bentTube([[fx + ex * PR, fy + ey * PR, z], [bx - ex * 0.045, by - ey * 0.045, z]], RR, 0.05);   // rails run post to post
-      for (let d = 0.12; d < L - 0.08; d += 0.11) cyl(fx + ex * d, fy + ey * d, 0.01, z0 + RR, z1 - RR, M.w, 8); }   // pickets
+      const L = Math.hypot(bx - fx, by - fy), ex = (bx - fx) / L, ey = (by - fy) / L, e = L - 0.045 - 0.06 - RR, [ex2, ey2] = [fx + ex * e, fy + ey * e];
+      bentTube([[fx, fy, zp], [fx, fy, z1], [ex2, ey2, z1], [ex2, ey2, z0], [fx + ex * RR, fy + ey * RR, z0]], RR, 0.06);   // stops 6 cm short of the thick post
+      for (let d = 0.11; d < e - 0.06; d += 0.11) cyl(fx + ex * d, fy + ey * d, 0.008, z0 + RR, z1 - RR, M.w, 8); }   // pickets
+    { const [lx, ly] = at(sf, -fo + RR), [rx, ry] = at(sf, fo - RR);
+      for (const z of [zp + 0.76, zp + 0.68]) bentTube([[lx, ly, z], [rx, ry, z]], RR, 0.01); }   // two cross bars, post face to post face
   }
 
 }
