@@ -427,17 +427,10 @@ function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's o
   { const sE = sA + LE + FL, ang = Math.atan2(uy, ux) / deg;   // two pairs of legs under the exit: ground to the bed's underside
     for (const s of [sE - 0.08, sA + LE]) { const zb_ = st.reduce((b, q) => (Math.abs(q[0] - s) < Math.abs(b[0] - s) ? q : b))[1];
       for (const sd of [-1, 1]) { const o = sd * (WI + RW / 2); rbox(tx0 + ux * s + nx * o, ty0 + uy * s + ny * o, ang, 0.05, 0.05, 0.12, zb_ - 0.002); } } }
-  const [tx, ty] = sl.top, z0 = TOP, r = 0.06, po = WI + RW + 0.12 + r, PH = 2.1;   // v169 (Ahmed's photo): the gate over the way in: two round posts and a flat canopy panel between them
-  const A = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.15, ty + ny * sd * po - uy * 0.15]);
-  for (const [x, y] of A) { cyl(x, y, r, z0, z0 + PH, M.w, 24);   // posts 2.1 m over the plaza, round caps
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.w); cap.position.copy(V(x, y, z0 + PH)); add(cap, { curved: true }); }
-  const W = 2 * (po - r), hL = 1.2, hT = 1.95, LW = 0.12, BW = 0.2, CR = 0.25, TH = 0.04;   // the panel: a band on top, short legs down the posts, round inner corners; 1.75 m clear over the start
-  const sh = new THREE.Shape(); sh.moveTo(-W / 2, hL); sh.lineTo(-W / 2, hT); sh.lineTo(W / 2, hT); sh.lineTo(W / 2, hL); sh.lineTo(W / 2 - LW, hL); sh.lineTo(W / 2 - LW, hT - BW - CR);
-  sh.quadraticCurveTo(W / 2 - LW, hT - BW, W / 2 - LW - CR, hT - BW); sh.lineTo(-W / 2 + LW + CR, hT - BW); sh.quadraticCurveTo(-W / 2 + LW, hT - BW, -W / 2 + LW, hT - BW - CR); sh.lineTo(-W / 2 + LW, hL);
-  const pg = new THREE.ExtrudeGeometry(sh, { depth: TH, bevelEnabled: false, curveSegments: 16 }); pg.translate(0, 0, -TH / 2);
-  const ax = V(nx, ny, 0).normalize(), up = new THREE.Vector3(0, 1, 0), al = new THREE.Vector3().crossVectors(ax, up);
-  const pm = new THREE.Mesh(pg, M.w); pm.matrixAutoUpdate = false; pm.matrix.makeBasis(ax, up, al).setPosition(V(tx - ux * 0.15, ty - uy * 0.15, z0)); pm.matrixWorldNeedsUpdate = true;
-  pm.position.setFromMatrixPosition(pm.matrix); pm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ax, up, al)); pm.matrixAutoUpdate = true; add(pm);
+  const [tx, ty] = sl.top, z0 = TOP, po = WI + RW + 0.15;   // v170 (Ahmed): the same way in as the slide beside it (two posts, a bar over the chute), as wide as this slide
+  const P2 = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.1, ty + ny * sd * po - uy * 0.1]);
+  for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25, M.w, 20);
+  bar([P2[0][0] + nx * 0.045, P2[0][1] + ny * 0.045, z0 + 1.0], [P2[1][0] - nx * 0.045, P2[1][1] - ny * 0.045, z0 + 1.0], 0.025);
 }
 function bankSlide(sl) {
   const pr = sl.p, [ux, uy] = sl.u, nx = -uy, ny = ux, w = SLW / 2, t = 0.025;
