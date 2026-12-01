@@ -224,34 +224,41 @@ function helica(x, y, a = 0) {   // inclusive carousel "Helica" (KBT 280.041.001
   // a 2.27 m tread-plate disc set in a pit so it is flush with the ground (178 mm deep), 864 mm from the pit bottom to the top rail (so 686 mm over the deck);
   // two seat units face each other across the disc, each a blue seat in a tube frame with a back rail along the rim and two arm rails; the open lane between them takes a wheelchair
   const R = 2.27 / 2, ca = Math.cos(a * deg), sa = Math.sin(a * deg), P = (u, v) => [x + u * ca - v * sa, y + u * sa + v * ca], W = (u, v, z) => V(...P(u, v), z);
-  const pipe = (pts, r = 0.03) => {   // bent steel tube through local points [u, v, z], corners rounded
-    const cp = new THREE.CurvePath(), p = pts.map(([u, v, z]) => W(u, v, z)), rb = 0.09;
+  const pipe = (pts, r = 0.022) => {   // bent steel tube through local points [u, v, z], corners rounded
+    const cp = new THREE.CurvePath(), p = pts.map(([u, v, z]) => W(u, v, z)), rb = 0.08;
     let cur = p[0];
     for (let i = 1; i < p.length; i++) { if (i < p.length - 1) { const a1 = p[i].clone().sub(p[i - 1]), a2 = p[i + 1].clone().sub(p[i]), e = Math.min(rb, a1.length() / 2, a2.length() / 2);
         const pin = p[i].clone().addScaledVector(a1.normalize(), -e), pout = p[i].clone().addScaledVector(a2.normalize(), e);
         cp.add(new THREE.LineCurve3(cur, pin)); cp.add(new THREE.QuadraticBezierCurve3(pin, p[i].clone(), pout)); cur = pout; }
       else cp.add(new THREE.LineCurve3(cur, p[i])); }
-    add(new THREE.Mesh(new THREE.TubeGeometry(cp, 24 * p.length, r, 12, false), M.w), { hull: true, hw: 0.008 }); };
+    add(new THREE.Mesh(new THREE.TubeGeometry(cp, 24 * p.length, r, 12, false), M.w), { hull: true, hw: 0.006 }); };
   const z0 = FL, zf = FL + 0.02, ring = (r) => { const q = []; for (let i = 0; i <= 96; i++) { const t = i / 96 * Math.PI * 2; q.push([r * Math.cos(t), r * Math.sin(t)]); } return q; };
   prism(poly(ring(R * 0.95).map(([u, v]) => P(u, v))), z0, zf);   // the turning tread-plate disc
   { const s2 = new THREE.Shape(ring(R).map(([u, v]) => new THREE.Vector2(...P(u, v)))); s2.holes.push(new THREE.Path(ring(R * 0.95).map(([u, v]) => new THREE.Vector2(...P(u, v))))); prism(s2, z0, zf); }   // its coloured edge band, turns with it
   { const s3 = new THREE.Shape(ring(R + 0.05).map(([u, v]) => new THREE.Vector2(...P(u, v)))); s3.holes.push(new THREE.Path(ring(R + 0.005).map(([u, v]) => new THREE.Vector2(...P(u, v))))); prism(s3, z0, z0 + 0.012); }   // fixed dark rim of the pit, a small gap from the disc
   lines(ring(0.2).map(([u, v]) => W(u, v, zf + 0.001)).flatMap((p, i, A) => i ? [A[i - 1], p] : []));   // centre bearing cover
   { const L = []; for (const t of [0, Math.PI]) L.push(W(0.2 * Math.cos(t), 0.2 * Math.sin(t), zf + 0.001), W(R * 0.95 * Math.cos(t), R * 0.95 * Math.sin(t), zf + 0.001)); lines(L); }   // plate joint
-  const zt = zf + 0.686, zs = zf + 0.32, rb = 1.03, tb = 28 * deg;   // top rail 686 mm over the deck; seat at 32 cm (estimated from the drawing)
+  // read from the maker's side drawing (2270 wide, 864 from the pit floor, deck 178): top rail 686 mm over the deck, middle rail about 0.50 m, seat top about 0.28 m;
+  // each seat unit is about 0.66 m deep, standing right at the rim. From the photos: a long lens seat along the rim, a fence behind it (top and middle rail on three posts),
+  // and at one end the top rail sweeps round and forward, over the end of the seat, down to a leg on the deck (the "helix"); the open middle takes the wheelchair
+  const zt = zf + 0.686, zm = zf + 0.5, zs = zf + 0.28, rb = 0.99;
   for (const k of [0, 1]) {   // the two seat units, turned half round
     const S = k ? -1 : 1, pp = (u, v, z) => [S * u, S * v, z];
-    const arc = (r, z) => { const q = []; for (let i = 0; i <= 16; i++) { const t = Math.PI / 2 - tb + 2 * tb * i / 16; q.push(pp(r * Math.cos(t), r * Math.sin(t), z)); } return q; };
-    const bx = rb * Math.sin(tb), by = rb * Math.cos(tb), fx = 0.42, fy = 0.45;   // back post and front post positions
-    pipe([pp(fx, fy, zf), pp(fx, fy, zt), pp(bx, by, zt), ...arc(rb, zt).slice(1, -1), pp(-bx, by, zt), pp(-fx, fy, zt), pp(-fx, fy, zf)]);   // arm rail, back rail along the rim, arm rail: one bent tube, both ends on the deck
-    for (const sx of [1, -1]) pipe([pp(sx * bx, by, zf), pp(sx * bx, by, zt - 0.03)]);   // back posts under the rail corners
-    pipe([pp(bx, by, zs - 0.06), ...arc(rb, zs - 0.06).slice(1, -1), pp(-bx, by, zs - 0.06)], 0.025);   // lower back rail that carries the seat
-    // the seat: a blue lens-shaped plate, long side along the rim, facing the middle
-    const sl = 0.4, sv0 = 0.62, sv1 = 0.98, sp = [];
-    for (let i = 0; i <= 20; i++) { const t = -1 + 2 * i / 20; sp.push([S * t * sl, S * (sv1 - 0.04 * t * t)]); }
-    for (let i = 20; i >= 0; i--) { const t = -1 + 2 * i / 20; sp.push([S * t * sl, S * (sv0 + (sv1 - sv0) * 0.55 * t * t)]); }
+    const at = (deg_, r = rb) => [r * Math.cos(deg_ * deg), r * Math.sin(deg_ * deg)];
+    const arc = (d0, d1, z, n = 12, r = rb) => { const q = []; for (let i = 0; i <= n; i++) q.push(pp(...at(d0 + (d1 - d0) * i / n, r), z)); return q; };
+    const A0 = 118, A1 = 68, Am = 93;   // fence from the plain end (A0) to the helix end (A1), middle post at Am
+    pipe([pp(...at(A0), zf), ...arc(A0, A1, zt).slice(0, -1), pp(...at(A1 - 4), zt), pp(0.62, 0.62, zt - 0.06), pp(0.5, 0.42, zt - 0.2), pp(0.42, 0.36, zf + 0.42), pp(0.42, 0.36, zf)], 0.022);   // top rail: up the end post, along the rim, then round and forward over the seat end, down to a leg
+    pipe([pp(...at(Am), zf), pp(...at(Am), zt - 0.022)], 0.022);   // middle post
+    pipe([pp(...at(A1 + 2), zf), pp(...at(A1 + 2), zt - 0.04)], 0.022);   // post under the helix end
+    pipe(arc(A0, A1 + 2, zm, 12), 0.018);   // middle rail, post to post
+    pipe([pp(...at(A1 + 2), zm - 0.16), pp(0.58, 0.52, zm - 0.12), pp(0.47, 0.38, zm - 0.1)], 0.018);   // lower helix rail from the end post round to the front leg
+    // seat: a blue lens plate, long side along the rim, about 0.9 m by 0.26 m
+    const L = 0.46, cv = 0.76, w = 0.13, sp = [];
+    for (let i = 0; i <= 24; i++) { const t = -1 + 2 * i / 24; sp.push([S * (t * L - 0.04), S * (cv + w * (1 - t * t))]); }
+    for (let i = 24; i >= 0; i--) { const t = -1 + 2 * i / 24; sp.push([S * (t * L - 0.04), S * (cv - w * (1 - t * t))]); }
     prism(poly(sp.map(([u, v]) => P(u, v))), zs - 0.03, zs);
-    for (const sx of [0.22, -0.22]) { const vb = Math.sqrt(rb * rb - sx * sx); pipe([pp(sx, 0.74, zf), pp(sx, 0.74, zs - 0.055), pp(sx, vb, zs - 0.055)], 0.02); }   // seat bearers: a leg at the front, back to the lower rail
+    pipe([pp(...at(A0 - 3), zs - 0.045), pp(-0.3, cv, zs - 0.045), pp(0.3, cv, zs - 0.045), pp(0.42, 0.38, zs - 0.045)], 0.016);   // seat bearer: from the end post under the seat to the front leg
+    pipe([pp(0.0, cv, zs - 0.06), pp(...at(Am), zs - 0.06)], 0.016);   // and back to the middle post
   }
 }
 function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Magical Bridge Morgan Hill; Goric Inclusive Carousel, takes two wheelchairs):
