@@ -552,8 +552,15 @@ function topLeft() {   // park entrance building and its bridges, all at the hig
     const o = J.building[0].o, x0 = Math.min(...o.map((q) => q[0])), x1 = Math.max(...o.map((q) => q[0])), y0 = Math.min(...o.map((q) => q[1])), y1 = Math.max(...o.map((q) => q[1]));
     const w = 0.25, ga = -21.16, gb = -19.11;   // the bridge's sides where it meets the rectangle
     // open on the fence side too (the sliding gate is there): two L-shaped pieces whose ends stop at the fence line (Dr. Yasmine, green marks)
-    prism(poly([[x0, y0], [ga, y0], [ga, y0 + w], [x0 + w, y0 + w], [x0 + w, y1], [x0, y1]]), TOP + DZ, TOP + DZ + 0.57, M.w, true);
-    prism(poly([[gb, y0], [x1, y0], [x1, y1], [x1 - w, y1], [x1 - w, y0 + w], [gb, y0 + w]]), TOP + DZ, TOP + DZ + 0.57, M.w, true);
+    const PW = 0.4, PO = 0.08, PH = 1.2, pa = ga - PW, pb = gb + PW;   // v164 (Dr. Yasmine, photo): a pier each side of the opening, standing proud of the wall, and a gate between
+    prism(poly([[x0, y0], [pa, y0], [pa, y0 + w], [x0 + w, y0 + w], [x0 + w, y1], [x0, y1]]), TOP + DZ, TOP + DZ + 0.57, M.w, true);
+    prism(poly([[pb, y0], [x1, y0], [x1, y1], [x1 - w, y1], [x1 - w, y0 + w], [pb, y0 + w]]), TOP + DZ, TOP + DZ + 0.57, M.w, true);
+    for (const [a, b] of [[pa, ga], [gb, pb]]) box(a, b, y0 - PO, y0 + w + PO, TOP + DZ, TOP + DZ + PH);   // the piers
+    { const z0 = TOP + DZ + 0.06, z1 = TOP + DZ + 1.0, ym = y0 + w / 2, S = 0.05, g0 = ga + 0.02, g1 = gb - 0.02, gm = g0 + 1.25, L = [];   // gate leaf (1.25 m) and a fixed panel, like the photo's
+      for (const x of [g0, gm - S / 2, g1 - S]) box(x === gm - S / 2 ? x : x, x + S, ym - S / 2, ym + S / 2, z0, z1);   // stiles
+      for (const z of [z0, z0 + 0.42, z1 - S]) { box(g0 + S, gm - S / 2, ym - S / 2, ym + S / 2, z, z + S); box(gm + S / 2, g1 - S, ym - S / 2, ym + S / 2, z, z + S); }   // rails
+      for (const [a, b] of [[g0 + S, gm - S / 2], [gm + S / 2, g1 - S]]) { const n = Math.round((b - a) / 0.12); for (let k = 1; k < n; k++) { const x = a + (b - a) * k / n; L.push(V(x, ym, z0 + S), V(x, ym, z1 - S)); } }   // pickets
+      lines(L); }
   }
 }
 
