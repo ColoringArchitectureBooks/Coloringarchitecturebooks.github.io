@@ -347,7 +347,7 @@ function slideHill() {
   if (J.stair) { for (const q of J.stair.steps) prism(poly(q.o), 0, q.z, M.w); for (const q of J.stair.walls) prism(poly(q.o), 0, q.z, M.w); if (J.stair.rwall) slopeWall(J.stair.rwall.o, J.stair.rwall.i, J.stair.rwall.z); if (J.stair.rwall) stairRail(J.stair.rwall); if (J.stair.lrail) stairRail(J.stair.lrail); each(J.stair.floor || [], (s) => flat(s, M.w)); }   // Ahmed: the west end of the bank dug out to the floor, a stair down from the plaza in it                              // the high entrance plaza, plain: no paver grid (Ahmed)
   if (J.hillcurb) { slopeWall(J.hillcurb.o, J.hillcurb.i, J.hillcurb.z); const F = J.hillcurb.fill; if (F) slopeWall(F.o, F.i, F.z, M.lawn).userData.noEdge = true; }   // the turf filling the thin gap beside the moved curb: no lines   // Ahmed: a curb like the stair cheek wall down the bank edge by the house bridge, so nobody falls
   for (const r of J.bankrail) rail(r.map(([x, y]) => [x, y, TOP]), 1.0, 0.15);   // v151 (Dr. Yasmine): close uprights all along, the same look on the straight runs as on the curves       // railing where the plaza drops to the low level
-  if (J.slides2) for (const sl of J.slides2) bankSlide(sl); else for (const pr of J.slideprof) slideOn(pr);
+  if (J.slides2) for (const [i, sl] of J.slides2.entries()) (i === 2 ? rollerSlide : bankSlide)(sl); else for (const pr of J.slideprof) slideOn(pr);
 }
 const SLW = 0.6;   // slide width (Ahmed: about 60 cm)
 function bar(a, b, r) {   // straight round bar between two points [x, y, z]
@@ -396,6 +396,31 @@ function bentTube(P, r, rad) {   // a tube along straight runs with round bends 
 // slide on the bank, from Ahmed's photos: a steel U chute (60 cm wide, 25 cm sides) from the crest down the bank, a smooth curve
 // at the foot into a flat run-out 35 cm over the ground (low 7 cm lips), two pairs of legs with a rail between them, bent grab
 // handles at the end; at the top two posts and a bar over the way in
+// v166 (Dr. Yasmine, photos): a roller slide: a bed of cross rollers between two low channel rails, lying on the bank from the
+// crest to just over the ground, and an arch over the way in. Sizes of the usual roller slide: 1.0 m wide inside (two children
+// side by side), rollers 5 cm thick every 7 cm, rails 8 cm wide standing 15 cm over the rollers, the end 15 cm over the ground.
+function rollerSlide(sl) {
+  const [ux, uy] = sl.u, nx = -uy, ny = ux, WI = 0.5, RW = 0.08, RH = 0.15, BT = 0.06, RR = 0.025;
+  const P = sl.p.map(([x, y, z]) => [x, y, (z >= 1.0 ? z : 0.04 + (z - 0.47) * 0.96 / 0.53) + 2 * RR + BT]);   // the bed sits on the bank   // the run-out brought down to 15 cm, joining the slope smoothly
+  const sweep = (S) => { const pos = [], idx = [], m = S.length;   // a closed section S ([across, up] pairs) swept along the slide
+    for (const [x, y, z] of P) for (const [o, v] of S) pos.push(...V(x + nx * o, y + ny * o, z + v).toArray());
+    for (let i = 0; i < P.length - 1; i++) for (let k = 0; k < m; k++) { const a = i * m + k, b = i * m + (k + 1) % m; idx.push(a, b, b + m, a, b + m, a + m); }
+    for (const base of [0, (P.length - 1) * m]) for (let k = 1; k < m - 1; k++) idx.push(base, base + k, base + k + 1);
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const mm = new THREE.Mesh(g, M.w); mm.material = M.w; add(mm, { curved: true }); };
+  const zb = -2 * RR;   // rollers' underside: the bed's top
+  sweep([[-WI, zb - BT], [WI, zb - BT], [WI, zb], [-WI, zb]]);   // bed under the rollers
+  for (const sd of [-1, 1]) { const a = sd * WI, b = sd * (WI + RW); sweep(sd < 0 ? [[b, zb - BT], [a, zb - BT], [a, RH], [b, RH]] : [[a, zb - BT], [b, zb - BT], [b, RH], [a, RH]]); }   // the two channel rails, butting the bed's sides
+  const L = [0]; for (let k = 1; k < P.length; k++) L.push(L[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1], P[k][2] - P[k - 1][2]));
+  const at = (s) => { let k = 0; while (k < P.length - 2 && s > L[k + 1]) k++; const f = (s - L[k]) / (L[k + 1] - L[k] || 1); return P[k].map((v, j) => v + (P[k + 1][j] - v) * f); };
+  for (let s = 0.06; s < L[L.length - 1] - 0.04; s += 0.07) { const [x, y, z] = at(s);   // the rollers, across between the rails
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(RR, RR, 2 * WI - 0.004, 10), M.w); m.position.copy(V(x, y, z - RR));
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), V(nx, ny, 0).normalize()); add(m, { hull: true, hw: 0.012 }); }
+  const [tx, ty] = sl.top, z0 = TOP, po = WI + RW + 0.12, AH = 1.7;   // the arch over the way in: two round posts and a bent beam
+  const A = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.15, ty + ny * sd * po - uy * 0.15]);
+  for (const [x, y] of A) cyl(x, y, 0.06, z0, z0 + AH - 0.35, M.w, 20);
+  bentTube([[A[0][0], A[0][1], z0 + AH - 0.35], [A[0][0], A[0][1], z0 + AH], [A[1][0], A[1][1], z0 + AH], [A[1][0], A[1][1], z0 + AH - 0.35]], 0.06, 0.3);
+}
 function bankSlide(sl) {
   const pr = sl.p, [ux, uy] = sl.u, nx = -uy, ny = ux, w = SLW / 2, t = 0.025;
   const sec = (lip) => [[-w, lip], [-w, -t], [w, -t], [w, lip], [w - t, lip], [w - t, 0], [-w + t, 0], [-w + t, lip]];
