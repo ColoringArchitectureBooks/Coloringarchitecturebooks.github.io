@@ -455,14 +455,11 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
   add(new THREE.Mesh(g, M.w), { curved: true });
   const at = (s, o) => [tx0 + ux * s + nx * o, ty0 + uy * s + ny * o];
   const rb = (s0, s1, o0, o1, z0, z1) => { const [x, y] = at((s0 + s1) / 2, (o0 + o1) / 2); rbox(x, y, ang, s1 - s0, o1 - o0, z0, z1); };
-  const b0 = sEnd, b1 = sEnd + BD, zt = ZE, zb = zt - PT, zg = 0.12, OB = 0.5;   // v176 (Ahmed's sketch): the bench across, right after the chute's end, its top flush with the bed: the child slides on to it
-  rb(b0, b1, -OB, OB, zb, zt);
-  for (const sd of [-1, 1]) { const o = sd * (OB - 0.06), [p0x, p0y] = at(b0 + 0.07, o), [p1x, p1y] = at(b1 - 0.07, o);   // a grab handle at each end of the bench
-    bentTube([[p0x, p0y, zt], [p0x, p0y, zt + 0.15], [p1x, p1y, zt + 0.15], [p1x, p1y, zt]], 0.016, 0.05);
-    const [lx, ly] = at(b0 + BD / 2, sd * (OB - 0.06)); rbox(lx, ly, ang, 0.08, 0.08, zg, zb);   // a leg under each end
-    const [cx, cy] = at(sEnd - 0.2, sd * (w - 0.04)); rbox(cx, cy, ang, 0.05, 0.05, zg, ZE - t); }   // two legs under the chute's flat end
-  rb(b0 + BD / 2 - 0.25, b0 + BD / 2 + 0.25, -0.3, 0.3, zg, zg + 0.03);   // base plate under the bench's middle
-  rb(b0 + BD / 2 - 0.15, b0 + BD / 2 + 0.15, -0.2, 0.2, zg + 0.03, zb);  // the box on it
+  const b0 = sEnd, b1 = sEnd + BD, zt = ZE, zb = zt - PT, zg = 0.12, oL = -w, oR = w + 0.6;   // v177 (Ahmed's sketch): the bench across right after the chute's end, flush with its bed,
+  rb(b0, b1, oL, oR, zb, zt);                                       // from the chute's one wall out 60 cm past the other, where the child sits
+  { const o = oR - 0.06, [p0x, p0y] = at(b0 + 0.07, o), [p1x, p1y] = at(b1 - 0.07, o);   // one grab handle at that far end
+    bentTube([[p0x, p0y, zt], [p0x, p0y, zt + 0.15], [p1x, p1y, zt + 0.15], [p1x, p1y, zt]], 0.016, 0.05); }
+  for (const o of [oL + 0.1, oR - 0.1]) { const [lx, ly] = at(b0 + BD / 2, o); rbox(lx, ly, ang, 0.06, 0.06, zg, zb); }   // only two legs, under its ends, set in from the edges
   const [tx, ty] = sl.top, z0 = TOP, po = w + 0.15;              // way in: two posts on the plaza and a bar over the chute
   const P2 = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.1, ty + ny * sd * po - uy * 0.1]);
   for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25, M.w, 20);
