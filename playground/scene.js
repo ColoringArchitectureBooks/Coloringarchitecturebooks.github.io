@@ -406,10 +406,11 @@ function zones() {
     const cut = [[-4.97, 3.26], [-0.88, 9.18], [12.96, 4.14], [15.62, -4.03], [14.61, -9.31], [-4.63, -10.82]].map((q) => { const i = near(o, q); return [i, near(h, o[i])]; });
     [[0, 0], [1, 0.27], [2, 0.57], [3, 0], [4, 0.27], [5, 0.57]].forEach(([k, z]) => {
       const [ia, ja] = cut[k], [ib, jb] = cut[(k + 1) % 6], pts = [];
+      if (J.pc_fix && J.pc_fix[k]) { prism(poly(J.pc_fix[k]), 0, z, M.w, true); return; }   // v254 (Ahmed): the corner by the north bed closed clean: the big curb runs to the corner with a square end, the thin one stops at its face
       if (!z) {   // v248 (Ahmed): where the curb was taken away, its two edges stay as two lines on the floor
         const L = [];
         for (let i = ia; i !== ib; i = (i - 1 + n) % n) L.push(V(...o[i], FL + 0.002), V(...o[(i - 1 + n) % n], FL + 0.002));
-        for (let j = jb; j !== ja; j = (j - 1 + m) % m) L.push(V(...h[j], FL + 0.002), V(...h[(j - 1 + m) % m], FL + 0.002));
+        for (let j = jb; j !== ja; j = (j - 1 + m) % m) L.push(V(...(k === 0 && j === jb && J.pc_fix ? J.pc_fix.S : h[j]), FL + 0.002), V(...h[(j - 1 + m) % m], FL + 0.002));   // v255: the inner line runs up to the thin curb's face
         lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); return;   // v249: a lighter grey (Ahmed)
       }
       if (z < 0.5) {   // v250 (Ahmed): the small curbs are the thin kind (15 cm, like the garden curbs), on the bed side of the old ring
