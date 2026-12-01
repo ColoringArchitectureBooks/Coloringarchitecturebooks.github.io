@@ -348,6 +348,7 @@ function slideHill() {
   if (J.hillcurb) { slopeWall(J.hillcurb.o, J.hillcurb.i, J.hillcurb.z); const F = J.hillcurb.fill; if (F) slopeWall(F.o, F.i, F.z, M.lawn).userData.noEdge = true; }   // the turf filling the thin gap beside the moved curb: no lines   // Ahmed: a curb like the stair cheek wall down the bank edge by the house bridge, so nobody falls
   for (const r of J.bankrail) rail(r.map(([x, y]) => [x, y, TOP]), 1.0, 0.15);   // v151 (Dr. Yasmine): close uprights all along, the same look on the straight runs as on the curves       // railing where the plaza drops to the low level
   cyl(11.98, 22.41, 0.10, TOP, TOP + 3.0); cyl(4.95, 27.27, 0.10, TOP, TOP + 2.4);   // v208 (Ahmed's marks): two columns on the plaza, 10 cm radius; v209: each 20 cm taller, right 3.00 m, left 2.40 m
+  cyl(3.11, 13.84, 0.10, 0.13, 0.13 + 6.0); cyl(-5.2, 18.65, 0.10, 0.13, 0.13 + 5.5); cyl(9.82, 10.12, 0.10, 0.13, 0.13 + 5.0);   // v210 (Ahmed's marks): three tall columns on the low ground, 10 cm radius: middle 6 m, left 5.5 m, right 5 m
   if (J.slides2) for (const [i, sl] of J.slides2.entries()) (i === 2 ? rollerSlide : benchSlide)(sl); else for (const pr of J.slideprof) slideOn(pr);
 }
 const SLW = 0.6;   // slide width (Ahmed: about 60 cm)
