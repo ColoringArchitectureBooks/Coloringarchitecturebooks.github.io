@@ -438,7 +438,7 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
   const sp = sl.p.map(([x, y, z]) => [(x - tx0) * ux + (y - ty0) * uy, z]).filter(([s]) => s > 0.9 && s < 1.75);
   const k = (sp[0][1] - sp[sp.length - 1][1]) / (sp[sp.length - 1][0] - sp[0][0]), LIFT = 0.05, zl = (s) => sp[0][1] + LIFT - k * (s - sp[0][0]);   // v183 (Ahmed): the chute floats 5 cm over the bank
   const ZS = TOP + 0.02, si = sp[0][0] - (ZS - sp[0][1] - LIFT) / k, R = 0.2;
-  const ZE = 0.2, ZA = ZE + 0.25, sA = sp[0][0] + (sp[0][1] + LIFT - ZA) / k, d = (ZA - ZE) / k, sF = sA + 2 * d;   // v186 (Ahmed, EN 1176-3): the run-out's bed 20 cm over the ground (max 200 mm for a run-out under 1.5 m), its underside ~5 cm clear
+  const ZG = 0.12, ZE = ZG + 0.3, ZA = ZE + 0.25, sA = sp[0][0] + (sp[0][1] + LIFT - ZA) / k, d = (ZA - ZE) / k, sF = sA + 2 * d;   // v187 (Ahmed): the run-out's bed 30 cm over the ground there (ground at 0.12)
   const FLAT = 0.5, sEnd = sF + FLAT, H = 0.15, NR = 0.22, BD = 0.45, PT = 0.04;   // v175 (Ahmed): the chute ends as usual (50 cm flat, both walls, round ends); a steel bench lies across under its end
   const s0 = sp[0][0] - (TOP + 0.1 - LIFT - sp[0][1]) / k, RMP = 0.25;   // v184/v185 (Ahmed): no flat turn on top: the chute runs straight down the slope, its start 10 cm over the top level
   const st = [[s0, zl(s0)], [s0 + RMP, zl(s0 + RMP)]];
