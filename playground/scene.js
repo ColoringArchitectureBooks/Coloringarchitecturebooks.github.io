@@ -461,22 +461,22 @@ function benchSlide(sl) {   // v174 (Ahmed's photo): one straight slope on the b
     bentTube([[p0x, p0y, zt], [p0x, p0y, zt + 0.15], [p1x, p1y, zt + 0.15], [p1x, p1y, zt]], 0.016, 0.05); }
   for (const o of [oL + 0.1, oR - 0.1]) { const [lx, ly] = at(b0 + BD / 2, o); rbox(lx, ly, ang, 0.06, 0.06, zg, zb); }   // only two legs, under its ends, set in from the edges
   rb(sEnd - 0.03, sEnd, -w, w, zg, ZE - t);                      // v180 (Ahmed): a thin steel plate (3 cm) right at the chute's end edge, as wide as the chute, ground to the bed
-  { // v189 (Ahmed's sketches + photo): the way in. A rubber pad (trapezoid) on the top level right behind the chute, 5 cm proud;
+  { // v189/v190 (Ahmed's sketches + photo): the way in. A rubber pad (trapezoid) right behind the chute, its top level with the chute's start; only the back posts are thick;
     // a steel bar frame at the chute's top (two posts by its walls, a bar across); a short railing on each side flaring out to a post at the pad's back corner
-    const zp = TOP + 0.05, PD = 0.9, FW = w + 0.08, BW = w + 0.45, sB = s0 - PD;
-    { const c = [at(s0, -FW), at(s0, FW), at(sB, BW), at(sB, -BW)], pos = [], idx = [];
+    const zp = zl(s0), PD = 0.9, FW = w + 0.08, BW = w + 0.45, sB = s0 - PD;
+    { const c = [at(s0 - 0.003, -FW), at(s0 - 0.003, FW), at(sB, BW), at(sB, -BW)], pos = [], idx = [];
       for (const z of [TOP - 0.03, zp]) for (const [x, y] of c) pos.push(...V(x, y, z).toArray());
       idx.push(4, 5, 6, 4, 6, 7, 0, 2, 1, 0, 3, 2); for (let q = 0; q < 4; q++) { const a = q, b = (q + 1) % 4; idx.push(a, b, b + 4, a, b + 4, a + 4); }
       const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g2.setIndex(idx); g2.computeVertexNormals();
       add(new THREE.Mesh(g2.toNonIndexed(), M.w)); }
-    const PR = 0.04, fo = w + 0.045, sf = s0 - 0.05, zt = zp + 0.95, [lx, ly] = at(sf, -fo), [rx, ry] = at(sf, fo);
-    bentTube([[lx, ly, zp], [lx, ly, zt], [rx, ry, zt], [rx, ry, zp]], PR, 0.1);              // the bar frame over the chute's start
+    const PR = 0.02, fo = w + 0.025, sf = s0 - 0.05, zt = zp + 0.95, [lx, ly] = at(sf, -fo), [rx, ry] = at(sf, fo);
+    bentTube([[lx, ly, zp], [lx, ly, zt], [rx, ry, zt], [rx, ry, zp]], PR, 0.06);              // the bar frame over the chute's start
     for (const sd of [-1, 1]) { const [fx, fy] = at(sf, sd * fo), bo = sd * (BW - 0.06), [bx, by] = at(sB + 0.06, bo), BH = zp + 1.1;
       cyl(bx, by, 0.045, zp, BH, M.w, 20);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 20, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.w); cap.position.copy(V(bx, by, BH)); add(cap, { curved: true });
-      const L = Math.hypot(bx - fx, by - fy), ex = (bx - fx) / L, ey = (by - fy) / L, z1 = zp + 0.85, z0 = zp + 0.12, RR = 0.02;
+      const L = Math.hypot(bx - fx, by - fy), ex = (bx - fx) / L, ey = (by - fy) / L, z1 = zp + 0.85, z0 = zp + 0.12, RR = 0.015;
       for (const z of [z0, z1]) bentTube([[fx + ex * PR, fy + ey * PR, z], [bx - ex * 0.045, by - ey * 0.045, z]], RR, 0.05);   // rails run post to post
-      for (let d = 0.12; d < L - 0.08; d += 0.11) cyl(fx + ex * d, fy + ey * d, 0.012, z0 + RR, z1 - RR, M.w, 8); }   // pickets
+      for (let d = 0.12; d < L - 0.08; d += 0.11) cyl(fx + ex * d, fy + ey * d, 0.01, z0 + RR, z1 - RR, M.w, 8); }   // pickets
   }
 
 }
