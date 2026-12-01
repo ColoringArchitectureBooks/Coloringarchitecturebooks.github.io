@@ -244,7 +244,10 @@ function carousel(x, y, a = 0) {   // inclusive carousel (Ahmed's photos from Ma
   const d = 0.48, zt = FL + 0.53, ue = 1.3;   // post 5 cm over the wall top (Ahmed)
   for (const k of [0, 1]) {   // the two walls (mirrored across the lane)
     const S = k ? -1 : 1;
-    rbox(...P(0, S * d), a, 0.22, 0.16, zf, zt);   // dark post on the wall, beside the table
+    { const rr = 0.06, hx = 0.11, hy = 0.08, pts = [];   // dark post on the wall, beside the table: rounded corners like the photo (Ahmed, photo 6/7)
+      for (const [cx, cy, t0] of [[hx - rr, hy - rr, 0], [-hx + rr, hy - rr, 90], [-hx + rr, -hy + rr, 180], [hx - rr, -hy + rr, 270]])
+        for (let i = 0; i <= 6; i++) { const t = (t0 + i * 15) * deg; pts.push(P(cx + rr * Math.cos(t), S * d + cy + rr * Math.sin(t))); }
+      prism(poly(pts), zf, zt, M.w, true); }
     for (const T of [1, -1]) {   // the wall's two panels, one each side of the post, in a tube frame
       rbox(...P(T * (0.11 + ue) / 2, S * d), a, ue - 0.11 - 0.02, 0.02, FL + 0.14, FL + 0.45);   // wall top a little over the bench seat (Ahmed: seat height + 7 cm)
       pipe([[T * ue, S * d, zf], [T * ue, S * d, FL + 0.48], [T * 0.11, S * d, FL + 0.48]]);
