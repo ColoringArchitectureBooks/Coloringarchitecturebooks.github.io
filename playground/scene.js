@@ -407,10 +407,13 @@ function parkFence(pts, H = 1.5, P = 0.08) {   // v285 (Ahmed): the park fence b
   const L = [];
   Q.forEach((q, k) => { const a = Q[Math.max(0, k - 1)], b = Q[Math.min(n, k + 1)], ux = b[0] - a[0], uy = b[1] - a[1], ul = Math.hypot(ux, uy) || 1;
     const m = new THREE.Mesh(new THREE.BoxGeometry(P, H, P), M.w); m.position.copy(V(q[0], q[1], q[2] + H / 2)); m.rotation.y = Math.atan2(uy / ul, ux / ul); add(m); });   // posts standing on the curb
-  for (let k = 0; k < n; k++) { const [a, b] = [Q[k], Q[k + 1]], dx = b[0] - a[0], dy = b[1] - a[1], dl = Math.hypot(dx, dy), ux = dx / dl, uy = dy / dl, e = P / 2, s = dl - P;
-    const pa = [a[0] + ux * e, a[1] + uy * e, a[2] + (b[2] - a[2]) * e / dl], pb = [b[0] - ux * e, b[1] - uy * e, b[2] - (b[2] - a[2]) * e / dl];
-    for (const zr of [0.12, H - 0.1]) ob([pa[0], pa[1], pa[2] + zr + 0.025], [pb[0], pb[1], pb[2] + zr + 0.025], P - 0.04, 0.05);   // bottom and top rails, post face to post face
-    for (let u = 0.12; u < s - 0.06; u += 0.12) { const t = u / s, x = pa[0] + (pb[0] - pa[0]) * t, y = pa[1] + (pb[1] - pa[1]) * t, z = pa[2] + (pb[2] - pa[2]) * t; L.push(V(x, y, z + 0.17), V(x, y, z + H - 0.1)); } }   // pickets between the rails
+  for (let k = 0; k < n; k++) {   // v286 (Ahmed): rails and pickets follow the curb's curve between the posts, not straight chords
+    const s0 = Math.max(P / 2, Lt * k / n) + P / 2, s1 = Math.min(Lt - P / 2, Lt * (k + 1) / n) - P / 2, m = Math.max(2, Math.ceil((s1 - s0) / 0.15));
+    for (const zr of [0.12, H - 0.1]) {
+      const C = new THREE.CatmullRomCurve3(Array.from({ length: m + 1 }, (_, j) => { const p = at(s0 + (s1 - s0) * j / m); return V(p[0], p[1], p[2] + zr + 0.025); }));
+      const sh = new THREE.Shape([new THREE.Vector2(-0.025, -(P - 0.04) / 2), new THREE.Vector2(0.025, -(P - 0.04) / 2), new THREE.Vector2(0.025, (P - 0.04) / 2), new THREE.Vector2(-0.025, (P - 0.04) / 2)]);
+      add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { steps: m * 2, bevelEnabled: false, extrudePath: C }), M.w), { curved: true }); }
+    for (let u = s0 + 0.12; u < s1 - 0.06; u += 0.12) { const [x, y, z] = at(u); L.push(V(x, y, z + 0.17), V(x, y, z + H - 0.1)); } }   // pickets between the rails, along the curve
   lines(L);
 }
 
