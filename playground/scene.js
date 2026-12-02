@@ -221,12 +221,12 @@ function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPA
 }
 
 function hut(x, y, face = 0) {   // v274 (Ahmed's photos): the pointed slatted hut by the bridge, a wooden "gothic" cocoon:
-  // estimates from the photos: 2.1 m across, shell 2.35 m high on 10 cm feet, about 2.7 m to the top of the ball; faceted from flat horizontal slats,
+  // v275 (Ahmed): eight equal sides with one left open, a touch bigger: 2.6 m across, shell 2.6 m high; was: 2.1 m across, shell 2.35 m high on 10 cm feet, about 2.7 m to the top of the ball; faceted from flat horizontal slats,
   // open at the front in one tall pointed arch framed by two curved timber ribs that meet under a small cap and ball
-  const R = 1.05, H = 2.35, t = 0.04, z0 = FL + 0.10, rho = (R * R + H * H) / (2 * R);
+  const R = 1.30, H = 2.60, t = 0.04, z0 = FL + 0.10, rho = (R * R + H * H) / (2 * R);
   const rz = (z) => Math.sqrt(rho * rho - z * z) - (rho - R);   // the pointed profile, from the base (z = 0) to the apex
   const rc = 0.12; const zc = Math.sqrt(rho * rho - (rc + rho - R) ** 2);   // the shell stops where the cap sits
-  const open = 100 * deg, f = face * deg, nF = 10, a0 = f + open / 2, a1 = f + 2 * Math.PI - open / 2;
+  const open = 45 * deg, f = face * deg, nF = 7, a0 = f + open / 2, a1 = f + 2 * Math.PI - open / 2;
   const ang = []; for (let j = 0; j <= nF; j++) ang.push(a0 + (a1 - a0) * j / nF);
   const slat = 0.13, nZ = Math.max(2, Math.round(zc / slat)), zs = []; for (let k = 0; k <= nZ; k++) zs.push(zc * k / nZ);
   const P = (a, z, off = 0) => V(x + (rz(z) + off) * Math.cos(a), y + (rz(z) + off) * Math.sin(a), z0 + z);
@@ -256,7 +256,7 @@ function hut(x, y, face = 0) {   // v274 (Ahmed's photos): the pointed slatted h
   { const cap = new THREE.Mesh(new THREE.CylinderGeometry(rc + 0.06, rc + 0.06, 0.12, 24), M.w); cap.position.copy(V(x, y, z0 + zc + 0.06)); add(cap);   // the cap over the apex
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 16), M.w); neck.position.copy(V(x, y, z0 + zc + 0.15)); add(neck, { hull: true });
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), M.w); ball.position.copy(V(x, y, z0 + zc + 0.18 + 0.11 - 0.005)); add(ball, { hull: true }); }
-  for (let j = 0; j <= nF; j += 2) { const a = ang[j], c = P(a, 0, -t / 2);   // short feet under the shell, 10 cm, from the floor to its underside
+  for (let j = 0; j <= nF; j++) { const a = ang[j], c = P(a, 0, -t / 2);   // short feet under the shell, 10 cm, from the floor to its underside
     const ft = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.10, 0.06), M.w); ft.position.set(c.x, FL + 0.05, c.z); ft.rotation.y = -a; add(ft); }
 }
 
