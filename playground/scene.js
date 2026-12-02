@@ -220,7 +220,7 @@ function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPA
   add(put(new THREE.Mesh(new THREE.CylinderGeometry(rp, rp, L, 32), M.w), -0.02 - L / 2), { hull: true });
 }
 
-function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey half-moon is a pad 60 cm up, a short slide runs down from it into the grey circle,
+function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey half-moon is a pad (v292: 1 m up, S.top), a short slide runs down from it into the grey circle,
   // and the walks that reach it (the outer walk both ways, the walk between the circle and the bed) rise to it: 1.5 m level, then 6 m ramps (1:12.5) down to the floor
   { const pos = []; for (const [x, y, z] of S.v) pos.push(...V(x, y, z).toArray());
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(S.f.flat()); g.computeVertexNormals();
