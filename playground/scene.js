@@ -220,6 +220,36 @@ function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPA
   add(put(new THREE.Mesh(new THREE.CylinderGeometry(rp, rp, L, 32), M.w), -0.02 - L / 2), { hull: true });
 }
 
+function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey half-moon is a pad 60 cm up, a short slide runs down from it into the grey circle,
+  // and the walks that reach it (the outer walk both ways, the walk between the circle and the bed) rise to it: 1.5 m level, then 6 m ramps (1:12.5) down to the floor
+  { const pos = []; for (const [x, y, z] of S.v) pos.push(...V(x, y, z).toArray());
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(S.f.flat()); g.computeVertexNormals();
+    add(new THREE.Mesh(g, M.w), { curved: true }); }
+  { const pos = [], idx = []; for (const [ax, ay, at, ab, bx, by, bt, bb] of S.skirt) { const n = pos.length / 3;   // the ramps' side walls, from what they stand against up to the walk
+      pos.push(...V(ax, ay, ab).toArray(), ...V(bx, by, bb).toArray(), ...V(bx, by, bt).toArray(), ...V(ax, ay, at).toArray()); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true }); }
+  for (const r of S.rails) rail(r, 1.0, 0.12);       // railings both sides of the raised walks (photo: green rails)
+  for (const r of S.padrail) rail(r, 1.0, 0.12);     // and round the pad's edge over the circle, open where the slide starts
+  {   // the slide: a 45 cm bed between two side boards, from the pad's edge down 1.7 m into the circle, a short run-out, one leg under the end
+    const [sx, sy, a] = S.slide, ux = Math.cos(a), uy = Math.sin(a), z0 = S.top, run = 1.7, zl = 0.34, out = 0.35, w = 0.45, tb = 0.03, sw = 0.03, sh = 0.18;
+    const at = (d, k) => [sx + ux * d - uy * k, sy + uy * d + ux * k];
+    const slab = (d0, d1, za, zb, k0, k1, th, hgt) => {   // a board along the slide: plan from d0 to d1, sides k0..k1, its top from za to zb, th thick below and hgt above
+      const P = (d, k, z) => V(...at(d, k), z), pts = [];
+      const c = [[d0, k0, za], [d1, k0, zb], [d1, k1, zb], [d0, k1, za]];
+      const top = c.map(([d, k, z]) => P(d, k, z + hgt)), bot = c.map(([d, k, z]) => P(d, k, z - th));
+      const q = (A, B, C, D) => pts.push(A, B, C, A, C, D);
+      q(top[0], top[1], top[2], top[3]); q(bot[3], bot[2], bot[1], bot[0]);
+      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; q(bot[i], bot[j], top[j], top[i]); }
+      const g = new THREE.BufferGeometry().setFromPoints(pts); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w)); };
+    slab(0, run, z0 + 0.005, zl, -w / 2, w / 2, tb, 0);              // the bed, its upper end resting on the pad's edge
+    slab(run, run + out, zl, zl, -w / 2, w / 2, tb, 0);              // the run-out
+    for (const s of [-1, 1]) { const k0 = s > 0 ? w / 2 : -w / 2 - sw, k1 = k0 + sw;
+      slab(0, run, z0 + 0.005, zl, k0, k1, tb, sh); slab(run, run + out, zl, zl, k0, k1, tb, sh); }   // side boards
+    const [lx, ly] = at(run + out - 0.08, 0), leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, zl - tb - FL, 0.08), M.w);
+    leg.position.copy(V(lx, ly, FL + (zl - tb - FL) / 2)); leg.rotation.y = -a; add(leg);   // one leg from the circle's floor to the run-out
+  }
+}
+
 function hut(x, y, face = 0) {   // v274 (Ahmed's photos): the pointed slatted hut by the bridge, a wooden "gothic" cocoon:
   // v276 (Ahmed): the open side 15 cm wider each way (1.30 m at the foot), the other seven share the rest; wider and squatter: 2.9 m across, shell 2.35 m high; v275: eight equal sides, 2.6 m across, 2.6 m high; was: 2.1 m across, shell 2.35 m high on 10 cm feet, about 2.7 m to the top of the ball; faceted from flat horizontal slats,
   // open at the front in one tall pointed arch framed by two curved timber ribs that meet under a small cap and ball
@@ -428,7 +458,8 @@ function ground() {
   }
   if (J.terrain) { meshL(J.terrain.band, M.lawn); if (J.terrain.gplant) meshL(J.terrain.gplant, M.plant); if (J.terrain.gcurb) meshL(J.terrain.gcurb, M.w); }   // v140 (Dr. Yasmine): the slope between the two contour lines, and the high garden following the ground
   if (J.innerramp) J.innerramp.toe.forEach((l) => line3(l, 0.125));   // where the angled ramp by the house bridge meets the floor
-  for (const f of J.edgefence) { const P = f.p.map(([x, y]) => [x, y, f.z]); if (f.z < 1 && J.ramp) { const e = J.ramp[J.ramp.length - 1]; if (Math.hypot(e[0] - P[0][0], e[1] - P[0][1]) < 1.5) P.unshift([e[0], e[1], f.z]); } rail(P, 1.0, 0.30); }   // v160 (Dr. Yasmine): lighter, every other upright   // v159: the edge railing starts right where the east walk's railing ends, no gap   // the same railing all round the outer edge (Ahmed)
+  for (const f of J.edgefence) { const P = (f === J.edgefence[0] && J.slidepad) ? J.slidepad.ef0.map((q) => q.slice()) : f.p.map(([x, y]) => [x, y, f.z]);   // v278: over the raised walk by the slide pad the fence rides up with it
+    if (f.z < 1 && J.ramp) { const e = J.ramp[J.ramp.length - 1]; if (Math.hypot(e[0] - P[0][0], e[1] - P[0][1]) < 1.5) P.unshift([e[0], e[1], f.z]); } rail(P, 1.0, 0.30); }   // v160 (Dr. Yasmine): lighter, every other upright   // v159: the edge railing starts right where the east walk's railing ends, no gap   // the same railing all round the outer edge (Ahmed)
 }
 
 const FL = 0.13;   // play floors: flush with the walk (Ahmed), only the material changes
@@ -479,8 +510,9 @@ function zones() {
   each(J.curb_garden, (s, p) => { if (p === J.curb_garden[8]) prism(shp(J.leaf_bedcurb), 0, 0.27, M.w, true); else if (p !== J.curb_garden[0] && p !== J.curb_garden[1]) prism(s, 0, 0.27, M.w, true); });   // v256: the north bed's curb is one piece with the plaza's thin curb (pc_fix[1])   // v246: no curb round the plaza bed (Ahmed)
   each(J.highgarden || [], (s) => { prism(s, TOP, TOP + 0.13, M.plant, true).userData.noEdge = true; });   // v131 (Dr. Yasmine): the planted area on the high ground by the fence
   each(J.highcurb || [], (s) => prism(s, TOP, TOP + 0.27, M.w, true));
-  each(J.crescent, (s) => flat(s, M.pave));                               // crescent of different paving west of the grey circle
-  each(J.curb_cres, (s) => prism(s, 0, 0.27, M.w, true));                // its small curb along the curve              // thin low curb round each planted bed
+  each(J.crescent, (s) => J.slidepad ? prism(poly(J.slidepad.cres), 0, J.slidepad.top, M.pave, true) : flat(s, M.pave));   // v278 (Ahmed, option 1): the grey half-moon raised into a pad for the slide                               // crescent of different paving west of the grey circle
+  each(J.curb_cres, (s) => prism(s, 0, J.slidepad ? J.slidepad.top : 0.27, M.w, true));   // v278: its curb is now the pad's retaining wall, flush with the pad
+  if (J.slidepad) slidePad(J.slidepad);                // its small curb along the curve              // thin low curb round each planted bed
   each(J.sail, (s) => garden(s));                                          // old sail garden (still to agree)
   each(J.planter, (s) => garden(s));                                  // the curved planter under the top-left bridges
   // spinning zone equipment round its centre
