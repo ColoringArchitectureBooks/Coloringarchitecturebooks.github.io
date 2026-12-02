@@ -397,23 +397,24 @@ function swing(x, y, a) {   // A-frame swing along the ring, a real playground s
   lines(ch);
 }
 
-function parkFence(pts, H = 1.5, P = 0.08) {   // v285 (Ahmed): the park fence by the street (posts every ~2.5 m, two rails, pickets every 12 cm), following a sloped run of plan points [x, y, z]
+function parkFence(pts, H = 1.5, P = 0.08) {   // v290: a 4th value per point gives the fence top there (so it can follow the fence opposite)
+  pts = pts.map((p) => p.length > 3 ? p : [p[0], p[1], p[2], p[2] + H]);   // v285 (Ahmed): the park fence by the street (posts every ~2.5 m, two rails, pickets every 12 cm), following a sloped run of plan points [x, y, z]
   const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  const Lt = cum[cum.length - 1], n = Math.max(1, Math.round(Lt / 2.5)), at = (s) => { let j = 0; while (j < pts.length - 2 && cum[j + 1] < s) j++; const t = (s - cum[j]) / ((cum[j + 1] - cum[j]) || 1); return [0, 1, 2].map((k) => pts[j][k] + (pts[j + 1][k] - pts[j][k]) * t); };
+  const Lt = cum[cum.length - 1], n = Math.max(1, Math.round(Lt / 2.5)), at = (s) => { let j = 0; while (j < pts.length - 2 && cum[j + 1] < s) j++; const t = (s - cum[j]) / ((cum[j + 1] - cum[j]) || 1); return [0, 1, 2, 3].map((k) => pts[j][k] + (pts[j + 1][k] - pts[j][k]) * t); };
   const Q = []; for (let k = 0; k <= n; k++) Q.push(at(Math.min(Lt - P / 2, Math.max(P / 2, Lt * k / n))));
   const ob = (a, b, w, t) => { const A = V(...a), B = V(...b), d = B.clone().sub(A), m = new THREE.Mesh(new THREE.BoxGeometry(d.length(), t, w), M.w);   // a bar from a to b, w wide across, t tall
     m.position.copy(A.clone().add(B).multiplyScalar(0.5)); const h = new THREE.Vector3(d.x, 0, d.z).normalize(); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), h);
     m.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-h.z, 0, h.x), Math.atan2(d.y, Math.hypot(d.x, d.z)))); return add(m); };
   const L = [];
   Q.forEach((q, k) => { const a = Q[Math.max(0, k - 1)], b = Q[Math.min(n, k + 1)], ux = b[0] - a[0], uy = b[1] - a[1], ul = Math.hypot(ux, uy) || 1;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(P, H, P), M.w); m.position.copy(V(q[0], q[1], q[2] + H / 2)); m.rotation.y = Math.atan2(uy / ul, ux / ul); add(m); });   // posts standing on the curb
+    const h = q[3] - q[2], m = new THREE.Mesh(new THREE.BoxGeometry(P, h, P), M.w); m.position.copy(V(q[0], q[1], q[2] + h / 2)); m.rotation.y = Math.atan2(uy / ul, ux / ul); add(m); });   // posts standing on the curb
   for (let k = 0; k < n; k++) {   // v286 (Ahmed): rails and pickets follow the curb's curve between the posts, not straight chords
     const s0 = Math.max(P / 2, Lt * k / n) + P / 2, s1 = Math.min(Lt - P / 2, Lt * (k + 1) / n) - P / 2, m = Math.max(2, Math.ceil((s1 - s0) / 0.15));
-    for (const zr of [0.12, H - 0.1]) {
-      const C = new THREE.CatmullRomCurve3(Array.from({ length: m + 1 }, (_, j) => { const p = at(s0 + (s1 - s0) * j / m); return V(p[0], p[1], p[2] + zr + 0.025); }));
+    for (const top of [false, true]) {
+      const C = new THREE.CatmullRomCurve3(Array.from({ length: m + 1 }, (_, j) => { const p = at(s0 + (s1 - s0) * j / m); return V(p[0], p[1], (top ? p[3] - 0.1 : p[2] + 0.12) + 0.025); }));
       const sh = new THREE.Shape([new THREE.Vector2(-0.025, -(P - 0.04) / 2), new THREE.Vector2(0.025, -(P - 0.04) / 2), new THREE.Vector2(0.025, (P - 0.04) / 2), new THREE.Vector2(-0.025, (P - 0.04) / 2)]);
       add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { steps: m * 2, bevelEnabled: false, extrudePath: C }), M.w), { curved: true }); }
-    for (let u = s0 + 0.12; u < s1 - 0.06; u += 0.12) { const [x, y, z] = at(u); L.push(V(x, y, z + 0.17), V(x, y, z + H - 0.1)); } }   // pickets between the rails, along the curve
+    for (let u = s0 + 0.12; u < s1 - 0.06; u += 0.12) { const [x, y, z, t] = at(u); L.push(V(x, y, z + 0.17), V(x, y, t - 0.1)); } }   // pickets between the rails, along the curve
   lines(L);
 }
 
