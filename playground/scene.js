@@ -220,6 +220,46 @@ function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPA
   add(put(new THREE.Mesh(new THREE.CylinderGeometry(rp, rp, L, 32), M.w), -0.02 - L / 2), { hull: true });
 }
 
+function hut(x, y, face = 0) {   // v274 (Ahmed's photos): the pointed slatted hut by the bridge, a wooden "gothic" cocoon:
+  // estimates from the photos: 2.1 m across, shell 2.35 m high on 10 cm feet, about 2.7 m to the top of the ball; faceted from flat horizontal slats,
+  // open at the front in one tall pointed arch framed by two curved timber ribs that meet under a small cap and ball
+  const R = 1.05, H = 2.35, t = 0.04, z0 = FL + 0.10, rho = (R * R + H * H) / (2 * R);
+  const rz = (z) => Math.sqrt(rho * rho - z * z) - (rho - R);   // the pointed profile, from the base (z = 0) to the apex
+  const rc = 0.12; const zc = Math.sqrt(rho * rho - (rc + rho - R) ** 2);   // the shell stops where the cap sits
+  const open = 100 * deg, f = face * deg, nF = 10, a0 = f + open / 2, a1 = f + 2 * Math.PI - open / 2;
+  const ang = []; for (let j = 0; j <= nF; j++) ang.push(a0 + (a1 - a0) * j / nF);
+  const slat = 0.13, nZ = Math.max(2, Math.round(zc / slat)), zs = []; for (let k = 0; k <= nZ; k++) zs.push(zc * k / nZ);
+  const P = (a, z, off = 0) => V(x + (rz(z) + off) * Math.cos(a), y + (rz(z) + off) * Math.sin(a), z0 + z);
+  const pos = [], quad = (A, B, C, D) => pos.push(A, B, C, A, C, D);
+  for (let j = 0; j < nF; j++) for (let k = 0; k < nZ; k++) {
+    const [aa, ab] = [ang[j], ang[j + 1]], [za, zb] = [zs[k], zs[k + 1]];
+    quad(P(aa, za), P(ab, za), P(ab, zb), P(aa, zb));                       // outer face
+    quad(P(aa, za, -t), P(aa, zb, -t), P(ab, zb, -t), P(ab, za, -t));       // inner face
+  }
+  for (const [a, s] of [[a0, 1], [a1, -1]]) for (let k = 0; k < nZ; k++) quad(P(a, zs[k]), P(a, zs[k + 1]), P(a, zs[k + 1], -t), P(a, zs[k], -t));   // end faces at the opening
+  for (let j = 0; j < nF; j++) { quad(P(ang[j], 0), P(ang[j], 0, -t), P(ang[j + 1], 0, -t), P(ang[j + 1], 0)); quad(P(ang[j], zc), P(ang[j + 1], zc), P(ang[j + 1], zc, -t), P(ang[j], zc, -t)); }   // bottom and top edges
+  const g = new THREE.BufferGeometry().setFromPoints(pos); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w));
+  { const L = [];   // the slats: a line at every board joint, outside and in
+    for (let k = 1; k < nZ; k++) for (let j = 0; j < nF; j++) for (const off of [0.003, -t - 0.003]) L.push(P(ang[j], zs[k], off), P(ang[j + 1], zs[k], off));
+    lines(L); }
+  // the two ribs: 10 cm timbers on the opening's edges, from the feet up to the cap; they butt the shell's end faces and stand 6 cm proud of it
+  const rw = 0.10;
+  for (const s of [1, -1]) { const p = [], aE = s > 0 ? a0 : a1;
+    for (let k = 0; k < nZ; k++) { const z1 = zs[k], z2 = zs[k + 1];
+      const aw = (z) => rw / Math.max(rz(z), rc);   // the rib's width as an angle at that height
+      const C = (z, side, off) => { const a = aE - s * side * aw(z); return P(a, z, off); };
+      const q = [[0, 0.06], [1, 0.06], [1, -t], [0, -t]];
+      for (let m = 0; m < 4; m++) { const [s1, o1] = q[m], [s2, o2] = q[(m + 1) % 4]; quad(C(z1, s1, o1), C(z1, s2, o2), C(z2, s2, o2), C(z2, s1, o1)); }
+      if (k === 0) quad(C(0, 0, 0.06), C(0, 0, -t), C(0, 1, -t), C(0, 1, 0.06));
+      if (k === nZ - 1) quad(C(zc, 0, 0.06), C(zc, 1, 0.06), C(zc, 1, -t), C(zc, 0, -t)); }
+    const rg = new THREE.BufferGeometry().setFromPoints(p.length ? p : pos.splice(pos.length - (nZ * 24 + 12), nZ * 24 + 12)); rg.computeVertexNormals(); add(new THREE.Mesh(rg, M.w)); }
+  { const cap = new THREE.Mesh(new THREE.CylinderGeometry(rc + 0.06, rc + 0.06, 0.12, 24), M.w); cap.position.copy(V(x, y, z0 + zc + 0.06)); add(cap);   // the cap over the apex
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.06, 16), M.w); neck.position.copy(V(x, y, z0 + zc + 0.15)); add(neck, { hull: true });
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), M.w); ball.position.copy(V(x, y, z0 + zc + 0.18 + 0.11 - 0.005)); add(ball, { hull: true }); }
+  for (let j = 0; j <= nF; j += 2) { const a = ang[j], c = P(a, 0, -t / 2);   // short feet under the shell, 10 cm, from the floor to its underside
+    const ft = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.10, 0.06), M.w); ft.position.set(c.x, FL + 0.05, c.z); ft.rotation.y = -a; add(ft); }
+}
+
 function helica(x, y, a = 0) {   // inclusive carousel "Helica" (KBT 280.041.001.001, Ahmed's photos and the maker's drawing):
   // a 2.27 m tread-plate disc set in a pit so it is flush with the ground (178 mm deep), 864 mm from the pit bottom to the top rail (so 686 mm over the deck);
   // two seat units face each other across the disc, each a blue seat in a tube frame with a back rail along the rim and two arm rails; the open lane between them takes a wheelchair
@@ -445,7 +485,8 @@ function zones() {
   // spinning zone equipment round its centre
   const [cx, cy] = [4.1, -3.9]; ropeCone(5.64, -1.86); bowlSpinner(10.62, -6.68, 200);   // v245: moved to Ahmed's marked spots (rope cone right of its old place, gyro bowl further right)   // one gyro bowl in the plaza (Ahmed)
   carousel(4.7, -10.2, 15);   // v258: moved right to Ahmed's mark   // inclusive carousel (Ahmed's photo)
-  spinDisc(-2.21, -5.98, 30); spinDisc(-2.74, -1.92, 160);   // v266: both moved to Ahmed's red marks; v258: the lower one moved left to Ahmed's mark; v245: both moved to Ahmed's marked spots   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
+  spinDisc(-2.21, -5.98, 30); spinDisc(-2.74, -1.92, 160);
+  hut(-13.2, 23.9, -45);   // v274 (Ahmed's red circle): the pointed hut by the bridge corner, open to the plaza   // v266: both moved to Ahmed's red marks; v258: the lower one moved left to Ahmed's mark; v245: both moved to Ahmed's marked spots   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
   // v270 (Ahmed): the three swings taken away
   musicArch();
