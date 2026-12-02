@@ -399,7 +399,7 @@ function zones() {
   each(J.moval, (s) => flat(s, M.w));                      // music oval: one floor (photo)
   // v260 (Ahmed): the leaf's floor is the plaza floor itself, so the lines left where the curb was taken away lie flat on it
   prism(poly(J.leaf_curb_c), 0, 0.57, M.w, true);   // v260 (Ahmed): the big curb stops at her two marks; the south-east stretch is taken away
-  { const L = []; for (const e of J.ring_cut_lines || []) for (let i = 0; i + 1 < e.length; i++) L.push(V(...e[i], WALK + 0.002), V(...e[i + 1], WALK + 0.002));   // v272 (Ahmed): where the music ring was opened up, its two edges stay as light lines on the floor
+  { const L = []; for (const e of J.ring_cut_lines || []) for (let i = 0; i + 1 < e.length; i++) L.push(V(...e[i], FL + 0.012), V(...e[i + 1], FL + 0.012));   // v272 (Ahmed): where the music ring was opened up, its two edges stay as light lines on the floor
     lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); }
   { const L = []; for (const e of J.leaf_cut_lines) for (let i = 0; i + 1 < e.length; i++) L.push(V(...e[i], WALK + 0.002), V(...e[i + 1], WALK + 0.002));
     lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); }   // its two edges stay as light lines on the floor   // v259 (Ahmed): the big seat-height curb all round the west leaf, like the plaza                     // west leaf, lower part (use still open)
