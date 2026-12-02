@@ -235,6 +235,11 @@ function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey hal
     const w = new THREE.BufferGeometry(); w.setAttribute("position", new THREE.Float32BufferAttribute(wp, 3)); w.setIndex(wi); w.computeVertexNormals(); add(new THREE.Mesh(w, M.w), { curved: true }); }
   if (S.openlines) { const L = []; for (const e of S.openlines) for (let i = 0; i + 1 < e.length; i++) L.push(V(...e[i], FL + 0.012), V(...e[i + 1], FL + 0.012));   // v282 (Ahmed): the circle's curb opened between her two marks, its edges left light on the floor
     lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); }
+  if (S.post) {   // v283 (Ahmed): a post at the big curb's end by the lens, like the one at the music entrance: 1.2 m on the circle side, its top sloping to 0.9 m outside
+    const [cx, cy] = S.post.c, d = (x, y) => Math.hypot(x - cx, y - cy), ds = S.post.o.map(([x, y]) => d(x, y)), d0 = Math.min(...ds), d1 = Math.max(...ds);
+    const m = prism(poly(S.post.o), 0, 1.2, M.w, true), pa = m.geometry.attributes.position;
+    for (let i = 0; i < pa.count; i++) if (pa.getY(i) > 0.6) { const t = (d(pa.getX(i), -pa.getZ(i)) - d0) / (d1 - d0); pa.setY(i, 1.2 - 0.3 * t - m.position.y); }
+    pa.needsUpdate = true; m.geometry.computeVertexNormals(); }
   for (const r of S.rails) rail(r, 1.0, 0.30);   // v279 (Ahmed): the same railing as the site fence by the street       // railings both sides of the raised walks (photo: green rails)
   // v279 (Ahmed): no railing on the pad's edge over the circle
   if (S.bedrail) rail(S.bedrail, 1.0, 0.30);   // v280 (Ahmed): the pad stands high over the bed here, so the railing closes it     // and round the pad's edge over the circle, open where the slide starts
