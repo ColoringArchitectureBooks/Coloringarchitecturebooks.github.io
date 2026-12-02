@@ -95,7 +95,15 @@ const WALK = 0.12;   // top of the concrete walk floor
 function prism(shape, z0, z1, mat = M.w, curved = false) {
   if (z0 === 0 && z1 > WALK && z1 <= 1.2) z0 = WALK;   // things sitting on the walk start on its top, so the line where they meet the ground is drawn right there (Ahmed)
   const g = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0, bevelEnabled: false, curveSegments: 64 }); g.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(g, mat); m.position.y = z0; return add(m, { curved });
+  const m = new THREE.Mesh(g, mat); m.position.y = z0; add(m, { curved });
+  if (SEAMON) m.userData.skipEdge = onSeam;   // v296: a raised curb's resting part draws no line where it meets the raised part
+  return m;
+}
+let SEAMON = false, SEAMS = [];
+function onSeam(a, b) {   // v296 (Ahmed's red marks): both ends of an edge on a joint between two curb pieces of the same height
+  const near = (q) => SEAMS.some((L) => { for (let i = 0; i + 1 < L.length; i++) { const [x1, y1] = L[i], [x2, y2] = L[i + 1], dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((q.x - x1) * dx + (-q.z - y1) * dy) / l2)); if (Math.hypot(q.x - x1 - t * dx, -q.z - y1 - t * dy) < 0.006) return true; } return false; });
+  return near(a) && near(b);
 }
 const poly = (pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
 function sector(cx, cy, r0, r1, a0, a1) {   // ring piece between radii r0..r1 and angles a0..a1 (degrees); r0 = 0 gives a pie slice
@@ -224,20 +232,20 @@ function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey hal
   // and the walks that reach it (the outer walk both ways, the walk between the circle and the bed) rise to it: 1.5 m level, then 6 m ramps (1:12.5) down to the floor
   { const pos = []; for (const [x, y, z] of S.v) pos.push(...V(x, y, z).toArray());
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(S.f.flat()); g.computeVertexNormals();
-    add(new THREE.Mesh(g, M.w), { curved: true }); }
+    add(new THREE.Mesh(g, M.w), { curved: true, skipEdge: (a, b) => a.y < 0.126 && b.y < 0.126 }); }   // v296 (Ahmed's red marks): no line where a ramp runs out onto the floor
   { const pos = [], idx = []; for (const [ax, ay, at, ab, bx, by, bt, bb] of S.skirt) { const n = pos.length / 3;   // the ramps' side walls, from what they stand against up to the walk
       pos.push(...V(ax, ay, ab).toArray(), ...V(bx, by, bb).toArray(), ...V(bx, by, bt).toArray(), ...V(ax, ay, at).toArray()); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true }); }
   if (S.curb) {   // v281 (Ahmed): the curbs along the ramps rise with them, the same height over the walk all the way, and the railing stands on them
     const C = S.curb, pos = []; for (const [x, y, z] of C.v) pos.push(...V(x, y, z).toArray());
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(C.f.flat()); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true });
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(C.f.flat()); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true, skipEdge: onSeam });
     const wp = [], wi = []; for (const [ax, ay, at, bx, by, bt] of C.walls) { const n = wp.length / 3; wp.push(...V(ax, ay, 0).toArray(), ...V(bx, by, 0).toArray(), ...V(bx, by, bt).toArray(), ...V(ax, ay, at).toArray()); wi.push(n, n + 1, n + 2, n, n + 2, n + 3); }
-    const w = new THREE.BufferGeometry(); w.setAttribute("position", new THREE.Float32BufferAttribute(wp, 3)); w.setIndex(wi); w.computeVertexNormals(); add(new THREE.Mesh(w, M.w), { curved: true }); }
+    const w = new THREE.BufferGeometry(); w.setAttribute("position", new THREE.Float32BufferAttribute(wp, 3)); w.setIndex(wi); w.computeVertexNormals(); add(new THREE.Mesh(w, M.w), { curved: true, skipEdge: onSeam }); }
   if (S.openlines) { const L = []; for (const e of S.openlines) for (let i = 0; i + 1 < e.length; i++) L.push(V(...e[i], FL + 0.012), V(...e[i + 1], FL + 0.012));   // v282 (Ahmed): the circle's curb opened between her two marks, its edges left light on the floor
     lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); }
-  if (S.post) {   // v283 (Ahmed): a post at the big curb's end by the lens, like the one at the music entrance (v284: same 45x45 cm size): 1.2 m on the circle side, its top sloping to 0.9 m outside
-    const [cx, cy] = S.post.c, d = (x, y) => Math.hypot(x - cx, y - cy), ds = S.post.o.map(([x, y]) => d(x, y)), d0 = Math.min(...ds), d1 = Math.max(...ds);
-    const m = prism(poly(S.post.o), 0, 1.2, M.w, true), pa = m.geometry.attributes.position;
+  for (const P of [S.post, S.post2]) if (P) {   // v283 (Ahmed): a post at the big curb's end by the lens, like the one at the music entrance (v284: same 45x45 cm size): 1.2 m on the circle side, its top sloping to 0.9 m outside; v296: a second one where the park fence on the sand curb ends at the ramp's foot
+    const [cx, cy] = P.c, d = (x, y) => Math.hypot(x - cx, y - cy), ds = P.o.map(([x, y]) => d(x, y)), d0 = Math.min(...ds), d1 = Math.max(...ds);
+    const m = prism(poly(P.o), 0, 1.2, M.w, true), pa = m.geometry.attributes.position;
     for (let i = 0; i < pa.count; i++) if (pa.getY(i) > 0.6) { const t = (d(pa.getX(i), -pa.getZ(i)) - d0) / (d1 - d0); pa.setY(i, 1.2 - 0.3 * t - m.position.y); }
     pa.needsUpdate = true; m.geometry.computeVertexNormals(); }
   S.rails.forEach((r, i) => (S.park || [5]).includes(i) ? parkFence(r) : rail(r, 1.0, 0.30));   // v285/v289 (Ahmed): along both sides of the ramp by the circle, the street's park fence on the low curbs   // v279 (Ahmed): the same railing as the site fence by the street       // railings both sides of the raised walks (photo: green rails)
@@ -437,9 +445,10 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 const J = await (await fetch("./layout.json?v=119")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
-const CUT = {}; for (const c of (J.slidepad && J.slidepad.curb && J.slidepad.curb.cut) || []) CUT[c.key + c.i] = c;   // v281: curbs partly raised along the slide pad's ramps
+const CUT = {}; for (const c of (J.slidepad && J.slidepad.curb && J.slidepad.curb.cut) || []) CUT[c.key + c.i] = c;
+SEAMS = (J.slidepad && J.slidepad.seam) || [];   // v281: curbs partly raised along the slide pad's ramps
 const each = (list, f) => list.forEach((p, i) => { const k = list === J.curb_play ? "curb_play" + i : list === J.curb_garden ? "curb_garden" + i : null;
-  if (k && CUT[k]) { for (const r of CUT[k].rest) f(shp(r), p); return; } f(shp(p), p); });
+  if (k && CUT[k]) { for (const r of CUT[k].rest) { SEAMON = true; try { f(shp(r), p); } finally { SEAMON = false; } } return; } f(shp(p), p); });
 function garden(shape, h = 0.13) { const m = prism(shape, 0, h, M.plant, true); m.userData.noEdge = true; return m; }   // planting flush with the walk; its curb draws the edge, so no extra line along the curbs (Ahmed)
 function line3(pts, z = 0.13, closed = false) {   // a drawn line on the ground
   const q = closed ? [...pts, pts[0]] : pts; lines(q.slice(1).flatMap((p, i) => [V(q[i][0], q[i][1], q[i][2] ?? z), V(p[0], p[1], p[2] ?? z)]));
