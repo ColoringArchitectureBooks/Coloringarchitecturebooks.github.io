@@ -228,26 +228,9 @@ function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey hal
   { const pos = [], idx = []; for (const [ax, ay, at, ab, bx, by, bt, bb] of S.skirt) { const n = pos.length / 3;   // the ramps' side walls, from what they stand against up to the walk
       pos.push(...V(ax, ay, ab).toArray(), ...V(bx, by, bb).toArray(), ...V(bx, by, bt).toArray(), ...V(ax, ay, at).toArray()); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true }); }
-  for (const r of S.rails) rail(r, 1.0, 0.12);       // railings both sides of the raised walks (photo: green rails)
-  for (const r of S.padrail) rail(r, 1.0, 0.12);     // and round the pad's edge over the circle, open where the slide starts
-  {   // the slide: a 45 cm bed between two side boards, from the pad's edge down 1.7 m into the circle, a short run-out, one leg under the end
-    const [sx, sy, a] = S.slide, ux = Math.cos(a), uy = Math.sin(a), z0 = S.top, run = 1.7, zl = 0.34, out = 0.35, w = 0.45, tb = 0.03, sw = 0.03, sh = 0.18;
-    const at = (d, k) => [sx + ux * d - uy * k, sy + uy * d + ux * k];
-    const slab = (d0, d1, za, zb, k0, k1, th, hgt) => {   // a board along the slide: plan from d0 to d1, sides k0..k1, its top from za to zb, th thick below and hgt above
-      const P = (d, k, z) => V(...at(d, k), z), pts = [];
-      const c = [[d0, k0, za], [d1, k0, zb], [d1, k1, zb], [d0, k1, za]];
-      const top = c.map(([d, k, z]) => P(d, k, z + hgt)), bot = c.map(([d, k, z]) => P(d, k, z - th));
-      const q = (A, B, C, D) => pts.push(A, B, C, A, C, D);
-      q(top[0], top[1], top[2], top[3]); q(bot[3], bot[2], bot[1], bot[0]);
-      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; q(bot[i], bot[j], top[j], top[i]); }
-      const g = new THREE.BufferGeometry().setFromPoints(pts); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w)); };
-    slab(0, run, z0 + 0.005, zl, -w / 2, w / 2, tb, 0);              // the bed, its upper end resting on the pad's edge
-    slab(run, run + out, zl, zl, -w / 2, w / 2, tb, 0);              // the run-out
-    for (const s of [-1, 1]) { const k0 = s > 0 ? w / 2 : -w / 2 - sw, k1 = k0 + sw;
-      slab(0, run, z0 + 0.005, zl, k0, k1, tb, sh); slab(run, run + out, zl, zl, k0, k1, tb, sh); }   // side boards
-    const [lx, ly] = at(run + out - 0.08, 0), leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, zl - tb - FL, 0.08), M.w);
-    leg.position.copy(V(lx, ly, FL + (zl - tb - FL) / 2)); leg.rotation.y = -a; add(leg);   // one leg from the circle's floor to the run-out
-  }
+  for (const r of S.rails) rail(r, 1.0, 0.30);   // v279 (Ahmed): the same railing as the site fence by the street       // railings both sides of the raised walks (photo: green rails)
+  // v279 (Ahmed): no railing on the pad's edge over the circle     // and round the pad's edge over the circle, open where the slide starts
+  // v279 (Ahmed): the slide taken away for now
 }
 
 function hut(x, y, face = 0) {   // v274 (Ahmed's photos): the pointed slatted hut by the bridge, a wooden "gothic" cocoon:
