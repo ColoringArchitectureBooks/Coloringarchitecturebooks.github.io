@@ -228,6 +228,11 @@ function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey hal
   { const pos = [], idx = []; for (const [ax, ay, at, ab, bx, by, bt, bb] of S.skirt) { const n = pos.length / 3;   // the ramps' side walls, from what they stand against up to the walk
       pos.push(...V(ax, ay, ab).toArray(), ...V(bx, by, bb).toArray(), ...V(bx, by, bt).toArray(), ...V(ax, ay, at).toArray()); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true }); }
+  if (S.curb) {   // v281 (Ahmed): the curbs along the ramps rise with them, the same height over the walk all the way, and the railing stands on them
+    const C = S.curb, pos = []; for (const [x, y, z] of C.v) pos.push(...V(x, y, z).toArray());
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(C.f.flat()); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true });
+    const wp = [], wi = []; for (const [ax, ay, at, bx, by, bt] of C.walls) { const n = wp.length / 3; wp.push(...V(ax, ay, 0).toArray(), ...V(bx, by, 0).toArray(), ...V(bx, by, bt).toArray(), ...V(ax, ay, at).toArray()); wi.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+    const w = new THREE.BufferGeometry(); w.setAttribute("position", new THREE.Float32BufferAttribute(wp, 3)); w.setIndex(wi); w.computeVertexNormals(); add(new THREE.Mesh(w, M.w), { curved: true }); }
   for (const r of S.rails) rail(r, 1.0, 0.30);   // v279 (Ahmed): the same railing as the site fence by the street       // railings both sides of the raised walks (photo: green rails)
   // v279 (Ahmed): no railing on the pad's edge over the circle
   if (S.bedrail) rail(S.bedrail, 1.0, 0.30);   // v280 (Ahmed): the pad stands high over the bed here, so the railing closes it     // and round the pad's edge over the circle, open where the slide starts
@@ -404,7 +409,9 @@ function ribbon(pts, w, z0, z1, mat) {   // a walk or trail of width w along a l
 const J = await (await fetch("./layout.json?v=119")).json();
 const TOP = 2.0;   // the high level: car park / park entrance; the playground floor is 0 (Ahmed: 2 m, like the real slide bank)
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
-const each = (list, f) => list.forEach((p) => f(shp(p), p));
+const CUT = {}; for (const c of (J.slidepad && J.slidepad.curb && J.slidepad.curb.cut) || []) CUT[c.key + c.i] = c;   // v281: curbs partly raised along the slide pad's ramps
+const each = (list, f) => list.forEach((p, i) => { const k = list === J.curb_play ? "curb_play" + i : list === J.curb_garden ? "curb_garden" + i : null;
+  if (k && CUT[k]) { for (const r of CUT[k].rest) f(poly(r), p); return; } f(shp(p), p); });
 function garden(shape, h = 0.13) { const m = prism(shape, 0, h, M.plant, true); m.userData.noEdge = true; return m; }   // planting flush with the walk; its curb draws the edge, so no extra line along the curbs (Ahmed)
 function line3(pts, z = 0.13, closed = false) {   // a drawn line on the ground
   const q = closed ? [...pts, pts[0]] : pts; lines(q.slice(1).flatMap((p, i) => [V(q[i][0], q[i][1], q[i][2] ?? z), V(p[0], p[1], p[2] ?? z)]));
