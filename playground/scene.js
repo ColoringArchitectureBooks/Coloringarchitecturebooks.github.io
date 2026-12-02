@@ -229,7 +229,8 @@ function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey hal
       pos.push(...V(ax, ay, ab).toArray(), ...V(bx, by, bb).toArray(), ...V(bx, by, bt).toArray(), ...V(ax, ay, at).toArray()); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true }); }
   for (const r of S.rails) rail(r, 1.0, 0.30);   // v279 (Ahmed): the same railing as the site fence by the street       // railings both sides of the raised walks (photo: green rails)
-  // v279 (Ahmed): no railing on the pad's edge over the circle     // and round the pad's edge over the circle, open where the slide starts
+  // v279 (Ahmed): no railing on the pad's edge over the circle
+  if (S.bedrail) rail(S.bedrail, 1.0, 0.30);   // v280 (Ahmed): the pad stands high over the bed here, so the railing closes it     // and round the pad's edge over the circle, open where the slide starts
   // v279 (Ahmed): the slide taken away for now
 }
 
