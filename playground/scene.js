@@ -240,7 +240,7 @@ function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey hal
     const m = prism(poly(S.post.o), 0, 1.2, M.w, true), pa = m.geometry.attributes.position;
     for (let i = 0; i < pa.count; i++) if (pa.getY(i) > 0.6) { const t = (d(pa.getX(i), -pa.getZ(i)) - d0) / (d1 - d0); pa.setY(i, 1.2 - 0.3 * t - m.position.y); }
     pa.needsUpdate = true; m.geometry.computeVertexNormals(); }
-  S.rails.forEach((r, i) => i === 5 ? parkFence(r) : rail(r, 1.0, 0.30));   // v285 (Ahmed): along the circle, the street's park fence on the low curb   // v279 (Ahmed): the same railing as the site fence by the street       // railings both sides of the raised walks (photo: green rails)
+  S.rails.forEach((r, i) => (S.park || [5]).includes(i) ? parkFence(r) : rail(r, 1.0, 0.30));   // v285/v289 (Ahmed): along both sides of the ramp by the circle, the street's park fence on the low curbs   // v279 (Ahmed): the same railing as the site fence by the street       // railings both sides of the raised walks (photo: green rails)
   // v279 (Ahmed): no railing on the pad's edge over the circle
   if (S.bedrail) rail(S.bedrail, 1.0, 0.30);   // v280 (Ahmed): the pad stands high over the bed here, so the railing closes it     // and round the pad's edge over the circle, open where the slide starts
   // v279 (Ahmed): the slide taken away for now
