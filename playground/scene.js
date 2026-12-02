@@ -223,7 +223,8 @@ function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPA
 function hut(x, y, face = 0) {   // v274 (Ahmed's photos): the pointed slatted hut by the bridge, a wooden "gothic" cocoon:
   // v276 (Ahmed): the open side 15 cm wider each way (1.30 m at the foot), the other seven share the rest; wider and squatter: 2.9 m across, shell 2.35 m high; v275: eight equal sides, 2.6 m across, 2.6 m high; was: 2.1 m across, shell 2.35 m high on 10 cm feet, about 2.7 m to the top of the ball; faceted from flat horizontal slats,
   // open at the front in one tall pointed arch framed by two curved timber ribs that meet under a small cap and ball
-  const R = 1.45, H = 2.35, t = 0.04, z0 = FL + 0.10, rho = (R * R + H * H) / (2 * R);
+  const R = 1.45, H = 2.42, t = 0.04,   // v277 (Ahmed): 7 cm taller
+  z0 = FL + 0.10, rho = (R * R + H * H) / (2 * R);
   const rz = (z) => Math.sqrt(rho * rho - z * z) - (rho - R);   // the pointed profile, from the base (z = 0) to the apex
   const rc = 0.09; const zc = Math.sqrt(rho * rho - (rc + rho - R) ** 2);   // the shell stops where the cap sits
   const open = 2 * Math.asin(0.65 / R), f = face * deg, nF = 7, a0 = f + open / 2, a1 = f + 2 * Math.PI - open / 2;
