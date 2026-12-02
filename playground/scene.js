@@ -399,6 +399,8 @@ function zones() {
   each(J.moval, (s) => flat(s, M.w));                      // music oval: one floor (photo)
   // v260 (Ahmed): the leaf's floor is the plaza floor itself, so the lines left where the curb was taken away lie flat on it
   prism(poly(J.leaf_curb_c), 0, 0.57, M.w, true);   // v260 (Ahmed): the big curb stops at her two marks; the south-east stretch is taken away
+  { const L = []; for (const e of J.ring_cut_lines || []) for (let i = 0; i + 1 < e.length; i++) L.push(V(...e[i], WALK + 0.002), V(...e[i + 1], WALK + 0.002));   // v272 (Ahmed): where the music ring was opened up, its two edges stay as light lines on the floor
+    lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); }
   { const L = []; for (const e of J.leaf_cut_lines) for (let i = 0; i + 1 < e.length; i++) L.push(V(...e[i], WALK + 0.002), V(...e[i + 1], WALK + 0.002));
     lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); }   // its two edges stay as light lines on the floor   // v259 (Ahmed): the big seat-height curb all round the west leaf, like the plaza                     // west leaf, lower part (use still open)
   each(J.gardens, (s, p) => p === J.gardens[0] ? garden(shp(J.bed0x), 0.07) : p === J.gardens[7] ? garden(shp(J.leaf_bed), p.low ? 0.01 : 0.13) : garden(s, p.low ? 0.01 : 0.13));   // v252: both plaza beds reach the thin curb (Ahmed)   // v246: the bed beside the spinning plaza sits 5 cm under the ground, no curb (Ahmed)   // v158b: a bed at the grass level                                     // all the agreed gardens
@@ -410,7 +412,12 @@ function zones() {
     [[0, 0], [1, 0.27], [2, 0.57], [3, 0], [4, 0.27], [5, 0.57]].forEach(([k, z]) => {
       const [ia, ja] = cut[k], [ib, jb] = cut[(k + 1) % 6], pts = [];
       if (J.pc_fix && J.pc_fix[k]) { const f = J.pc_fix[k]; prism(Array.isArray(f) ? poly(f) : shp(f), 0, z, M.w, true); return; }   // v254 (Ahmed): the corner by the north bed closed clean: the big curb runs to the corner with a square end, the thin one stops at its face
-      if (!z) return;   // v271 (Ahmed): where the curb was taken away, no lines left on the floor
+      if (!z) {   // v248 (Ahmed): where the curb was taken away, its two edges stay as two lines on the floor
+        const L = [];
+        for (let i = ia; i !== ib; i = (i - 1 + n) % n) L.push(V(...o[i], FL + 0.002), V(...o[(i - 1 + n) % n], FL + 0.002));
+        for (let j = jb; j !== ja; j = (j - 1 + m) % m) L.push(V(...(k === 0 && j === jb && J.pc_fix ? J.pc_fix.S : h[j]), FL + 0.002), V(...h[(j - 1 + m) % m], FL + 0.002));   // v255: the inner line runs up to the thin curb's face
+        lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); return;   // v249: a lighter grey (Ahmed)
+      }
       if (z < 0.5) {   // v250 (Ahmed): the small curbs are the thin kind (15 cm, like the garden curbs), on the bed side of the old ring
         if (k === 1) {   // v253 (Ahmed): the north one goes back out against the bed, so the plaza grows and it meets the bed's own thin curb
           const out = [];
