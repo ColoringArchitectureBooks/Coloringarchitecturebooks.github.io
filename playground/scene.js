@@ -491,6 +491,8 @@ function zones() {
   prism(poly(J.leaf_curb_c), 0, 0.57, M.w, true);   // v260 (Ahmed): the big curb stops at her two marks; the south-east stretch is taken away
   { const L = []; for (const e of J.ring_cut_lines || []) for (let i = 0; i + 1 < e.length; i++) L.push(V(...e[i], FL + 0.012), V(...e[i + 1], FL + 0.012));   // v272 (Ahmed): where the music ring was opened up, its two edges stay as light lines on the floor
     lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); }
+  { const L = []; for (const e of J.sand_cut_lines || []) for (let i = 0; i + 1 < e.length; i++) L.push(V(...e[i], FL + 0.012), V(...e[i + 1], FL + 0.012));   // v287 (Ahmed): the sand pit's curb taken away on both long sides, only its outer edge (by the walk) stays as a light line
+    lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); }
   { const L = []; for (const e of J.leaf_cut_lines) for (let i = 0; i + 1 < e.length; i++) L.push(V(...e[i], WALK + 0.002), V(...e[i + 1], WALK + 0.002));
     lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); }   // its two edges stay as light lines on the floor   // v259 (Ahmed): the big seat-height curb all round the west leaf, like the plaza                     // west leaf, lower part (use still open)
   each(J.gardens, (s, p) => p === J.gardens[0] ? garden(shp(J.bed0x), 0.07) : p === J.gardens[7] ? garden(shp(J.leaf_bed), p.low ? 0.01 : 0.13) : garden(s, p.low ? 0.01 : 0.13));   // v252: both plaza beds reach the thin curb (Ahmed)   // v246: the bed beside the spinning plaza sits 5 cm under the ground, no curb (Ahmed)   // v158b: a bed at the grass level                                     // all the agreed gardens
