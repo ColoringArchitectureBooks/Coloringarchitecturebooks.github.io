@@ -240,7 +240,7 @@ function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey hal
     const m = prism(poly(S.post.o), 0, 1.2, M.w, true), pa = m.geometry.attributes.position;
     for (let i = 0; i < pa.count; i++) if (pa.getY(i) > 0.6) { const t = (d(pa.getX(i), -pa.getZ(i)) - d0) / (d1 - d0); pa.setY(i, 1.2 - 0.3 * t - m.position.y); }
     pa.needsUpdate = true; m.geometry.computeVertexNormals(); }
-  for (const r of S.rails) rail(r, 1.0, 0.30);   // v279 (Ahmed): the same railing as the site fence by the street       // railings both sides of the raised walks (photo: green rails)
+  S.rails.forEach((r, i) => i === 5 ? parkFence(r) : rail(r, 1.0, 0.30));   // v285 (Ahmed): along the circle, the street's park fence on the low curb   // v279 (Ahmed): the same railing as the site fence by the street       // railings both sides of the raised walks (photo: green rails)
   // v279 (Ahmed): no railing on the pad's edge over the circle
   if (S.bedrail) rail(S.bedrail, 1.0, 0.30);   // v280 (Ahmed): the pad stands high over the bed here, so the railing closes it     // and round the pad's edge over the circle, open where the slide starts
   // v279 (Ahmed): the slide taken away for now
@@ -395,6 +395,23 @@ function swing(x, y, a) {   // A-frame swing along the ring, a real playground s
     rbox(sx, sy, -a, 0.4, 0.2, 0.45, 0.5);
     for (const e of [-0.17, 0.17]) ch.push(V(sx + t[0] * e, sy + t[1] * e, 0.5), V(sx + t[0] * e, sy + t[1] * e, H - rb)); }
   lines(ch);
+}
+
+function parkFence(pts, H = 1.5, P = 0.08) {   // v285 (Ahmed): the park fence by the street (posts every ~2.5 m, two rails, pickets every 12 cm), following a sloped run of plan points [x, y, z]
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const Lt = cum[cum.length - 1], n = Math.max(1, Math.round(Lt / 2.5)), at = (s) => { let j = 0; while (j < pts.length - 2 && cum[j + 1] < s) j++; const t = (s - cum[j]) / ((cum[j + 1] - cum[j]) || 1); return [0, 1, 2].map((k) => pts[j][k] + (pts[j + 1][k] - pts[j][k]) * t); };
+  const Q = []; for (let k = 0; k <= n; k++) Q.push(at(Math.min(Lt - P / 2, Math.max(P / 2, Lt * k / n))));
+  const ob = (a, b, w, t) => { const A = V(...a), B = V(...b), d = B.clone().sub(A), m = new THREE.Mesh(new THREE.BoxGeometry(d.length(), t, w), M.w);   // a bar from a to b, w wide across, t tall
+    m.position.copy(A.clone().add(B).multiplyScalar(0.5)); const h = new THREE.Vector3(d.x, 0, d.z).normalize(); m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), h);
+    m.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-h.z, 0, h.x), Math.atan2(d.y, Math.hypot(d.x, d.z)))); return add(m); };
+  const L = [];
+  Q.forEach((q, k) => { const a = Q[Math.max(0, k - 1)], b = Q[Math.min(n, k + 1)], ux = b[0] - a[0], uy = b[1] - a[1], ul = Math.hypot(ux, uy) || 1;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(P, H, P), M.w); m.position.copy(V(q[0], q[1], q[2] + H / 2)); m.rotation.y = Math.atan2(uy / ul, ux / ul); add(m); });   // posts standing on the curb
+  for (let k = 0; k < n; k++) { const [a, b] = [Q[k], Q[k + 1]], dx = b[0] - a[0], dy = b[1] - a[1], dl = Math.hypot(dx, dy), ux = dx / dl, uy = dy / dl, e = P / 2, s = dl - P;
+    const pa = [a[0] + ux * e, a[1] + uy * e, a[2] + (b[2] - a[2]) * e / dl], pb = [b[0] - ux * e, b[1] - uy * e, b[2] - (b[2] - a[2]) * e / dl];
+    for (const zr of [0.12, H - 0.1]) ob([pa[0], pa[1], pa[2] + zr + 0.025], [pb[0], pb[1], pb[2] + zr + 0.025], P - 0.04, 0.05);   // bottom and top rails, post face to post face
+    for (let u = 0.12; u < s - 0.06; u += 0.12) { const t = u / s, x = pa[0] + (pb[0] - pa[0]) * t, y = pa[1] + (pb[1] - pa[1]) * t, z = pa[2] + (pb[2] - pa[2]) * t; L.push(V(x, y, z + 0.17), V(x, y, z + H - 0.1)); } }   // pickets between the rails
+  lines(L);
 }
 
 function rail(pts, h = 1.0, step = 1.0) {   // step: the spacing of the uprights
