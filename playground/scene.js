@@ -410,12 +410,7 @@ function zones() {
     [[0, 0], [1, 0.27], [2, 0.57], [3, 0], [4, 0.27], [5, 0.57]].forEach(([k, z]) => {
       const [ia, ja] = cut[k], [ib, jb] = cut[(k + 1) % 6], pts = [];
       if (J.pc_fix && J.pc_fix[k]) { const f = J.pc_fix[k]; prism(Array.isArray(f) ? poly(f) : shp(f), 0, z, M.w, true); return; }   // v254 (Ahmed): the corner by the north bed closed clean: the big curb runs to the corner with a square end, the thin one stops at its face
-      if (!z) {   // v248 (Ahmed): where the curb was taken away, its two edges stay as two lines on the floor
-        const L = [];
-        for (let i = ia; i !== ib; i = (i - 1 + n) % n) L.push(V(...o[i], FL + 0.002), V(...o[(i - 1 + n) % n], FL + 0.002));
-        for (let j = jb; j !== ja; j = (j - 1 + m) % m) L.push(V(...(k === 0 && j === jb && J.pc_fix ? J.pc_fix.S : h[j]), FL + 0.002), V(...h[(j - 1 + m) % m], FL + 0.002));   // v255: the inner line runs up to the thin curb's face
-        lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); return;   // v249: a lighter grey (Ahmed)
-      }
+      if (!z) return;   // v271 (Ahmed): where the curb was taken away, no lines left on the floor
       if (z < 0.5) {   // v250 (Ahmed): the small curbs are the thin kind (15 cm, like the garden curbs), on the bed side of the old ring
         if (k === 1) {   // v253 (Ahmed): the north one goes back out against the bed, so the plaza grows and it meets the bed's own thin curb
           const out = [];
@@ -445,7 +440,7 @@ function zones() {
   carousel(4.7, -10.2, 15);   // v258: moved right to Ahmed's mark   // inclusive carousel (Ahmed's photo)
   spinDisc(-2.21, -5.98, 30); spinDisc(-2.74, -1.92, 160);   // v266: both moved to Ahmed's red marks; v258: the lower one moved left to Ahmed's mark; v245: both moved to Ahmed's marked spots   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
-  for (const [x, y] of [[-4, -27.5], [7, -27], [17, -21.5]]) swing(x, y, Math.atan2(y, x) / deg);
+  // v270 (Ahmed): the three swings taken away
   musicArch();
   { const [cx, cy] = J.music_panel.c, d = (x, y) => Math.hypot(x - cx, y - cy);   // the sign post: its top slopes down toward the people coming in, a lectern for the instructions (Ahmed)
     for (const q of J.music_panel.p) { const ds = q.o.map(([x, y]) => d(x, y)), d0 = Math.min(...ds), d1 = Math.max(...ds);
@@ -509,18 +504,20 @@ function slideHill() {
     idx.push(a, b, n + 1, a, n + 1, n); n += 2; }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   g.addGroup(0, nTurf, 0); g.addGroup(nTurf, fp.length * 3, 1); g.addGroup(nTurf + fp.length * 3, idx.length - nTurf - fp.length * 3, 0);
+  const foot = new Set(); for (const t of [...f, ...fp]) if (t.some((i) => v[i][2] > 0.05)) for (const i of t) if (v[i][2] <= 0.05) foot.add(v[i][0].toFixed(3) + "," + v[i][1].toFixed(3));
+  const isFoot = (q) => q.y < 0.2 && foot.has(q.x.toFixed(3) + "," + (-q.z).toFixed(3));
   const hillMesh = add(new THREE.Mesh(g, [M.turf, M.w])); hillMesh.userData.skipEdge = (a, b) => {   // Ahmed (green): no stray fold line on the ground at the stair's foot
     const inR = (q, x0, x1, y0, y1) => q.x > x0 && q.x < x1 && -q.z > y0 && -q.z < y1;
+    if (isFoot(a) && isFoot(b)) return false;   // v269 (Ahmed): the bank's foot line runs right up to the stair wall
     return inR(a, -1.6, 1.2, 23.0, 25.8) && inR(b, -1.6, 1.2, 23.0, 25.8) && a.y < 0.8 && b.y < 0.8; };
-  { const foot = new Set(); for (const t of [...f, ...fp]) if (t.some((i) => v[i][2] > 0.05)) for (const i of t) if (v[i][2] <= 0.05) foot.add(v[i][0].toFixed(3) + "," + v[i][1].toFixed(3));
-    const isFoot = (q) => q.y < 0.2 && foot.has(q.x.toFixed(3) + "," + (-q.z).toFixed(3));
-    hillMesh.userData.lightEdge = (a, b) => isFoot(a) && isFoot(b); }   // v267 (Ahmed): the foot of the bank, where it meets the flat turf, a lighter line
-  for (const r of J.pads || []) lines(r.slice(0, -1).flatMap((p, i) => [V(...p), V(...r[i + 1])]));   // the rubber's edge drawn on the bank
+  hillMesh.userData.lightEdge = (a, b) => isFoot(a) && isFoot(b);   // v267 (Ahmed): the foot of the bank, where it meets the flat turf, a lighter line
+  for (const r of J.pads || []) lines(r.slice(0, -1).flatMap((p, i) => (p[2] > 1.99 && r[i + 1][2] > 1.99) ? [] : [V(...p), V(...r[i + 1])]));   // v269 (Ahmed): not along the crest, where the bank's own edge already draws the line   // the rubber's edge drawn on the bank
   // outline of the zone on the surface
   const o = J.tent[0].o, near = (x, y) => { let best = 0, d = 1e9; for (const [vx, vy, vz] of v) { const e = (vx - x) ** 2 + (vy - y) ** 2; if (e < d) { d = e; best = vz; } } return best; };
   if (J.tentline) for (const l of J.tentline) line3(l, 0, false); else line3(o.map(([x, y]) => [x, y, near(x, y) + 0.14]), 0, true);
   each(J.bank, (s) => { prism(s, 0, TOP, M.w).userData.noEdge = true; });   // v268 (Ahmed): the plaza block under the bank draws no lines of its own: its top edge doubled the crest line
   if (J.stair) { for (const q of J.stair.steps) prism(poly(q.o), 0, q.z, M.w); for (const q of J.stair.walls) prism(poly(q.o), 0, q.z, M.w); if (J.stair.rwall) slopeWall(J.stair.rwall.o, J.stair.rwall.i, J.stair.rwall.z); if (J.stair.rwall) stairRail(J.stair.rwall); if (J.stair.lrail) stairRail(J.stair.lrail); each(J.stair.floor || [], (s) => flat(s, M.w)); }   // Ahmed: the west end of the bank dug out to the floor, a stair down from the plaza in it                              // the high entrance plaza, plain: no paver grid (Ahmed)
+  if (J.stair && J.stair.rwall && J.stair.rwall.foot) { const F = J.stair.rwall.foot; lines(F.slice(1).flatMap((q, i) => [V(...F[i]), V(...q)])); }   // v269 (Ahmed): where the bank's turf meets the stair's side wall, and the wall's end on the floor
   if (J.hillcurb) { slopeWall(J.hillcurb.o, J.hillcurb.i, J.hillcurb.z); const F = J.hillcurb.fill; if (F) slopeWall(F.o, F.i, F.z, M.lawn).userData.noEdge = true; }   // the turf filling the thin gap beside the moved curb: no lines   // Ahmed: a curb like the stair cheek wall down the bank edge by the house bridge, so nobody falls
   for (const r of J.bankrail) rail(r.map(([x, y]) => [x, y, TOP]), 1.0, 0.15);   // v151 (Dr. Yasmine): close uprights all along, the same look on the straight runs as on the curves       // railing where the plaza drops to the low level
   cyl(11.98, 22.41, 0.10, TOP, TOP + 3.4); cyl(4.95, 27.27, 0.10, TOP, TOP + 2.8);   // v211: 40 cm more each, 3.40 m and 2.80 m   // v208 (Ahmed's marks): two columns on the plaza, 10 cm radius; v209: each 20 cm taller, right 3.00 m, left 2.40 m
@@ -1191,7 +1188,7 @@ function outline(root) {
     if (o.userData.lightEdge) { const P = eg.attributes.position, keep = [], lite = [], A = new THREE.Vector3(), B = new THREE.Vector3();   // v267 (Ahmed): some lines drawn light grey
       for (let i = 0; i < P.count; i += 2) { A.fromBufferAttribute(P, i); B.fromBufferAttribute(P, i + 1); (o.userData.lightEdge(A, B) ? lite : keep).push(A.clone(), B.clone()); }
       eg = new THREE.BufferGeometry().setFromPoints(keep);
-      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lite), new THREE.LineBasicMaterial({ color: 0x9a9a9a }));
+      const l = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lite), new THREE.LineBasicMaterial({ color: 0x6e6e6e }));   // v269 (Ahmed): a touch darker
       l.position.copy(o.position); l.quaternion.copy(o.quaternion); l.scale.copy(o.scale); add.push([o.parent, l]); }
     const e = new THREE.LineSegments(eg, M.line);
     e.position.copy(o.position); e.rotation.copy(o.rotation); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); add.push([o.parent, e]);
