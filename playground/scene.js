@@ -233,6 +233,8 @@ function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey hal
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(C.f.flat()); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true });
     const wp = [], wi = []; for (const [ax, ay, at, bx, by, bt] of C.walls) { const n = wp.length / 3; wp.push(...V(ax, ay, 0).toArray(), ...V(bx, by, 0).toArray(), ...V(bx, by, bt).toArray(), ...V(ax, ay, at).toArray()); wi.push(n, n + 1, n + 2, n, n + 2, n + 3); }
     const w = new THREE.BufferGeometry(); w.setAttribute("position", new THREE.Float32BufferAttribute(wp, 3)); w.setIndex(wi); w.computeVertexNormals(); add(new THREE.Mesh(w, M.w), { curved: true }); }
+  if (S.openlines) { const L = []; for (const e of S.openlines) for (let i = 0; i + 1 < e.length; i++) L.push(V(...e[i], FL + 0.012), V(...e[i + 1], FL + 0.012));   // v282 (Ahmed): the circle's curb opened between her two marks, its edges left light on the floor
+    lines(L).material = new THREE.LineBasicMaterial({ color: 0x9a9a9a }); }
   for (const r of S.rails) rail(r, 1.0, 0.30);   // v279 (Ahmed): the same railing as the site fence by the street       // railings both sides of the raised walks (photo: green rails)
   // v279 (Ahmed): no railing on the pad's edge over the circle
   if (S.bedrail) rail(S.bedrail, 1.0, 0.30);   // v280 (Ahmed): the pad stands high over the bed here, so the railing closes it     // and round the pad's edge over the circle, open where the slide starts
@@ -411,7 +413,7 @@ const TOP = 2.0;   // the high level: car park / park entrance; the playground f
 const shp = (p) => { const s = poly(p.o); for (const h of p.h || []) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y)))); return s; };
 const CUT = {}; for (const c of (J.slidepad && J.slidepad.curb && J.slidepad.curb.cut) || []) CUT[c.key + c.i] = c;   // v281: curbs partly raised along the slide pad's ramps
 const each = (list, f) => list.forEach((p, i) => { const k = list === J.curb_play ? "curb_play" + i : list === J.curb_garden ? "curb_garden" + i : null;
-  if (k && CUT[k]) { for (const r of CUT[k].rest) f(poly(r), p); return; } f(shp(p), p); });
+  if (k && CUT[k]) { for (const r of CUT[k].rest) f(shp(r), p); return; } f(shp(p), p); });
 function garden(shape, h = 0.13) { const m = prism(shape, 0, h, M.plant, true); m.userData.noEdge = true; return m; }   // planting flush with the walk; its curb draws the edge, so no extra line along the curbs (Ahmed)
 function line3(pts, z = 0.13, closed = false) {   // a drawn line on the ground
   const q = closed ? [...pts, pts[0]] : pts; lines(q.slice(1).flatMap((p, i) => [V(q[i][0], q[i][1], q[i][2] ?? z), V(p[0], p[1], p[2] ?? z)]));
