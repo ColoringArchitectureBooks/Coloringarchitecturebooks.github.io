@@ -242,7 +242,8 @@ function tentClimber(x, y, a = 0) {   // v315 (Ahmed's sketch): an A-frame climb
   // the lower board (west, -X): underside X = -(H - Y) c, outer face w further out; its top end cut along the upper board's underside
   put([[-B, 0], [0, H], [Xo, Yo], [-B - w, 0]], -hl, 2 * hl);
   // v319 (Ahmed): the end boards' inner edge = a straight upright line down from the top, then a true circle arc (tangent to it) out to the floor
-  const u0 = 0, Y0 = 0.86, Xi = 0.48 * B, R = ((Xi - u0) ** 2 + Y0 ** 2) / (2 * (Xi - u0)), aEnd = Math.atan2(-Y0, Xi - u0 - R);   // arc centre (u0 + R, Y0)
+  const u0 = 0, Y0 = 0.90, Xi = 0.60 * B,   // v321 (Ahmed): a bigger arc, a wider opening
+  R = ((Xi - u0) ** 2 + Y0 ** 2) / (2 * (Xi - u0)), aEnd = Math.atan2(-Y0, Xi - u0 - R);   // arc centre (u0 + R, Y0)
   const arc = []; for (let i = 0; i <= 32; i++) { const th = Math.PI + (aEnd + 2 * Math.PI - Math.PI) * i / 32; arc.push([u0 + R + R * Math.cos(th), Y0 + R * Math.sin(th)]); }   // from (u0, Y0) down to (Xi, 0)
   // v320 (Ahmed): the two halves of each end board are ONE piece, closed on each other: under both boards from foot to foot, the inner edge
   // one arc up to the middle and the other arc down; one upright line marks where the halves meet, from the top down to where the arcs start
