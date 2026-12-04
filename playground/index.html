@@ -75,7 +75,14 @@ window.addEventListener("resize", resize); resize();
 try { buildScene(scene); document.getElementById("status").remove(); }
 catch (e) { console.error(e); document.getElementById("status").textContent = "Couldn't load the model. Please refresh the page."; }
 { const h = location.hash.match(/^#v=([-\d.,]+)$/);   // #v=ex,ey,ez,tx,ty,tz opens a given view (plan metres), handy for checking a spot
-  if (h) { const n = h[1].split(",").map(Number); setView({ eye: n.slice(0, 3), tgt: n.slice(3, 6) }); } else setView(VIEWS.start); }
+  let saved = null; try { saved = JSON.parse(localStorage.getItem("pg3d-view")); } catch (e) {}   // v319 (Ahmed): reopen where she was last looking
+  if (h) { const n = h[1].split(",").map(Number); setView({ eye: n.slice(0, 3), tgt: n.slice(3, 6) }); }
+  else if (saved && saved.p && saved.t) { touch.stop(); camera.position.fromArray(saved.p); controls.target.fromArray(saved.t); controls.update(); }
+  else setView(VIEWS.start); }
+{ let last = "";   // keep the current view, so a reload or a new version opens at the same spot
+  const keep = () => { const v = JSON.stringify({ p: camera.position.toArray().map((x) => +x.toFixed(3)), t: controls.target.toArray().map((x) => +x.toFixed(3)) });
+    if (v !== last) { last = v; try { localStorage.setItem("pg3d-view", v); } catch (e) {} } };
+  setInterval(keep, 1000); addEventListener("pagehide", keep); document.addEventListener("visibilitychange", keep); }
 
 const spinBtn = document.getElementById("spin");
 spinBtn.onclick = () => { controls.autoRotate = !controls.autoRotate; spinBtn.setAttribute("aria-pressed", controls.autoRotate); };
