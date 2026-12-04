@@ -242,11 +242,15 @@ function tentClimber(x, y, a = 0) {   // v315 (Ahmed's sketch): an A-frame climb
   // the lower board (west, -X): underside X = -(H - Y) c, outer face w further out; its top end cut along the upper board's underside
   put([[-B, 0], [0, H], [Xo, Yo], [-B - w, 0]], -hl, 2 * hl);
   // v319 (Ahmed): the end boards' inner edge = a straight upright line down from the top, then a true circle arc (tangent to it) out to the floor
-  const u0 = 0.01, Y0 = 0.86, Xi = 0.48 * B, R = ((Xi - u0) ** 2 + Y0 ** 2) / (2 * (Xi - u0)), aEnd = Math.atan2(-Y0, Xi - u0 - R);   // arc centre (u0 + R, Y0)
+  const u0 = 0, Y0 = 0.86, Xi = 0.48 * B, R = ((Xi - u0) ** 2 + Y0 ** 2) / (2 * (Xi - u0)), aEnd = Math.atan2(-Y0, Xi - u0 - R);   // arc centre (u0 + R, Y0)
   const arc = []; for (let i = 0; i <= 32; i++) { const th = Math.PI + (aEnd + 2 * Math.PI - Math.PI) * i / 32; arc.push([u0 + R + R * Math.cos(th), Y0 + R * Math.sin(th)]); }   // from (u0, Y0) down to (Xi, 0)
+  // v320 (Ahmed): the two halves of each end board are ONE piece, closed on each other: under both boards from foot to foot, the inner edge
+  // one arc up to the middle and the other arc down; one upright line marks where the halves meet, from the top down to where the arcs start
+  const o = [[0, H], [B, 0], ...arc.slice().reverse().map(([X, Y]) => [X, Y]), ...arc.slice(1).map(([X, Y]) => [-X, Y]), [-B, 0]];
+  for (const z0 of [hl - t - 0.12, -hl + 0.12]) {   // v317 (Ahmed): set 12 cm in from both ends of the board
+    put(o, z0, t).userData.curved = true;
+    for (const z of [z0 - 0.0005, z0 + t + 0.0005]) G.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, H - 0.001, z), new THREE.Vector3(0, Y0, z)]), M.line)); }
   for (const sg of [1, -1]) {
-    const o = [[sg * u0, H - u0 / c], [sg * B, 0], ...arc.slice().reverse().map(([X, Y]) => [sg * X, Y])];   // top on the board's underside, down the board, along the floor, up the arc and the upright line
-    for (const z0 of [hl - t - 0.12, -hl + 0.12]) put(o, z0, t).userData.curved = true;   // v317 (Ahmed): set 12 cm in from both ends of the board
     // climbing holds seated on the board's top face
     const P = (s, z, k) => [sg * (s * B + k * sa) + (sg < 0 ? -0 : 0), H - s * H + k * (B / Math.hypot(H, B)), z];   // s: share down the board's underside, k out from it
     for (const [s, z] of [[0.18, 0.2], [0.35, -0.3], [0.52, 0.28], [0.7, -0.15], [0.85, 0.35]]) {
