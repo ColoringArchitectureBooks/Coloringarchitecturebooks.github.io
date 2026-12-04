@@ -251,11 +251,15 @@ function tentClimber(x, y, a = 0) {   // v315 (Ahmed's sketch): an A-frame climb
   for (const z0 of [hl - t - 0.12, -hl + 0.12]) {   // v317 (Ahmed): set 12 cm in from both ends of the board
     put(o, z0, t).userData.curved = true;
     for (const z of [z0 - 0.0005, z0 + t + 0.0005]) G.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, H - 0.001, z), new THREE.Vector3(0, Y0, z)]), M.line)); }
+  // v322 (Ahmed): footholds laid out for a 2-5 year old to climb: little steps with a FLAT top (the foot stands on it, the hand grips its front edge),
+  // 15 cm apart in height, swapping left and right of the middle (so each foot climbs 30 cm, like stairs), up to 15 cm under the top edge which the hands hold.
+  // On a 45 deg board a step is a right triangle: its back on the board, a level top 8 cm deep, an upright front 8 cm high; 14 cm wide.
   for (const sg of [1, -1]) {
-    // climbing holds seated on the board's top face
-    const P = (s, z, k) => [sg * (s * B + k * sa) + (sg < 0 ? -0 : 0), H - s * H + k * (B / Math.hypot(H, B)), z];   // s: share down the board's underside, k out from it
-    for (const [s, z] of [[0.18, 0.2], [0.35, -0.3], [0.52, 0.28], [0.7, -0.15], [0.85, 0.35]]) {
-      const hb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 0.07), M.w); hb.position.set(...P(s, sg * z, t + 0.0175)); hb.rotation.z = -sg * Math.atan2(H, B); G.add(hb); }
+    const face = (Y) => sg * ((H - Y) * c + w);   // the board's top face at height Y (local X)
+    const step = new THREE.Shape([[0, 0], [0.08, 0], [0.08, -0.08]].map(([X, Y]) => new THREE.Vector2(X, Y)));   // in (out from the face, height) from the top-back corner
+    const geo = new THREE.ExtrudeGeometry(step, { depth: 0.14, bevelEnabled: false });
+    [0.15, 0.30, 0.45, 0.60, 0.75, 0.90].forEach((y0, i) => {
+      const m = new THREE.Mesh(geo, M.w); m.scale.x = sg; m.position.set(face(y0), y0, (i % 2 ? 1 : -1) * sg * 0.2 - 0.07); G.add(m); });
   }
 }
 
