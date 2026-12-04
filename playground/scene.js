@@ -428,9 +428,9 @@ function parkFence(pts, H = 1.5, P = 0.08) {   // v290: a 4th value per point gi
 
 function rail(pts, h = 1.0, step = 1.0) {   // step: the spacing of the uprights
   const L = [];
-  for (let i = 0; i < pts.length - 1; i++) { const [ax, ay, az = 0] = pts[i], [bx, by, bz = 0] = pts[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / step));
-    for (let k = 0; k <= n; k++) { const t = k / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t; if (k < n || i === pts.length - 2) L.push(V(x, y, z), V(x, y, z + h)); }
-    for (const f of [0.5, 1]) L.push(V(ax, ay, az + h * f), V(bx, by, bz + h * f)); }
+  for (let i = 0; i < pts.length - 1; i++) { const [ax, ay, az = 0, at = az + h] = pts[i], [bx, by, bz = 0, bt = bz + h] = pts[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / step));   // v301: a 4th value per point gives the top there (one smooth top line)
+    for (let k = 0; k <= n; k++) { const t = k / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t; if (k < n || i === pts.length - 2) L.push(V(x, y, z), V(x, y, at + (bt - at) * t)); }
+    for (const f of [0.5, 1]) L.push(V(ax, ay, at - h * (1 - f)), V(bx, by, bt - h * (1 - f))); }   // both rails run parallel to the top
   lines(L);
 }
 
