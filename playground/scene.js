@@ -228,35 +228,36 @@ function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPA
   add(put(new THREE.Mesh(new THREE.CylinderGeometry(rp, rp, L, 32), M.w), -0.02 - L / 2), { hull: true });
 }
 
-function tentClimber(x, y, a = 0) {   // v310 (Ahmed's photos): the green A-frame "tent" climber, two moulded boards leaning on each other, a leaf on each, climbing holds
-  // sizes estimated from the photo (children for scale) and catalogue A-frame climbers: 1.2 m high, 1.9 m across the feet, boards 1.0 m wide at the ridge
-  // flaring to 1.5 m at the feet, 4 cm thick, a 2 cm gap at the ridge (they never touch), a 4 mm leaf plate and 3.5 cm holds on each outer face
-  const H = 1.2, B = 0.95, g = 0.01, t = 0.04, N = 24, Ls = Math.hypot(H, B - g), sa = H / Ls, ca = (B - g) / Ls;
+function tentClimber(x, y, a = 0) {   // v311 (Ahmed's photos, read again): an A-frame climber made of TWO separate halves leaning tip to tip (not joined at the top):
+  // each half = a flat climbing board with holds on top, carried by two upright curved "blade" end boards (front and back) under it, each with a pointed leaf on its outer face;
+  // between the two halves a pointed open gap down to the floor. Sizes estimated from the photo (children for scale): 1.05 m high, 2.1 m across the feet,
+  // boards 1.2 m long and 5 cm thick, end boards 4 cm thick, a 2 cm gap between the tips
+  const H = 1.05, B = 1.05, g = 0.01, t = 0.05, hl = 0.6, et = 0.04, Ls = Math.hypot(H, B - g), sa = H / Ls, ca = (B - g) / Ls;
   const G = new THREE.Group(); G.position.copy(V(x, y, FL)); G.rotation.y = a * deg; add(G);
-  const sweep = (rings, mat = M.w) => {   // rings of 4 points (closed loops) joined in order, both ends capped
-    const pos = [], idx = []; for (const r of rings) for (const q of r) pos.push(...q);
-    for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < 4; k++) { const a0 = i * 4 + k, a1 = i * 4 + (k + 1) % 4, b0 = a0 + 4, b1 = a1 + 4; idx.push(a0, a1, b1, a0, b1, b0); }
-    const e = (rings.length - 1) * 4; idx.push(0, 1, 2, 0, 2, 3, e, e + 2, e + 1, e, e + 3, e + 2);
-    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, mat); G.add(m); m.userData.curved = true; return m; };
+  const put = (geo, z = 0) => { const m = new THREE.Mesh(geo, M.w); m.position.z = z; G.add(m); return m; };
   for (const sg of [1, -1]) {
-    const P = (s, z, k) => [sg * (g + s * ca + k * sa), H - s * sa + k * ca, z];   // a point s down the slope, z along the ridge, k out from the inner face
-    const rings = [];
-    for (let i = 0; i <= N; i++) { const f = i / N, w = 0.5 + 0.25 * f * f, s = f * Ls;   // the board flares toward the feet
-      rings.push([P(s, -w, 0), P(s, w, 0), P(s, w, t), P(s, -w, t)]); }
-    // the top and the foot cut level: the outer corners slid along the face to the ridge height and down onto the floor
-    for (const q of [rings[N][2], rings[N][3]]) { q[0] += sg * q[1] * ca / sa; q[1] = 0; }
-    for (const q of [rings[0][2], rings[0][3]]) { q[0] -= sg * (q[1] - H) * ca / sa; q[1] = H; }
-    sweep(rings);
-    // the leaf: a pointed 4 mm plate down the middle of the outer face
-    const lr = []; const s0 = 0.18, s1 = Ls - 0.16;
-    for (let i = 0; i <= N; i++) { const f = i / N, s = s0 + (s1 - s0) * f, w = Math.max(0.002, 0.17 * Math.sin(Math.PI * f) ** 0.8);
-      lr.push([P(s, -w, t), P(s, w, t), P(s, w, t + 0.004), P(s, -w, t + 0.004)]); }
-    sweep(lr);
-    // climbing holds: small blocks seated on the outer face, either side of the leaf
-    for (const [s, z] of [[0.35, 0.32], [0.62, -0.34], [0.9, 0.38], [1.18, -0.42], [1.42, 0.45]]) {
-      const hb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 0.07), M.w), c = P(s, sg * z, t + 0.0175);
-      hb.position.set(...c); hb.rotation.z = -sg * Math.atan2(H, B - g); G.add(hb); }
+    const P = (s, z, k) => [sg * (g + s * ca + k * sa), H - s * sa + k * ca, z];   // s down the slope from the tip, z along the ridge, k out from the board's underside
+    // the climbing board: underside from the tip to the floor, top and foot cut level
+    const T0 = P(0, 0, t), T1 = P(Ls, 0, t), u = [[g * sg, H], [sg * (g + Ls * ca), 0], [T1[0] + sg * T1[1] * ca / sa, 0], [T0[0] - sg * (T0[1] - H) * ca / sa, H]];
+    const sh = new THREE.Shape(u.map(([X, Y]) => new THREE.Vector2(X, Y)));
+    put(new THREE.ExtrudeGeometry(sh, { depth: 2 * hl, bevelEnabled: false }), -hl);
+    // the two end boards: a curved blade under each end of the board, its top edge on the board's underside, its inner edge a curve down to the floor
+    const s0 = 0.1, X0 = sg * (g + s0 * ca), Y0 = H - s0 * sa, Xi = sg * (g + 0.42 * (B - g)), cx = X0 + (Xi - X0) * 0.2, cy = 0.22 * Y0;
+    const blade = [[X0, Y0], [sg * B, 0]];
+    for (let i = 0; i <= 16; i++) { const f = i / 16, q = 1 - f; blade.push([q * q * Xi + 2 * q * f * cx + f * f * X0, 2 * q * f * cy + f * f * Y0]); }   // floor point up the curve to the tip
+    blade.splice(2, 0);
+    const bs = new THREE.Shape(blade.slice(0, 2).concat(blade.slice(2, -1)).map(([X, Y]) => new THREE.Vector2(X, Y)));
+    for (const z0 of [hl - et, -hl]) { const m = put(new THREE.ExtrudeGeometry(bs, { depth: et, bevelEnabled: false, curveSegments: 1 }), z0); m.userData.curved = true; }
+    // the leaf on each end board's outer face: a 4 mm pointed plate along the blade, inside its outline
+    const L0 = [X0 + sg * 0.06 * ca * 0 + (Xi - X0) * 0.05 + sg * 0.05, Y0 - 0.16], L1 = [sg * (Math.abs(Xi) + (B - Math.abs(Xi)) * 0.35), 0.1];
+    const mid = [(L0[0] + L1[0]) / 2, (L0[1] + L1[1]) / 2], dx = L1[0] - L0[0], dy = L1[1] - L0[1], dl = Math.hypot(dx, dy), nx = -dy / dl, ny = dx / dl, wl = 0.13;
+    const lf = []; for (let i = 0; i <= 12; i++) { const f = i / 12, q = 1 - f; lf.push([q * q * L0[0] + 2 * q * f * (mid[0] + nx * wl) + f * f * L1[0], q * q * L0[1] + 2 * q * f * (mid[1] + ny * wl) + f * f * L1[1]]); }
+    for (let i = 11; i >= 1; i--) { const f = i / 12, q = 1 - f; lf.push([q * q * L0[0] + 2 * q * f * (mid[0] - nx * wl * 0.7) + f * f * L1[0], q * q * L0[1] + 2 * q * f * (mid[1] - ny * wl * 0.7) + f * f * L1[1]]); }
+    const ls = new THREE.Shape(lf.map(([X, Y]) => new THREE.Vector2(X, Y)));
+    put(new THREE.ExtrudeGeometry(ls, { depth: 0.004, bevelEnabled: false }), hl); put(new THREE.ExtrudeGeometry(ls, { depth: 0.004, bevelEnabled: false }), -hl - 0.004);
+    // climbing holds seated on the board's top face
+    for (const [s, z] of [[0.3, 0.2], [0.55, -0.3], [0.8, 0.28], [1.05, -0.15], [1.25, 0.35]]) {
+      const hb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 0.07), M.w); hb.position.set(...P(s, sg * z, t + 0.0175)); hb.rotation.z = -sg * Math.atan2(H, B - g); G.add(hb); }
   }
 }
 
