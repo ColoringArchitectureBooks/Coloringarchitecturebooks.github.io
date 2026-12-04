@@ -249,7 +249,7 @@ function tentClimber(x, y, a = 0) {   // v315 (Ahmed's sketch): an A-frame climb
   cr.push(red[red.length - 1]);
   for (const sg of [1, -1]) {
     const o = [[sg * (1 - 0.97) * B, 0.97 * H], [sg * B, 0], [sg * 0.43 * B, 0], [sg * 0.43 * B, 0.17 * H], ...cr.slice().reverse().slice(0, -1).map(([u, v]) => [sg * u * B, v * H])];
-    for (const z0 of [hl - t, -hl]) put(o, z0, t).userData.curved = true;
+    for (const z0 of [hl - t - 0.07, -hl + 0.07]) put(o, z0, t).userData.curved = true;   // v316 (Ahmed): set 7 cm in from both ends of the board
     // climbing holds seated on the board's top face
     const P = (s, z, k) => [sg * (s * B + k * sa) + (sg < 0 ? -0 : 0), H - s * H + k * (B / Math.hypot(H, B)), z];   // s: share down the board's underside, k out from it
     for (const [s, z] of [[0.18, 0.2], [0.35, -0.3], [0.52, 0.28], [0.7, -0.15], [0.85, 0.35]]) {
