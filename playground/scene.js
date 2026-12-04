@@ -548,6 +548,7 @@ function zones() {
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(f.flat()); g.computeVertexNormals(); return g; };
     add(new THREE.Mesh(mesh(P.bv, P.bf), M.w), { curved: true });
     add(new THREE.Mesh(mesh(P.v, P.f), M.w), { curved: true });
+    if (P.gate) padGate(P.gate);
     if (P.skirt.length) { const pos = [], idx = []; for (const [ax, ay, az, bx, by, bz] of P.skirt) { const n = pos.length / 3;
         pos.push(...V(ax, ay, FL).toArray(), ...V(bx, by, FL).toArray(), ...V(bx, by, bz).toArray(), ...V(ax, ay, az).toArray()); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true }); } }                // its small curb along the curve              // thin low curb round each planted bed
@@ -738,6 +739,42 @@ function rollerSlide(sl) {   // v167 (Ahmed): one straight slope at the bank's o
   for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25 + UPC, M.w, 20);
   { // v205 (Ahmed's photo): a small canopy instead of the bar: a curved panel like an upside-down U between the two posts, held by short clamps
     const T = 0.03, A = 0.55, HC = 1.0 + T / 2, YB = 0.45, RC = 0.15, D = 0.3, cx = A - RC, cy = HC - RC, Ao = A + T / 2, Ai = A - T / 2, ro = RC + T / 2, ri = RC - T / 2;
+    // v206 (Ahmed's sketch + photo): seen from the side it slopes down: full depth along the top, the legs' front edge slanting back to the post at their foot
+    const DB = 0.05, dep = (y) => (y >= cy ? D : DB + (D - DB) * (y - YB) / (cy - YB)), Z0 = -0.03, path = [];   // depth at a height; back edge 3 cm behind the posts' line
+    path.push([[-A, YB], [-1, 0]], [[-A, cy], [-1, 0]]);
+    for (let q = 1; q <= 12; q++) { const a = Math.PI - q * Math.PI / 24; path.push([[-cx + RC * Math.cos(a), cy + RC * Math.sin(a)], [Math.cos(a), Math.sin(a)]]); }
+    for (let q = 0; q <= 12; q++) { const a = Math.PI / 2 - q * Math.PI / 24; path.push([[cx + RC * Math.cos(a), cy + RC * Math.sin(a)], [Math.cos(a), Math.sin(a)]]); }
+    path.push([[A, YB], [1, 0]]);
+    const pos = [], idx = [], n = path.length, vert = (x, y, z) => pos.push(x, y, z) / 3 - 1;
+    const quad = (a, b, c, d) => idx.push(a, b, c, a, c, d);
+    const ring = (f) => path.map(([[x, y], [ex, ey]]) => f(x, y, ex, ey));
+    const oB = ring((x, y, ex, ey) => vert(x + ex * T / 2, y + ey * T / 2, Z0)), oF = ring((x, y, ex, ey) => vert(x + ex * T / 2, y + ey * T / 2, Z0 + dep(y)));
+    const iB = ring((x, y, ex, ey) => vert(x - ex * T / 2, y - ey * T / 2, Z0)), iF = ring((x, y, ex, ey) => vert(x - ex * T / 2, y - ey * T / 2, Z0 + dep(y)));
+    const bB = ring((x, y, ex, ey) => vert(x + ex * T / 2, y + ey * T / 2, Z0)), bI = ring((x, y, ex, ey) => vert(x - ex * T / 2, y - ey * T / 2, Z0));   // back face's own vertices
+    const fB = ring((x, y, ex, ey) => vert(x + ex * T / 2, y + ey * T / 2, Z0 + dep(y))), fI = ring((x, y, ex, ey) => vert(x - ex * T / 2, y - ey * T / 2, Z0 + dep(y)));
+    for (let q = 0; q < n - 1; q++) { quad(oB[q], oB[q + 1], oF[q + 1], oF[q]); quad(iB[q], iF[q], iF[q + 1], iB[q + 1]); quad(bB[q], bI[q], bI[q + 1], bB[q + 1]); quad(fB[q], fB[q + 1], fI[q + 1], fI[q]); }
+    for (const q of [0, n - 1]) { const a = vert(...pos.slice(oB[q] * 3, oB[q] * 3 + 3)), b = vert(...pos.slice(iB[q] * 3, iB[q] * 3 + 3)), c = vert(...pos.slice(iF[q] * 3, iF[q] * 3 + 3)), d = vert(...pos.slice(oF[q] * 3, oF[q] * 3 + 3)); quad(a, b, c, d); }   // the feet
+    for (let q = 1; q < pos.length; q += 3) pos[q] -= 0.4 * (pos[q + 1] - Z0);   // v207 (Ahmed's sketch): the top tilts down to the front, 12 cm over its 30 cm
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const Xd = V(nx, ny, 0).normalize(), Yd = new THREE.Vector3(0, 1, 0), Zd = new THREE.Vector3().crossVectors(Xd, Yd);   // Zd points down the slide
+    const m = new THREE.Mesh(g, M.w); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xd, Yd, Zd));
+    m.position.copy(V(tx - ux * 0.1, ty - uy * 0.1, z0 + UPC)); add(m, { curved: true });
+    for (const sd of [-1, 1]) { const [px, py] = P2[sd < 0 ? 0 : 1];   // P2[0] is on the -n side
+      for (const h of [0.8 + UPC, 0.52 + UPC]) { cyl(px, py, 0.055, z0 + h - 0.02, z0 + h + 0.02, M.w, 20);   // clamp round the post
+        bar([px - nx * sd * 0.055, py - ny * sd * 0.055, z0 + h], [tx - ux * 0.1 + nx * sd * Ao, ty - uy * 0.1 + ny * sd * Ao, z0 + h], 0.012); } } }   // short arm to the panel's leg
+}
+function padGate(G) {   // v306 (Ahmed): the roller slide's way in (step, two posts, the small canopy) set on the pad's double slide, sized to it
+  const [ux, uy] = G.u, nx = -uy, ny = ux, [tx, ty] = G.top, PT = G.pt, z0 = PT, ang = Math.atan2(uy, ux) / deg, SW = G.hw;
+  const UPC = G.zs - PT, AH = SW + 0.045, po = SW + 0.15;   // canopy as much wider than this slide as on the roller slide; up with the start like there
+  const ZR = G.zs, PT2 = 0.04, SD = 0.4, s1 = -0.0, P = (s, o) => [tx + ux * s + nx * o, ty + uy * s + ny * o];
+  // the step: a plate behind the start, level with the chute's start, as wide as the slide, back edge bent down, standing on the pad
+  rbox(...P(s1 - SD / 2, 0), ang, SD, 2 * SW, ZR - PT2, ZR);
+  rbox(...P(s1 - SD + 0.015, 0), ang, 0.03, 2 * SW, PT, ZR - PT2);   // bent-down back lip, down to the pad
+  rbox(...P(s1 - 0.015, 0), ang, 0.03, 2 * SW, PT, ZR - PT2);   // and the front one, so it stands on its edges
+  const P2 = [-1, 1].map((sd) => [tx + nx * sd * po - ux * 0.1, ty + ny * sd * po - uy * 0.1]);
+  for (const [x, y] of P2) cyl(x, y, 0.045, z0, z0 + 1.25 + UPC, M.w, 20);
+  { // v205 (Ahmed's photo): a small canopy instead of the bar: a curved panel like an upside-down U between the two posts, held by short clamps
+    const T = 0.03, A = AH, HC = 1.0 + T / 2, YB = 0.45, RC = 0.15, D = 0.3, cx = A - RC, cy = HC - RC, Ao = A + T / 2, Ai = A - T / 2, ro = RC + T / 2, ri = RC - T / 2;
     // v206 (Ahmed's sketch + photo): seen from the side it slopes down: full depth along the top, the legs' front edge slanting back to the post at their foot
     const DB = 0.05, dep = (y) => (y >= cy ? D : DB + (D - DB) * (y - YB) / (cy - YB)), Z0 = -0.03, path = [];   // depth at a height; back edge 3 cm behind the posts' line
     path.push([[-A, YB], [-1, 0]], [[-A, cy], [-1, 0]]);
