@@ -2,6 +2,7 @@
 <html lang="en">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta charset="utf-8">
+<meta name="model-version" content="1">
 <title>Supermarket 3D Model</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -88,3 +89,4 @@ renderer.setAnimationLoop(() => { controls.update();
     if (Math.abs(camera.near - n) > 0.01 || Math.abs(camera.far - f) > 1) { camera.near = n; camera.far = f; camera.updateProjectionMatrix(); } }
   faceCamera(camera); renderer.render(scene, camera); });
 </script>
+<script type="module" src="./version.js?v=1"></script>

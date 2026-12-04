@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
+<meta name="model-version" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="3D model of the school coloring page">
 <title>School 3D Model</title>
@@ -1632,3 +1633,4 @@ controls.addEventListener("start", () => { hint.style.opacity = 0; }, { once: tr
 renderer.setAnimationLoop(() => { controls.update(); tickPlay(performance.now() / 1000); renderer.render(scene, camera); });
 window.__ready = true;
 </script>
+<script type="module" src="./version.js?v=1"></script>
