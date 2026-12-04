@@ -228,38 +228,34 @@ function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPA
   add(put(new THREE.Mesh(new THREE.CylinderGeometry(rp, rp, L, 32), M.w), -0.02 - L / 2), { hull: true });
 }
 
-function tentClimber(x, y, a = 0) {   // v314 (Ahmed's sketch: v311 again, all boards 2.5 cm): an A-frame climber made of TWO separate halves leaning tip to tip (not joined at the top):
-  // each half = a flat climbing board with holds on top, carried by two upright curved "blade" end boards (front and back) under it, each with a pointed leaf on its outer face;
-  // between the two halves a pointed open gap down to the floor. Sizes estimated from the photo (children for scale): 1.05 m high, 2.1 m across the feet,
-  // boards 1.2 m long, every board 2.5 cm thick (Ahmed), a 2 cm gap between the tips
-  const H = 1.05, B = 1.05, g = 0.01, t = 0.025, hl = 0.6, et = 0.025, Ls = Math.hypot(H, B - g), sa = H / Ls, ca = (B - g) / Ls;
+function tentClimber(x, y, a = 0) {   // v315 (Ahmed's sketch): an A-frame climber, all wood 2.5 cm thick:
+  // two sloping climbing boards: one runs up past the top, the other stops tight under it (its top end cut against the first board's underside);
+  // under each end of each board an upright end board whose inner edge follows Ahmed's red line: from near the top down close to the middle,
+  // curving out, then a small step back in to a short straight foot on the floor. Sizes estimated from the photo: ~1.07 m high, 2.1 m across the feet, boards 1.2 m long
+  const H = 1.05, B = 1.05, t = 0.025, hl = 0.6, c = B / H, sa = H / Math.hypot(H, B), w = t / sa;   // w: the board's thickness measured level
+  const Yo = H + w / (2 * c), Xo = -w / 2;   // where the lower (west) board's outer face meets the upper board's underside
   const G = new THREE.Group(); G.position.copy(V(x, y, FL)); G.rotation.y = a * deg; add(G);
-  const put = (geo, z = 0) => { const m = new THREE.Mesh(geo, M.w); m.position.z = z; G.add(m); return m; };
+  const put = (pts, z0, d) => { const sh = new THREE.Shape(pts.map(([X, Y]) => new THREE.Vector2(X, Y)));
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 1 }), M.w); m.position.z = z0; G.add(m); return m; };
+  // the upper board (east, +X): its underside on X = (H - Y) c, run up to Yo and cut level there
+  put([[B, 0], [B + w, 0], [Xo + w, Yo], [Xo, Yo]], -hl, 2 * hl);
+  // the lower board (west, -X): underside X = -(H - Y) c, outer face w further out; its top end cut along the upper board's underside
+  put([[-B, 0], [0, H], [Xo, Yo], [-B - w, 0]], -hl, 2 * hl);
+  // the end boards, traced from Ahmed's red line (u: share of the half span from the middle, v: share of the height)
+  const red = [[0.03, 0.97], [0.05, 0.69], [0.10, 0.54], [0.20, 0.40], [0.31, 0.30], [0.48, 0.21]];
+  const cr = []; for (let i = 0; i < red.length - 1; i++) { const p0 = red[Math.max(0, i - 1)], p1 = red[i], p2 = red[i + 1], p3 = red[Math.min(red.length - 1, i + 2)];
+    for (let k = 0; k < 6; k++) { const f = k / 6, f2 = f * f, f3 = f2 * f;   // a smooth line through the points (Catmull-Rom)
+      cr.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * f + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * f2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * f3))); } }
+  cr.push(red[red.length - 1]);
   for (const sg of [1, -1]) {
-    const P = (s, z, k) => [sg * (g + s * ca + k * sa), H - s * sa + k * ca, z];   // s down the slope from the tip, z along the ridge, k out from the board's underside
-    // the climbing board: underside from the tip to the floor, top and foot cut level
-    const T0 = P(0, 0, t), T1 = P(Ls, 0, t), u = [[g * sg, H], [sg * (g + Ls * ca), 0], [T1[0] + sg * T1[1] * ca / sa, 0], [T0[0] - sg * (T0[1] - H) * ca / sa, H]];
-    const sh = new THREE.Shape(u.map(([X, Y]) => new THREE.Vector2(X, Y)));
-    put(new THREE.ExtrudeGeometry(sh, { depth: 2 * hl, bevelEnabled: false }), -hl);
-    // the two end boards: a curved blade under each end of the board, its top edge on the board's underside, its inner edge a curve down to the floor
-    const s0 = 0.1, X0 = sg * (g + s0 * ca), Y0 = H - s0 * sa, Xi = sg * (g + 0.42 * (B - g)), cx = X0 + (Xi - X0) * 0.2, cy = 0.22 * Y0;
-    const blade = [[X0, Y0], [sg * B, 0], [Xi, 0], [Xi, 0.07], [Xi + sg * 0.08, 0.15]];   // (Ahmed's sketch) a small pointed kick out at the foot of the curve
-    for (let i = 1; i <= 16; i++) { const f = i / 16, q = 1 - f; blade.push([q * q * Xi + 2 * q * f * cx + f * f * X0, q * q * 0.2 + 2 * q * f * cy + f * f * Y0]); }   // from 20 cm up the curve to the tip
-    const bs = new THREE.Shape(blade.slice(0, -1).map(([X, Y]) => new THREE.Vector2(X, Y)));
-    for (const z0 of [hl - et, -hl]) { const m = put(new THREE.ExtrudeGeometry(bs, { depth: et, bevelEnabled: false, curveSegments: 1 }), z0); m.userData.curved = true; }
-    // the leaf on each end board's outer face: a 4 mm pointed plate along the blade, inside its outline
-    const L0 = [X0 + sg * 0.06 * ca * 0 + (Xi - X0) * 0.05 + sg * 0.05, Y0 - 0.16], L1 = [sg * (Math.abs(Xi) + (B - Math.abs(Xi)) * 0.35), 0.1];
-    const mid = [(L0[0] + L1[0]) / 2, (L0[1] + L1[1]) / 2], dx = L1[0] - L0[0], dy = L1[1] - L0[1], dl = Math.hypot(dx, dy), nx = -dy / dl, ny = dx / dl, wl = 0.13;
-    const lf = []; for (let i = 0; i <= 12; i++) { const f = i / 12, q = 1 - f; lf.push([q * q * L0[0] + 2 * q * f * (mid[0] + nx * wl) + f * f * L1[0], q * q * L0[1] + 2 * q * f * (mid[1] + ny * wl) + f * f * L1[1]]); }
-    for (let i = 11; i >= 1; i--) { const f = i / 12, q = 1 - f; lf.push([q * q * L0[0] + 2 * q * f * (mid[0] - nx * wl * 0.7) + f * f * L1[0], q * q * L0[1] + 2 * q * f * (mid[1] - ny * wl * 0.7) + f * f * L1[1]]); }
-    const ls = new THREE.Shape(lf.map(([X, Y]) => new THREE.Vector2(X, Y)));
-    put(new THREE.ExtrudeGeometry(ls, { depth: 0.004, bevelEnabled: false }), hl); put(new THREE.ExtrudeGeometry(ls, { depth: 0.004, bevelEnabled: false }), -hl - 0.004);
+    const o = [[sg * (1 - 0.97) * B, 0.97 * H], [sg * B, 0], [sg * 0.43 * B, 0], [sg * 0.43 * B, 0.17 * H], ...cr.slice().reverse().slice(0, -1).map(([u, v]) => [sg * u * B, v * H])];
+    for (const z0 of [hl - t, -hl]) put(o, z0, t).userData.curved = true;
     // climbing holds seated on the board's top face
-    for (const [s, z] of [[0.3, 0.2], [0.55, -0.3], [0.8, 0.28], [1.05, -0.15], [1.25, 0.35]]) {
-      const hb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 0.07), M.w); hb.position.set(...P(s, sg * z, t + 0.0175)); hb.rotation.z = -sg * Math.atan2(H, B - g); G.add(hb); }
+    const P = (s, z, k) => [sg * (s * B + k * sa) + (sg < 0 ? -0 : 0), H - s * H + k * (B / Math.hypot(H, B)), z];   // s: share down the board's underside, k out from it
+    for (const [s, z] of [[0.18, 0.2], [0.35, -0.3], [0.52, 0.28], [0.7, -0.15], [0.85, 0.35]]) {
+      const hb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 0.07), M.w); hb.position.set(...P(s, sg * z, t + 0.0175)); hb.rotation.z = -sg * Math.atan2(H, B); G.add(hb); }
   }
 }
-
 
 function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey half-moon is a pad (v292: 1 m up, S.top), a short slide runs down from it into the grey circle,
   // and the walks that reach it (the outer walk both ways, the walk between the circle and the bed) rise to it: 1.5 m level, then 6 m ramps (1:12.5) down to the floor
