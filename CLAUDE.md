@@ -27,3 +27,34 @@ How to use it:
    `hasTouch: true, isMobile: true`) before shipping.
 
 `shared/touch.js` is the master copy (same as `supermarket/touch.js`). Improve it there and copy it out.
+
+## Before sizing anything: `shared/design-standards.md` (always)
+
+Read `shared/design-standards.md` before you place or size vehicles, parking, drives, drop-offs, loading,
+kerbs, trees, gates or people. It also holds Ahmed's past decisions (trees in groups, square island corners
+next to bays, sliding vehicle gates, few street details). Her numbers win over the table, and a maker's
+drawing wins for a real product. Say where each number came from.
+
+## Every model in the repo, by default
+
+- Wherever two masses meet or cut into each other, draw a visible line along the seam.
+- Vehicles and people stand exactly on the surface under them. Name them (`car`, `truck`, `ambulance`,
+  `person`, `kid`...) or set `userData.onGround = true` so the check can test them.
+- No drawn line or painted strip inside or under another surface (stall lines under planting, ground edge
+  under a slab): stop it at the surface's edge. The iPad shows those through when zoomed out.
+- Build only what Ahmed marked or asked for. Suggest extras first.
+- Version stamp: `<meta name="model-version" content="N">` in the page and `version.js` (copy of
+  `shared/version.js`) loaded after the import map. **Bump N on every change you publish.** The page
+  shows "vN" and reloads itself when a newer N is on the site, so the iPad never shows an old copy.
+
+## Before sending Ahmed a model: run the check (always)
+
+```bash
+node shared/check.cjs <model-folder>/ --out <scratch dir>        # add --three <dir> if cdn.jsdelivr.net is blocked
+```
+
+It loads the page, tests two-finger tilt with real touch events, vehicles touching the ground, lines hidden
+under surfaces, and the version stamp, and writes a views sheet (start, whole site, far and low, back, top).
+Fix every FAIL. Look at the sheet against her photo or mark-up before you send, and don't send until the
+shape matches. If the CDN is blocked here: `npm i three@0.160.0` in a scratch folder and pass
+`--three <that>/node_modules/three`.
