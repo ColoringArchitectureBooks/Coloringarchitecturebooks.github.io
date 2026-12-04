@@ -242,13 +242,13 @@ function tentClimber(x, y, a = 0) {   // v315 (Ahmed's sketch): an A-frame climb
   // the lower board (west, -X): underside X = -(H - Y) c, outer face w further out; its top end cut along the upper board's underside
   put([[-B, 0], [0, H], [Xo, Yo], [-B - w, 0]], -hl, 2 * hl);
   // the end boards, traced from Ahmed's red line (u: share of the half span from the middle, v: share of the height)
-  const red = [[0.03, 0.97], [0.05, 0.69], [0.10, 0.54], [0.20, 0.40], [0.31, 0.30], [0.48, 0.21]];
+  const red = [[0.03, 0.97], [0.02, 0.79], [0.08, 0.59], [0.17, 0.375], [0.32, 0.17], [0.48, 0]];   // v318 (Ahmed's red lines on the photo): one smooth curve from the top straight to the floor
   const cr = []; for (let i = 0; i < red.length - 1; i++) { const p0 = red[Math.max(0, i - 1)], p1 = red[i], p2 = red[i + 1], p3 = red[Math.min(red.length - 1, i + 2)];
     for (let k = 0; k < 6; k++) { const f = k / 6, f2 = f * f, f3 = f2 * f;   // a smooth line through the points (Catmull-Rom)
       cr.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * f + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * f2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * f3))); } }
   cr.push(red[red.length - 1]);
   for (const sg of [1, -1]) {
-    const o = [[sg * (1 - 0.97) * B, 0.97 * H], [sg * B, 0], [sg * 0.43 * B, 0], [sg * 0.43 * B, 0.17 * H], ...cr.slice().reverse().slice(0, -1).map(([u, v]) => [sg * u * B, v * H])];
+    const o = [[sg * (1 - 0.97) * B, 0.97 * H], [sg * B, 0], ...cr.slice().reverse().slice(0, -1).map(([u, v]) => [sg * u * B, v * H])];
     for (const z0 of [hl - t - 0.12, -hl + 0.12]) put(o, z0, t).userData.curved = true;   // v317 (Ahmed): set 12 cm in from both ends of the board
     // climbing holds seated on the board's top face
     const P = (s, z, k) => [sg * (s * B + k * sa) + (sg < 0 ? -0 : 0), H - s * H + k * (B / Math.hypot(H, B)), z];   // s: share down the board's underside, k out from it
