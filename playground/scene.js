@@ -228,6 +228,38 @@ function spinDisc(x, y, a = 0) {   // tilted spinner disc (Ahmed's photos; KOMPA
   add(put(new THREE.Mesh(new THREE.CylinderGeometry(rp, rp, L, 32), M.w), -0.02 - L / 2), { hull: true });
 }
 
+function tentClimber(x, y, a = 0) {   // v310 (Ahmed's photos): the green A-frame "tent" climber, two moulded boards leaning on each other, a leaf on each, climbing holds
+  // sizes estimated from the photo (children for scale) and catalogue A-frame climbers: 1.2 m high, 1.9 m across the feet, boards 1.0 m wide at the ridge
+  // flaring to 1.5 m at the feet, 4 cm thick, a 2 cm gap at the ridge (they never touch), a 4 mm leaf plate and 3.5 cm holds on each outer face
+  const H = 1.2, B = 0.95, g = 0.01, t = 0.04, N = 24, Ls = Math.hypot(H, B - g), sa = H / Ls, ca = (B - g) / Ls;
+  const G = new THREE.Group(); G.position.copy(V(x, y, FL)); G.rotation.y = a * deg; add(G);
+  const sweep = (rings, mat = M.w) => {   // rings of 4 points (closed loops) joined in order, both ends capped
+    const pos = [], idx = []; for (const r of rings) for (const q of r) pos.push(...q);
+    for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < 4; k++) { const a0 = i * 4 + k, a1 = i * 4 + (k + 1) % 4, b0 = a0 + 4, b1 = a1 + 4; idx.push(a0, a1, b1, a0, b1, b0); }
+    const e = (rings.length - 1) * 4; idx.push(0, 1, 2, 0, 2, 3, e, e + 2, e + 1, e, e + 3, e + 2);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, mat); G.add(m); m.userData.curved = true; return m; };
+  for (const sg of [1, -1]) {
+    const P = (s, z, k) => [sg * (g + s * ca + k * sa), H - s * sa + k * ca, z];   // a point s down the slope, z along the ridge, k out from the inner face
+    const rings = [];
+    for (let i = 0; i <= N; i++) { const f = i / N, w = 0.5 + 0.25 * f * f, s = f * Ls;   // the board flares toward the feet
+      rings.push([P(s, -w, 0), P(s, w, 0), P(s, w, t), P(s, -w, t)]); }
+    // the top and the foot cut level: the outer corners slid along the face to the ridge height and down onto the floor
+    for (const q of [rings[N][2], rings[N][3]]) { q[0] += sg * q[1] * ca / sa; q[1] = 0; }
+    for (const q of [rings[0][2], rings[0][3]]) { q[0] -= sg * (q[1] - H) * ca / sa; q[1] = H; }
+    sweep(rings);
+    // the leaf: a pointed 4 mm plate down the middle of the outer face
+    const lr = []; const s0 = 0.18, s1 = Ls - 0.16;
+    for (let i = 0; i <= N; i++) { const f = i / N, s = s0 + (s1 - s0) * f, w = Math.max(0.002, 0.17 * Math.sin(Math.PI * f) ** 0.8);
+      lr.push([P(s, -w, t), P(s, w, t), P(s, w, t + 0.004), P(s, -w, t + 0.004)]); }
+    sweep(lr);
+    // climbing holds: small blocks seated on the outer face, either side of the leaf
+    for (const [s, z] of [[0.35, 0.32], [0.62, -0.34], [0.9, 0.38], [1.18, -0.42], [1.42, 0.45]]) {
+      const hb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 0.07), M.w), c = P(s, sg * z, t + 0.0175);
+      hb.position.set(...c); hb.rotation.z = -sg * Math.atan2(H, B - g); G.add(hb); }
+  }
+}
+
 function slidePad(S) {   // v278 (Ahmed, option 1 from her photos): the grey half-moon is a pad (v292: 1 m up, S.top), a short slide runs down from it into the grey circle,
   // and the walks that reach it (the outer walk both ways, the walk between the circle and the bed) rise to it: 1.5 m level, then 6 m ramps (1:12.5) down to the floor
   { const pos = []; for (const [x, y, z] of S.v) pos.push(...V(x, y, z).toArray());
@@ -558,6 +590,7 @@ function zones() {
   const [cx, cy] = [4.1, -3.9]; ropeCone(5.64, -1.86); bowlSpinner(10.62, -6.68, 200);   // v245: moved to Ahmed's marked spots (rope cone right of its old place, gyro bowl further right)   // one gyro bowl in the plaza (Ahmed)
   carousel(4.7, -10.2, 15);   // v258: moved right to Ahmed's mark   // inclusive carousel (Ahmed's photo)
   spinDisc(-2.21, -5.98, 30); spinDisc(-2.74, -1.92, 160);
+  tentClimber(-18.30, -6.62, 0);   // v310 (Ahmed's red circle): the A-frame tent climber in the slide circle
   hut(-13.2, 23.9, -45);   // v274 (Ahmed's red circle): the pointed hut by the bridge corner, open to the plaza   // v266: both moved to Ahmed's red marks; v258: the lower one moved left to Ahmed's mark; v245: both moved to Ahmed's marked spots   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
   // v270 (Ahmed): the three swings taken away
