@@ -542,7 +542,15 @@ function zones() {
   each(J.highcurb || [], (s) => prism(s, TOP, TOP + 0.27, M.w, true));
   each(J.crescent, (s) => J.slidepad ? prism(poly(J.slidepad.cres), 0, J.slidepad.top, M.pave, true) : flat(s, M.pave));   // v278 (Ahmed, option 1): the grey half-moon raised into a pad for the slide                               // crescent of different paving west of the grey circle
   each(J.curb_cres, (s) => prism(s, 0, J.slidepad ? J.slidepad.top : 0.27, M.w, true));   // v278: its curb is now the pad's retaining wall, flush with the pad
-  if (J.slidepad) slidePad(J.slidepad);                // its small curb along the curve              // thin low curb round each planted bed
+  if (J.slidepad) slidePad(J.slidepad);
+  if (J.padslope) {   // v304 (Ahmed, her photos): the pad's edge over the circle slopes down to the floor as a bank, and two slides side by side run down it
+    const P = J.padslope, mesh = (v, f) => { const pos = []; for (const [x, y, z] of v) pos.push(...V(x, y, z).toArray());
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(f.flat()); g.computeVertexNormals(); return g; };
+    add(new THREE.Mesh(mesh(P.bv, P.bf), M.w), { curved: true });
+    add(new THREE.Mesh(mesh(P.v, P.f), M.w), { curved: true });
+    if (P.skirt.length) { const pos = [], idx = []; for (const [ax, ay, az, bx, by, bz] of P.skirt) { const n = pos.length / 3;
+        pos.push(...V(ax, ay, FL).toArray(), ...V(bx, by, FL).toArray(), ...V(bx, by, bz).toArray(), ...V(ax, ay, az).toArray()); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(new THREE.Mesh(g, M.w), { curved: true }); } }                // its small curb along the curve              // thin low curb round each planted bed
   each(J.sail, (s) => garden(s));                                          // old sail garden (still to agree)
   each(J.planter, (s) => garden(s));                                  // the curved planter under the top-left bridges
   // spinning zone equipment round its centre
