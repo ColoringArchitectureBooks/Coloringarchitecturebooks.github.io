@@ -591,7 +591,7 @@ function zones() {
   const [cx, cy] = [4.1, -3.9]; ropeCone(5.64, -1.86); bowlSpinner(10.62, -6.68, 200);   // v245: moved to Ahmed's marked spots (rope cone right of its old place, gyro bowl further right)   // one gyro bowl in the plaza (Ahmed)
   carousel(4.7, -10.2, 15);   // v258: moved right to Ahmed's mark   // inclusive carousel (Ahmed's photo)
   spinDisc(-2.21, -5.98, 30); spinDisc(-2.74, -1.92, 160);
-  tentClimber(-18.30, -6.62, 0);   // v310 (Ahmed's red circle): the A-frame tent climber in the slide circle
+  tentClimber(-18.30, -6.62, 90);   // v310 (Ahmed's red circle): the A-frame tent climber in the slide circle
   hut(-13.2, 23.9, -45);   // v274 (Ahmed's red circle): the pointed hut by the bridge corner, open to the plaza   // v266: both moved to Ahmed's red marks; v258: the lower one moved left to Ahmed's mark; v245: both moved to Ahmed's marked spots   // two disc spinners side by side (Ahmed: aerial photo), 2 m apart at the rims
   // swings on the sand
   // v270 (Ahmed): the three swings taken away
